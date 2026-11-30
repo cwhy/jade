@@ -1,5 +1,15 @@
 # Alpha.22 integration candidate
 
+**Open correctness gate:** offline Enter delivered before an already-authored
+code-exit paragraph can break conversion contiguity. The reverse order passes.
+This fails in document and cell contexts and blocks qualification despite the
+existing passing suite. See [the preserved failing schedule](../experiments/converted-code-boundary-gate.mjs).
+After installing the local workspace packages, run
+`node --test experiments/converted-code-boundary-gate.mjs` (currently 2 pass / 2 fail).
+The next model proof must retain an authored source boundary through splits,
+joins and independent Undo, and resolve it consistently at the authority.
+
+
 Current source: alpha.23 / codec54 / wire60. See [text conversion](TEXT_CONVERSION.md) for invariants, supported compatibility and limits. The final installed-package suite passes 4,545 contracts across 116 roots and 40 internal checks. All five packages are installed into an independent consumer without workspace symlinks. Five public-site checks pass. The visible-code adjacent-boundary repair is qualified in both document and cell contexts, with replay, duplicate delivery, peer edits and owned Undo. The engine source is ready for coordinated application integration; deployment and broad product qualification remain separate. No npm registry packages were published.
 
 ---

@@ -1,5 +1,7 @@
 # jade
 
+**Qualification blocked:** an additional offline-Enter/code-exit schedule fails in both document and cell contexts. The existing passing tests do not cover it. See [the open gate](docs/STATUS.md).
+
 **just-a-doc-engine** — an experimental rich-document editing engine.
 
 The **alpha.23 / wire60 / codec54** candidate adds [Body/code conversion and retained source boundaries](docs/TEXT_CONVERSION.md), compact shared formatting histories, source-aware document reads, and independently owned conversion/selection Undo. Codec52 checkpoints and wire58 local journals have explicit compatibility checks. Live peers must use wire60. Alpha.23 resolves adjacent-paragraph commands against visible source-group boundaries, so exiting converted multi-paragraph code does not target a hidden source. It remains an experimental prototype; broad application and native-platform qualification are separate gates.
