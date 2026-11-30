@@ -82,10 +82,39 @@ browser/network latency distribution. No npm registry publication is implied.
 Adjacent paragraph planning resolves the visible group's first/last source and
 reuses only a visible Body neighbor. This preserves the full converted code block
 when Cmd/Ctrl+Enter exits it, including multi-paragraph groups. Browser boundary
-leases recognize effective code nodes. The existing insertion intent and
-creation/Undo lifecycle are unchanged; codec54 and wire60 remain current.
+leases recognize effective code nodes. Alpha.24 extends the insertion intent with a retained source fence; codec55 and
+wire61 prevent older live clients from accepting that new placement contract.
 
 This path requires the physical source edge and visible block to have the same
 container. A block projected outside an original list cannot yet use this path;
 it rejects explicitly instead of inserting back into that hidden original list.
 Cross-container adjacent creation remains a separate qualification gate.
+
+
+## Placement through later splits and Undo
+
+`insertAdjacentParagraph` carries `sourceEdge: {source, cut}` as well as the
+original block and side. `source` identifies the original text replica. A null
+`cut` means its exterior start/end; a retained cut identifies an authored edge
+between partitions. The authority resolves the current leaf on the chosen side
+when applying the operation. Later splits inside the original source therefore
+cannot strand the paragraph in the middle of a converted block.
+
+A paragraph depending on a cut owns an existing `listHold` contribution. Its
+creator's Undo releases that contribution only when the paragraph actually
+disappears: independent peer text can keep both paragraph and fence alive. Redo
+restores the same ownership. Paragraphs authored against different physical leaves
+but the same source fence share stable sibling ordering. No text is copied or
+retired merely to represent this placement.
+
+The new source-edge module owns capture, validation, resolution and cut-hold
+validation. Creation lifecycle owns visibility and attachment; admission validates
+public witnesses before mutation. Persisted cut ownership is checked against its
+inverse and the cut's actual hold record. The test family covers both delivery
+orders, authority reload after each operation, duplicate/lost decisions, retained
+anchors, independent Undo/Redo, sibling ordering and parent restoration.
+
+Old accepted operations retain their bytes and decisions. Newly arriving legacy
+commands have no author-time fence; if their physical target is no longer the
+visible edge, admission records a recoverable review rejection. New commands do
+not need routine recovery for the ordinary offline Enter schedule.

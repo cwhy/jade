@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import {validateSourceEdge, resolveSourceEdge, holdSourceEdge} from "./source-edge.js";
 import { treeParent } from "./tree.js";
 import { createReplica } from "../text/pieces.js";
 import {
@@ -46,10 +47,13 @@ export function executeAdjacentCode(state, intent, action, host) {
   );
 }
 function executeAdjacentLeaf(state, intent, action, host, type) {
-  reviveCreationBoundary(state, intent.block, host);
+  if(intent.sourceEdge!==undefined) validateSourceEdge(state,intent.sourceEdge,intent.block);
+  const boundaryHold = intent.sourceEdge ? holdSourceEdge(state,intent.sourceEdge,action,host) : null;
+  const target = intent.sourceEdge ? resolveSourceEdge(state,intent.sourceEdge,intent.side) : intent.block;
+  reviveCreationBoundary(state, target, host);
   const { node, parent } = adjacentParagraphTarget(
       state,
-      intent.block,
+      target,
       intent.side,
       host.fail,
     ),
@@ -81,7 +85,8 @@ function executeAdjacentLeaf(state, intent, action, host, type) {
       holds: {},
       after: null,
       before: null,
-      boundary: { anchor: node.id, side: intent.side },
+      boundary: { anchor: intent.block, side: intent.side, ...(intent.sourceEdge ? {sourceEdge:structuredClone(intent.sourceEdge)} : {}) },
+      ...(boundaryHold ? {boundaryHold} : {}),
       acceptedAt: state.revision + 1,
     },
     host,

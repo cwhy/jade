@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: MPL-2.0
+import {treeParent} from "./tree.js";
+import {validateSourceEdge} from "./source-edge.js";
 import { validateDisplayJoin } from "./display-boundary.js";
 import {validateTextSections} from "./conversion-sections.js";
 import {validateIdentitySpans} from "../text/identity-spans.js";
-import {validateListConversion,validateConversion,validateConversionReview,validateLogicalEnter} from "./text-conversion.js";
+import {validateListConversion,validateConversion,validateConversionReview,validateLogicalEnter,conversionLayout} from "./text-conversion.js";
 import {validateTextReplacement} from './text-replacement.js';
 import {fieldEntries,validateFieldCreate} from './text-fields.js';
 import {validateImageBatch} from './image-batch.js';
@@ -278,8 +280,18 @@ export function validatePublicIntent(
       if(inBatch || Object.keys(intent).some(k=>!["kind","block"].includes(k)))fail("invalid code insertion boundary");
       fields("block");return;
     case "insertAdjacentParagraph":
-      if(inBatch || Object.keys(intent).some(k=>!["kind","block","side"].includes(k)) || !["before","after"].includes(intent.side))fail("invalid paragraph boundary");
-      fields("block");return;
+      if(inBatch || Object.keys(intent).some(k=>!["kind","block","side","sourceEdge"].includes(k)) || !["before","after"].includes(intent.side))fail("invalid paragraph boundary");
+      fields("block");
+      if(intent.sourceEdge!==undefined)try {validateSourceEdge(state,intent.sourceEdge,intent.block);} catch(error) {fail(error.message);}
+      else {
+        const parent=treeParent(state,intent.block);
+        if(parent && ['doc','cell'].includes(parent.type)) {
+          const group=conversionLayout(state,parent.id).find(g=>g.blocks.includes(intent.block));
+          const edge=group && (intent.side==='after'?group.blocks.at(-1):group.blocks[0]);
+          if(edge && edge!==intent.block)fail("This older paragraph insertion needs a fresh boundary review");
+        }
+      }
+      return;
     case "codeLanguageAuto":
       if(intent.conversion!==undefined && !id(intent.conversion))fail("invalid code conversion witness");
       if (!inBatch || Object.keys(intent).some(k=>!["kind","block","language","revision","conversion"].includes(k)) || typeof intent.language!=="string" || !Number.isSafeInteger(intent.revision) || intent.revision<0)fail("invalid automatic code language");

@@ -1,6 +1,6 @@
 {
   "name": "@cwhy/jade-collaboration",
-  "version": "0.1.0-alpha.23",
+  "version": "0.1.0-alpha.24",
   "private": true,
   "type": "module",
   "license": "MPL-2.0",
@@ -17,8 +17,8 @@
     "./restore": "./src/restore.js"
   },
   "dependencies": {
-    "@cwhy/jade-core": "0.1.0-alpha.23",
-    "@cwhy/jade-protocol": "0.1.0-alpha.23"
+    "@cwhy/jade-core": "0.1.0-alpha.24",
+    "@cwhy/jade-protocol": "0.1.0-alpha.24"
   },
   "repository": {
     "type": "git",

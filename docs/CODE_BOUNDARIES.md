@@ -1,5 +1,7 @@
 # Paragraphs beside blocks
 
+Alpha.24 adds [retained source fences](TEXT_CONVERSION.md#placement-through-later-splits-and-undo) for new adjacent paragraphs. This repairs concurrent offline Enter during converted-code exit; the alpha.19 details below describe the original foundation.
+
 **Experimental alpha.19.** Lark reference checking and focused model
 checks now cover nonempty continuation splitting, empty trailing exit, and
 empty nonterminal splitting before code. The exact installed packages pass 38 internal checks, 3,748 contracts across

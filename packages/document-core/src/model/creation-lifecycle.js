@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import {resolveSourceEdge,validateSourceEdgeHold,sameSourceBoundary,syncSourceEdgeHold} from "./source-edge.js";
 import { retainedParagraphParent } from "./paragraph-exit.js";
 import { creationExtent } from "./creation-extent.js";
 import {
@@ -130,7 +131,7 @@ export function attachCreation(state, r, host) {
   let parent = state.nodes[r.parent],
     children = [...parent.children];
   if (leafCreation(r)) {
-    let anchor = state.nodes[r.boundary.anchor];
+    let anchor = state.nodes[r.boundary.sourceEdge ? resolveSourceEdge(state,r.boundary.sourceEdge,r.boundary.side) : r.boundary.anchor];
     const prerequisite = state.creations[anchor?.creation];
     if (
       !anchor?.live &&
@@ -157,8 +158,7 @@ export function attachCreation(state, r, host) {
         (other) =>
           leafCreation(other) &&
           other.parent === r.parent &&
-          other.boundary.anchor === r.boundary.anchor &&
-          other.boundary.side === r.boundary.side,
+          sameSourceBoundary(other.boundary,r.boundary),
       )
       .sort(
         (a, b) =>
@@ -229,6 +229,8 @@ export function reconcileCreationContent(state, id, host) {
     );
   requireScope(state, r, host.fail);
   if (desired) {
+    syncSourceEdgeHold(state,r,true,host);
+    r=state.creations[id];
     for (const key of r.members) setVisibility(state, key, true, host);
     if (!leafCreation(r))
       host.write("nodes")[r.root] = {
@@ -394,6 +396,7 @@ export function projectCreations(state, host) {
       host.write("nodes")[r.root] = { ...root, children: visibleChildren };
     if (keep.size) attachCreation(state, r, host);
     else detach(state, r, host);
+    syncSourceEdgeHold(state,state.creations[r.id],keep.size>0,host);
   }
 }
 export function validateCreations(state) {
@@ -424,6 +427,7 @@ export function validateCreations(state) {
         !Number.isSafeInteger(r.acceptedAt))
     )
       throw Error("Invalid paragraph creation ownership");
+    validateSourceEdgeHold(state,r);
     if (
       r.members.some(
         (id) => state.nodes[id].creationHidden && state.nodes[id].live,

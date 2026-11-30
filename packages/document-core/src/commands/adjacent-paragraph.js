@@ -1,3 +1,4 @@
+import { captureSourceEdge } from "../model/source-edge.js";
 // SPDX-License-Identifier: MPL-2.0
 import { apply, gapAt } from "../model/engine.js";
 import { captureRange, ReviewRequired } from "../selection/range.js";
@@ -33,7 +34,7 @@ export function planAdjacentParagraph(
       selection: { epoch: range.epoch, anchor: range.anchor, focus: range.focus },
     };
   }
-  const intent = { kind: "insertAdjacentParagraph", block: edge, side },
+  const intent = { kind: "insertAdjacentParagraph", block: edge, side, ...(node.text ? {sourceEdge:captureSourceEdge(state,edge,side)} : {}) },
     nextState = apply(state, { ...op, intent });
   return { intent, state: nextState, after: gapAt(nextState, op.id + ":paragraph", 0) };
 }

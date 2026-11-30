@@ -1,6 +1,23 @@
-# Alpha.22 saved-record compatibility
+# Alpha.24 saved-record compatibility
 
-The current package uses codec54 / wire60. Its explicit load boundary accepts the
+The current package uses codec55 / wire61. Codec54 checkpoints and wire60 local
+journals load through the explicit compatibility boundary. The session durably
+writes the new checkpoint before connecting; a failed write leaves the old record
+intact. Live clients require wire61. The actual alpha.23 mock fixture tests pending
+and already-accepted adjacent commands, lost acknowledgements, original receipt
+identity and unchanged payloads. A legacy command without a source fence is
+rejected durably for review if its raw target is no longer the visible edge.
+
+New creation records may retain a source-edge witness and an existing cut hold;
+older records are not assigned invented author-time boundaries. No history or
+session-local Undo promise changes. See `contracts/source-edge-compatibility.test.mjs`
+and [conversion architecture](TEXT_CONVERSION.md).
+
+---
+
+## Alpha.22/23 saved-record compatibility
+
+The alpha.22/23 package uses codec54 / wire60. Its explicit load boundary accepts the
 previous application codec52 checkpoint; the DocumentSession accepts wire58 local
 journals and durably rewrites their checkpoint before connecting. Pending payloads
 are preserved byte-for-byte. Live protocol mismatch still requires reloading.

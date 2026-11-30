@@ -1,16 +1,33 @@
-# Alpha.22 integration candidate
+# Alpha.24 retained-source boundary repair
 
-**Open correctness gate:** offline Enter delivered before an already-authored
-code-exit paragraph can break conversion contiguity. The reverse order passes.
-This fails in document and cell contexts and blocks qualification despite the
-existing passing suite. See [the preserved failing schedule](../experiments/converted-code-boundary-gate.mjs).
-After installing the local workspace packages, run
-`node --test experiments/converted-code-boundary-gate.mjs` (currently 2 pass / 2 fail).
-The next model proof must retain an authored source boundary through splits,
-joins and independent Undo, and resolve it consistently at the authority.
+The offline Enter / converted-code exit gate that failed in alpha.23 is repaired.
+New adjacent-paragraph commands capture a retained source fence; admission resolves
+that fence after concurrent splits, while the existing cut-ownership mechanism
+keeps a referenced split alive through independent Undo. Both arrival orders pass
+in documents and table cells. The original four assertions remain unchanged in
+[the preserved gate](../experiments/converted-code-boundary-gate.mjs) and are now
+included in the regular [source-edge contract](../contracts/source-edge-boundary.test.mjs).
 
+Candidate qualification: 4,575 packaged contracts across 118 roots, 40 internal
+checks, five packages installed without workspace symlinks. Thirty dedicated
+boundary/compatibility cases cover source and cut fences, peer contributions,
+all independent Undo orders, duplicate delivery, persisted replay, anchors,
+sibling order, deleted containers, malformed commands and actual alpha.23 records.
+The alpha.24 application passes 358 backend checks and 16 two-client conversion
+scenarios, including actual offline queues. Final alpha.24 package artifact `verify-ImU1LT` passes the same 4,575 + 40 checks;
+broader live editing also passes 26 browser scenarios. Five public-site tests pass.
 
-Current source: alpha.23 / codec54 / wire60. See [text conversion](TEXT_CONVERSION.md) for invariants, supported compatibility and limits. The final installed-package suite passes 4,545 contracts across 116 roots and 40 internal checks. All five packages are installed into an independent consumer without workspace symlinks. Five public-site checks pass. The visible-code adjacent-boundary repair is qualified in both document and cell contexts, with replay, duplicate delivery, peer edits and owned Undo. The engine source is ready for coordinated application integration; deployment and broad product qualification remain separate. No npm registry packages were published.
+Current source: alpha.24 / codec55 / wire61. Codec54 checkpoints and wire60 local
+journals are supported; live peers require wire61. An old queued command without a
+source fence that would divide a newly extended code group receives a durable
+review rejection, preserving its original receipt/payload identity. It is never
+silently assigned a new location. Safe old commands and lost acknowledgements
+remain replayable. See [text conversion](TEXT_CONVERSION.md).
+
+This closes a bounded correctness gate, not full product qualification.
+Cross-container projected list exits, native platforms, five-editor workloads
+and long-session performance remain separate gates. No hosted application
+deployment or npm registry publication is implied.
 
 ---
 
