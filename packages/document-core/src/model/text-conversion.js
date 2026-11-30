@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import {containerPlacements} from "./container-edge.js";
 import { sourceRecordRetired } from "./source-lifecycle.js";
 // Experimental conversion ledger. Canonical text and cut identities survive
 // presentation changes; the shared document reader supplies effective blocks.
@@ -566,7 +567,8 @@ export function conversionLayout(state, parent) {
   const rawChildren = state.nodes[parent]?.children;
   if (!rawChildren) fail("missing container");
   const active = ledger(state).filter((e) => e.active && !sourceRecordRetired(state,e) && e.parent === parent);
-  const scopes = new Set(active.flatMap(originScopes));
+  const placements=containerPlacements(state,parent), displaced=new Set(placements.flatMap(p=>p.roots));
+  const scopes = new Set([...active.flatMap(originScopes),...placements.map(p=>p.scope)]);
   const projected = proseProjectionSources(state, parent);
   for (const scope of scopes)
     for (const [id, owner] of scopeProjection(state, parent, scope).owner)
@@ -580,6 +582,7 @@ export function conversionLayout(state, parent) {
   }));
   const virtual = new Map();
   const children = rawChildren.flatMap((id) => {
+    if(displaced.has(id))return [];
     if (!scopes.has(id)) return [id];
     const groupMap = new Map();
     for (const e of effects.filter((e) => originScopes(e).includes(id))) {
@@ -637,7 +640,7 @@ export function conversionLayout(state, parent) {
           projected.owner,
         );
     }
-    return projectListScope(state, parent, id, groups).map((n) => {
+    return projectListScope(state, parent, id, groups, placements.filter(p=>p.scope===id)).map((n) => {
       if (typeof n === "string") return n;
       virtual.set(n.id, n);
       return n.id;

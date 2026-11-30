@@ -138,7 +138,7 @@ export function retainedItemMembers(state, scope, selected) {
 }
 // Virtual list runs are read-only views, never new stored identities or commands.
 // Marker values come from the full canonical sequence, including converted items.
-export function projectListScope(state, parent, scope, groups) {
+export function projectListScope(state, parent, scope, groups, placements = []) {
   const selected = new Set(groups.flatMap((g) => [...g.members]));
   const { entries } = selectedListLeaves(state, parent, scope, selected, {
       contiguous: false,
@@ -146,12 +146,17 @@ export function projectListScope(state, parent, scope, groups) {
     markers = projectedListMarkers(state, scope, entries, groups);
   const result = [];
   let run = null;
+  function insert(target,side) {
+    const roots=placements.filter(p=>p.side===side&&(target.selected?p.target===target.id:p.item===target.id)).flatMap(p=>p.roots);
+    if(roots.length){run=null;result.push(...roots);}
+  }
   for (const entry of entries) {
     if (entry.selected) {
       run = null;
-      result.push(...entry.leaves);
+      for(const id of entry.leaves){insert({id,selected:true},"before");result.push(id);insert({id,selected:true},"after");}
       continue;
     }
+    insert(entry,"before");
     const marker = markers.get(entry.id);
     if (!run || run.type !== marker.type) {
       let id = "view:list-run:" + JSON.stringify([scope, entry.id]);
@@ -169,6 +174,7 @@ export function projectListScope(state, parent, scope, groups) {
     }
     run.children.push(entry.id);
     run.markers.push(marker);
+    insert(entry,"after");
   }
   return result.map((n) =>
     typeof n === "string"

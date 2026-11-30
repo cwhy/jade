@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import {validateContainerEdge} from "./container-edge.js";
 import {treeParent} from "./tree.js";
 import {validateSourceEdge} from "./source-edge.js";
 import { validateDisplayJoin } from "./display-boundary.js";
@@ -280,8 +281,9 @@ export function validatePublicIntent(
       if(inBatch || Object.keys(intent).some(k=>!["kind","block"].includes(k)))fail("invalid code insertion boundary");
       fields("block");return;
     case "insertAdjacentParagraph":
-      if(inBatch || Object.keys(intent).some(k=>!["kind","block","side","sourceEdge"].includes(k)) || !["before","after"].includes(intent.side))fail("invalid paragraph boundary");
+      if(inBatch || Object.keys(intent).some(k=>!["kind","block","side","sourceEdge","containerEdge"].includes(k)) || !["before","after"].includes(intent.side))fail("invalid paragraph boundary");
       fields("block");
+      if(intent.containerEdge!==undefined)try {validateContainerEdge(state,intent);} catch(error) {fail(error.message);}
       if(intent.sourceEdge!==undefined)try {validateSourceEdge(state,intent.sourceEdge,intent.block);} catch(error) {fail(error.message);}
       else {
         const parent=treeParent(state,intent.block);

@@ -22,6 +22,7 @@
     "common-boundary-lifecycle.test.mjs",
     "common-boundary-selection.test.mjs",
     "common-boundary.test.mjs",
+    "container-edge.test.mjs",
     "conversion-language-memory.test.mjs",
     "conversion-loss-review.test.mjs",
     "converted-code-language.test.mjs",

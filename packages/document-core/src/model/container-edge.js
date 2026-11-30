@@ -1,0 +1,59 @@
+// SPDX-License-Identifier: MPL-2.0
+// A birth outside a projected list owns placement, not the source's conversion.
+import {treeParent} from './tree.js';
+import {resolveSourceEdge} from './source-edge.js';
+import {creationExtent} from './creation-extent.js';
+import {conversionCodeRecord} from './text-conversion.js';
+import {originScopes} from './conversion-origins.js';
+const fail = message => {throw Error('Container boundary: '+message);};
+export function rootItem(state,scope,block) {
+  let node=state.nodes[block],parent;
+  while(node && (parent=treeParent(state,node.id))) {
+    if(parent.id===scope)return node.type==='list_item'?node.id:null;
+    node=parent;
+  }
+  return null;
+}
+function leaves(state,id) {
+  const node=state.nodes[id];
+  return node?.text || node?.type==='image' ? [id] : (node?.children||[]).flatMap(child=>leaves(state,child));
+}
+export function captureContainerEdge(state,view,block,edge,side) {
+  const visible=view.node(block),parent=view.parent(block);
+  if(!visible?.codeConversion)fail('Choose a converted code source');
+  const entry=conversionCodeRecord(state,visible.codeConversion,edge);
+  const scope=originScopes(entry).find(id=>rootItem(state,id,edge));
+  if(!scope || entry.parent!==parent.id)fail('Source has no outer list container');
+  const item=rootItem(state,scope,edge),all=leaves(state,item);
+  if(edge!==(side==='after'?all.at(-1):all[0]))fail('Insertion inside a projected rich item needs a separate boundary proof');
+  return {parent:parent.id,scope,conversion:entry.id};
+}
+export function validateContainerEdge(state,intent) {
+  const edge=intent.containerEdge;
+  if(!edge || typeof edge!=='object' || Array.isArray(edge) || Object.keys(edge).sort().join(',')!=='conversion,parent,scope' || Object.values(edge).some(v=>typeof v!=='string') || !intent.sourceEdge)fail('Invalid container witness');
+  const entry=conversionCodeRecord(state,edge.conversion,intent.block);
+  const parent=state.nodes[edge.parent],scope=state.nodes[edge.scope];
+  if(entry.parent!==edge.parent || !originScopes(entry).includes(edge.scope) || !parent?.live || !['doc','cell'].includes(parent.type) || !scope?.live || !parent.children.includes(edge.scope) || !rootItem(state,edge.scope,intent.sourceEdge.source))fail('Original list container is unavailable');
+  return edge;
+}
+// Existing creation lifecycle owns visibility and paragraph descendants. This
+// reader only supplies their effective position, without mutating stored lists.
+export function containerPlacements(state,parent) {
+  const placements=[];
+  for(const record of Object.values(state.creations)) {
+    const edge=record.boundary?.containerEdge;
+    if(!edge || edge.parent!==parent || !state.nodes[edge.scope]?.live || !state.nodes[parent]?.children.includes(edge.scope))continue;
+    const target=resolveSourceEdge(state,record.boundary.sourceEdge,record.boundary.side),item=rootItem(state,edge.scope,target);
+    if(!item)continue;
+    const roots=creationExtent(state,record,Error).roots.filter(id=>state.nodes[id]?.live && treeParent(state,id)?.id===parent);
+    if(roots.length)placements.push({scope:edge.scope,target,item,side:record.boundary.side,roots,rank:record.acceptedAt});
+  }
+  return placements.sort((a,b)=>a.side===b.side?(a.side==='after'?-1:1)*(a.rank-b.rank):a.rank-b.rank);
+}
+export function validateContainerRecord(state,record) {
+  const edge=record.boundary?.containerEdge;
+  if(edge===undefined)return;
+  if(!edge || typeof edge!=='object' || Array.isArray(edge) || Object.keys(edge).sort().join(',')!=='conversion,parent,scope' || Object.values(edge).some(v=>typeof v!=='string') || !record.boundary.sourceEdge)fail('Invalid retained container witness');
+  const entry=state.nodes[state.root].textConversions?.find(e=>e.id===edge.conversion);
+  if(!entry || entry.target!=='code' || entry.parent!==edge.parent || !originScopes(entry).includes(edge.scope) || !entry.windows.some(w=>w.source===record.boundary.sourceEdge.source) || record.parent!==edge.parent || record.scope!==edge.parent || !['doc','cell'].includes(state.nodes[edge.parent]?.type) || !['ordered_list','bullet_list'].includes(state.nodes[edge.scope]?.type))fail('Invalid container ownership');
+}

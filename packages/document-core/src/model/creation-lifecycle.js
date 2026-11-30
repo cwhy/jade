@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import {validateContainerRecord} from "./container-edge.js";
 import {resolveSourceEdge,validateSourceEdgeHold,sameSourceBoundary,syncSourceEdgeHold} from "./source-edge.js";
 import { retainedParagraphParent } from "./paragraph-exit.js";
 import { creationExtent } from "./creation-extent.js";
@@ -131,7 +132,7 @@ export function attachCreation(state, r, host) {
   let parent = state.nodes[r.parent],
     children = [...parent.children];
   if (leafCreation(r)) {
-    let anchor = state.nodes[r.boundary.sourceEdge ? resolveSourceEdge(state,r.boundary.sourceEdge,r.boundary.side) : r.boundary.anchor];
+    let anchor = state.nodes[r.boundary.containerEdge ? r.boundary.containerEdge.scope : r.boundary.sourceEdge ? resolveSourceEdge(state,r.boundary.sourceEdge,r.boundary.side) : r.boundary.anchor];
     const prerequisite = state.creations[anchor?.creation];
     if (
       !anchor?.live &&
@@ -428,6 +429,7 @@ export function validateCreations(state) {
     )
       throw Error("Invalid paragraph creation ownership");
     validateSourceEdgeHold(state,r);
+    validateContainerRecord(state,r);
     if (
       r.members.some(
         (id) => state.nodes[id].creationHidden && state.nodes[id].live,
