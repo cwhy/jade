@@ -1726,7 +1726,7 @@ export function bindSelectionController({
     beginCodeBoundary(block) {
       try {
         const c=client();
-        if(disposed||composing||!planners.adjacentParagraph||c.state.nodes[block]?.type!=="code"||!c.state.nodes[block].live)throw new ReviewRequired("Choose an available code block after composition");
+        if(disposed||composing||!planners.adjacentParagraph||documentView(c.state).node(block)?.type!=="code"||!documentView(c.state).node(block)?.live)throw new ReviewRequired("Choose an available code block after composition");
         const range=captureRange(c.state,{block,offset:0},{block,offset:0});
         return {client:c,epoch:c.state.epoch,block,range};
       }catch(error){notice(error.message);return null;}
@@ -1734,7 +1734,7 @@ export function bindSelectionController({
     commitCodeBoundary(lease,side) {
       try {
         const c=client();
-        if(disposed||composing||!lease||lease.client!==c||lease.epoch!==c.state.epoch||c.state.nodes[lease.block]?.type!=="code"||!c.state.nodes[lease.block].live)throw new ReviewRequired("Code editing session changed; reopen the controls");
+        if(disposed||composing||!lease||lease.client!==c||lease.epoch!==c.state.epoch||documentView(c.state).node(lease.block)?.type!=="code"||!documentView(c.state).node(lease.block)?.live)throw new ReviewRequired("Code editing session changed; reopen the controls");
         execute((state,r,op)=>planners.adjacentParagraph(state,lease.block,op,{side}),lease.range);
         return true;
       }catch(error){notice(error.message);return false;}

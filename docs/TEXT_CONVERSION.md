@@ -1,6 +1,6 @@
 # Text conversion and retained source boundaries
 
-Alpha.22 is an experimental engine checkpoint. It adds Body/code conversion,
+Alpha.23 is an experimental engine checkpoint. It adds Body/code conversion,
 source-preserving joins across original containers, and text selection across
 those visible groups. Application menus and full product qualification are
 separate from these engine contracts.
@@ -76,3 +76,16 @@ Arbitrary source reparenting, richer mixed-object cross-block selections,
 long-session/five-editor workloads and native platform qualification remain open.
 Tests of a bounded model sequence do not establish production readiness or a
 browser/network latency distribution. No npm registry publication is implied.
+
+## Adjacent paragraphs after conversion
+
+Adjacent paragraph planning resolves the visible group's first/last source and
+reuses only a visible Body neighbor. This preserves the full converted code block
+when Cmd/Ctrl+Enter exits it, including multi-paragraph groups. Browser boundary
+leases recognize effective code nodes. The existing insertion intent and
+creation/Undo lifecycle are unchanged; codec54 and wire60 remain current.
+
+This path requires the physical source edge and visible block to have the same
+container. A block projected outside an original list cannot yet use this path;
+it rejects explicitly instead of inserting back into that hidden original list.
+Cross-container adjacent creation remains a separate qualification gate.

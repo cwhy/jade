@@ -1,4 +1,8 @@
 // SPDX-License-Identifier: MPL-2.0
+import { documentView } from "@cwhy/jade-core/document-read";
+import { previewConversion, planConversion } from "@cwhy/jade-core/conversion";
+import { Room } from "@cwhy/jade-collaboration/room";
+import { replay } from "@cwhy/jade-collaboration/replay";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { seed, text, gapAt } from "@cwhy/jade-core/model";
@@ -214,8 +218,6 @@ for (const container of ["doc", "cell", "item"])
     validate(n);
   });
 
-import { Room } from "@cwhy/jade-collaboration/room";
-import { replay } from "@cwhy/jade-collaboration/replay";
 import { resolveGap } from "@cwhy/jade-core/model";
 for (const container of ["doc", "cell", "item"])
   for (const order of ["ab", "ba"])
@@ -738,3 +740,54 @@ test("Lark empty continuation before code creates another unnumbered paragraph i
   assert.deepEqual(p.state.nodes.doc.children, ["list"]);
   validate(p.state);
 });
+
+// Conversion preserves sources a/b; adjacent insertion must use the visible
+// group's exterior, not the first stored paragraph's following sibling.
+
+function convertedFixture(container) {
+  const nodes = {doc:{id:'doc',type:'doc',live:true,children:['a','b']},a:{id:'a',type:'paragraph',live:true},b:{id:'b',type:'paragraph',live:true}};
+  if(container === 'cell') {
+    nodes.doc.children=['table'];
+    Object.assign(nodes,{table:{id:'table',type:'table',live:true,children:['row']},row:{id:'row',type:'row',live:true,children:['cell']},cell:{id:'cell',type:'cell',live:true,children:['a','b']}});
+  }
+  return seed(nodes,{a:[{text:'Alpha'}],b:[{text:'Beta'}]});
+}
+for(const container of ['doc','cell']) {
+  for(const side of ['before','after']) for(const peerFirst of [false,true]) {
+    test(`converted ${container}: ${side} boundary with peer typing, reload, replay and owned Undo (${peerFirst})`,()=>{
+      let room=new Room(convertedFixture(container)), journal=room.snapshot();
+      function accept(command) {
+        const receipt=room.accept(command);assert.equal(receipt.outcome,'accepted',receipt.reason);
+        journal=replay(journal,{op:command,receipt});assert.deepEqual(journal,room.snapshot());
+        room=new Room(null,JSON.parse(JSON.stringify(room.snapshot())));
+        assert.deepEqual(room.accept(command),receipt);
+        return room.record.state;
+      }
+      const s0=room.record.state, identities=[...text(s0,'a'),...text(s0,'b')].map(x=>x.id);
+      let s=accept(op('a',1,planConversion(s0,previewConversion(s0,container,['a','b'],'code'),op('a',1)).intent));
+      const insert=op('a',2,planAdjacentParagraph(s,'a',op('a',2),{side,reuse:true}).intent);
+      assert.equal(insert.intent.block,side==='after'?'b':'a');
+      const peer=op('b',1,{kind:'insert',at:documentView(s).gapAt('a',8),text:'!'});
+      for(const c of peerFirst?[peer,insert]:[insert,peer])s=accept(c);
+      const id='a:boundary:2:paragraph',view=documentView(s);
+      assert.deepEqual(view.node(container).children,side==='after'?['a',id]:[id,'a']);
+      assert.equal(view.text('a').map(x=>x.char).join(''),'Alpha\nBe!ta');
+      assert.deepEqual(view.text('a').filter(x=>identities.includes(x.id)).map(x=>x.id),identities);
+      s=accept(op('a',3,{kind:'undo',target:'a:boundary:2'}));
+      assert.deepEqual(documentView(s).node(container).children,['a']);
+      s=accept(op('a',4,{kind:'undo',target:'a:boundary:3'}));
+      assert.deepEqual(documentView(s).node(container).children,side==='after'?['a',id]:[id,'a']);
+      s=accept(op('a',5,{kind:'undo',target:'a:boundary:1'}));
+      assert.deepEqual(documentView(s).node(container).children,side==='after'?['a','b',id]:[id,'a','b']);
+      assert.equal(documentView(s).text('b').map(x=>x.char).join(''),'Be!ta');
+    });
+  }
+  test(`converted ${container}: reuse only the following visible Body paragraph`,()=>{
+    let s=convertedFixture(container);
+    s=planConversion(s,previewConversion(s,container,['a','b'],'code'),op('a',1)).state;
+    s=planAdjacentParagraph(s,'a',op('a',2),{reuse:true}).state;
+    const result=planAdjacentParagraph(s,'a',op('a',3),{reuse:true});
+    assert.equal(result.intent,undefined);assert.equal(result.state,s);
+    assert.equal(documentView(s).resolveGap(result.selection.anchor).block,'a:boundary:2:paragraph');
+  });
+}
