@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 // Baseline placements carry document structure, not historical operations.
 // Copy remaps these to fresh nodes; later paragraph cuts retain their extent.
+import {validateContainerSlot} from './container-slot.js';
 import {resolveSourceEdge} from './source-edge.js';
 export function baselinePlacements(state,parent) {
   return (state.nodes[parent]?.listInterruptions || []).flatMap(entry=>{
@@ -16,10 +17,11 @@ export function validateContainerLayouts(state) {
     if(!['doc','cell'].includes(node.type)||!Array.isArray(node.listInterruptions))throw Error('Invalid logical list layout');
     const roots=new Set();
     for(const entry of node.listInterruptions){
-      if(!entry||Object.keys(entry).sort().join(',')!=='anchor,roots,scope,side'||!['before','after'].includes(entry.side)||
+      if(!entry||!['anchor,roots,scope,side','anchor,roots,scope,side,slot'].includes(Object.keys(entry).sort().join(','))||!['before','after'].includes(entry.side)||
         !['ordered_list','bullet_list'].includes(state.nodes[entry.scope]?.type)||
         !['paragraph','code','image'].includes(state.nodes[entry.anchor]?.type)||
         !Array.isArray(entry.roots)||!entry.roots.length)throw Error('Invalid list interruption');
+      if(entry.slot!==undefined)validateContainerSlot(state,entry.slot);
       for(const id of entry.roots){
         if(typeof id!=='string'||!state.nodes[id]||id===entry.scope||id===entry.anchor||roots.has(id))throw Error('Invalid interruption roots');
         roots.add(id);

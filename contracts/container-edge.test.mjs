@@ -311,3 +311,76 @@ for(const parent of ['doc','cell'])for(const order of [['A','B','C'],['A','C','B
  for(const actor of order.toReversed()){h.accept(op(actor,3,{kind:'undo',target:`${actor}:projected:2`}));}
  assert.deepEqual(richShape(h.state,p),full);
 });
+function movingFixture(parent){
+ const initial=richFixture(parent),nodes=structuredClone(initial.nodes),contents={};
+ const v=documentView(initial);for(const id of v.order)contents[id]=[{text:v.text(id).map(a=>a.char).join('')}];for(const n of Object.values(nodes))delete n.text;
+ nodes[parent].children.push('destination');Object.assign(nodes,{destination:{id:'destination',type:'ordered_list',live:true,order:10,children:['destItem']},destItem:{id:'destItem',type:'list_item',live:true,children:['destText']},destText:{id:'destText',type:'paragraph',live:true}});contents.destText=[{text:'Target'}];
+ return seed(nodes,contents);
+}
+// December 1: independent Body content stays at the old slot when its source
+// item moves. This expectation must not be inferred from source-following views.
+for(const parent of ['doc','cell'])for(const copied of [false,true])for(const destination of ['same','other'])test(`${parent}: Notes stays at its original slot when item moves ${destination}; copied=${copied}`,()=>{
+ let h=authority(movingFixture(parent));h.accept(op('author',1,planListConversion(h.state,previewListConversion(h.state,parent,'list',{items:['example']}),op('author',1)).intent));
+ h.accept(op('peer',1,planAdjacentParagraph(h.state,'exampleText',op('peer',1)).intent));h.accept(op('peer',2,{kind:'insert',at:documentView(h.state).gapAt('peer:projected:1:paragraph',0),text:'Notes'}));h.accept(op('author',2,{kind:'undo',target:'author:projected:1'}));
+ let p=parent,head='exampleText',notes='peer:projected:1:paragraph',target='destination';
+ if(copied){const c=createBodyContent(captureBodyContent(h.state),{namespace:'stationary'});h=authority(c.state);p=c.mapping[p];head=c.mapping[head];notes=c.mapping[notes];target=c.mapping[target];}
+ const item=Object.values(h.state.nodes).find(n=>n.type==='list_item'&&n.children.includes(head)),list=Object.values(h.state.nodes).find(n=>n.children?.includes(item.id)),before=richShape(h.state,p);
+ const intent={kind:'treePlace',node:item.id,from:list.id,parent:destination==='same'?list.id:target,before:null,expected:item.placement??null};
+ h.accept(op('move',1,{kind:'batch',intents:[intent]}));
+ const view=documentView(h.state);assert.equal(view.parent(notes).id,p);
+ assert.deepEqual(view.order.map(id=>view.text(id).map(a=>a.char).join('')),destination==='same'?['setup','Notes','verify','Example','Details','Target']:['setup','Notes','verify','Target','Example','Details']);
+ h.accept(op('writer',1,{kind:'insert',at:view.gapAt(notes,5),text:'!'}));h.accept(op('move',2,{kind:'undo',target:'move:projected:1'}));
+ h.accept(op('writer',2,{kind:'undo',target:'writer:projected:1'}));assert.deepEqual(richShape(h.state,p),before);
+});
+
+// A planned outside insertion must keep the same slot even if a source move
+// reaches the authority first. Neither delivery order may lose a peer's text.
+for(const parent of ['doc','cell'])for(const destination of ['same','other'])for(const side of ['before','after'])for(const late of [false,true])test(`${parent}/${side}/${destination}: independent insertion and item move commute; insertion late=${late}`,()=>{
+ const h=authority(movingFixture(parent));
+ h.accept(op('author',1,planListConversion(h.state,previewListConversion(h.state,parent,'list',{items:['example']}),op('author',1)).intent));
+ const birth=op('peer',1,planAdjacentParagraph(h.state,'exampleText',op('peer',1),{side}).intent),notes=birth.id+':paragraph';
+ h.accept(op('author',2,{kind:'undo',target:'author:projected:1'}));
+ const move=op('mover',1,{kind:'batch',intents:[{kind:'treePlace',node:'example',from:'list',parent:destination==='same'?'list':'destination',before:null,expected:h.state.nodes.example.placement??null}]});
+ if(!late)h.accept(birth);
+ h.accept(move);if(late)h.accept(birth);
+ const v=documentView(h.state);h.accept(op('writer',1,{kind:'insert',at:v.gapAt(notes,0),text:'Notes'}));
+ const text=s=>{const v=documentView(s);return v.order.map(id=>v.text(id).map(a=>a.char).join(''));};
+ const moved=destination==='same'?['setup','Notes','verify','Example','Details','Target']:['setup','Notes','verify','Target','Example','Details'];assert.deepEqual(text(h.state),moved);
+ const copied=createBodyContent(captureBodyContent(h.state),{namespace:'after-move'});assert.deepEqual(text(copied.state),moved);
+ const anchor=documentView(h.state).gapAt(notes,3);
+ h.accept(op('mover',2,{kind:'undo',target:move.id}));
+ assert.deepEqual(text(h.state),side==='after'?['setup','Example','Notes','Details','verify','Target']:['setup','Notes','Example','Details','verify','Target']);
+ h.accept(op('mover',3,{kind:'undo',target:'mover:projected:2'}));assert.deepEqual(text(h.state),moved);
+ h.accept(op('writer',2,{kind:'insert',at:anchor,text:'!'}));assert.deepEqual(text(h.state),moved.map(t=>t==='Notes'?'Not!es':t));
+});
+for(const field of ['item','previous','next'])test(`stationary slot rejects corrupted ${field} without a partial edit`,()=>{
+ const room=new Room(fixture('doc'));
+ room.accept(op('author',1,planListConversion(room.record.state,previewListConversion(room.record.state,'doc','list',{items:['example']}),op('author',1)).intent));
+ const intent=planAdjacentParagraph(room.record.state,'exampleText',op('peer',1)).intent;
+ intent.containerEdge.slot[field]={id:'unknown',placement:null};const before=room.record.state;
+ assert.equal(room.accept(op('peer',1,intent)).outcome,'rejected');assert.equal(room.record.state,before);
+});
+for(const copied of [false,true])test(`codec57 continuation gets a current stationary slot without mutating saved operations; copied=${copied}`,()=>{
+ let s=interrupted('doc').state;if(copied)s=createBodyContent(captureBodyContent(s),{namespace:'legacy'}).state;
+ const legacy=structuredClone(s);legacy.storageCodec=57;
+ for(const r of Object.values(legacy.creations))if(r.boundary?.containerEdge)delete r.boundary.containerEdge.slot;
+ for(const n of Object.values(legacy.nodes))for(const e of n.listInterruptions||[])delete e.slot;
+ const bytes=JSON.stringify(legacy),h=authority(upgradeStorage(legacy));assert.equal(JSON.stringify(legacy),bytes);
+ const v=documentView(h.state),head=v.order.find(id=>v.text(id).map(a=>a.char).join('')==='Example'),item=Object.values(h.state.nodes).find(n=>n.type==='list_item'&&n.children.includes(head)),list=Object.values(h.state.nodes).find(n=>n.children?.includes(item.id));
+ h.accept(op('move',1,{kind:'batch',intents:[{kind:'treePlace',node:item.id,from:list.id,parent:list.id,before:null,expected:item.placement??null}]}));
+ const moved=documentView(h.state);assert.deepEqual(moved.order.map(id=>moved.text(id).map(a=>a.char).join('')),['setup','Notes','verify','Example','Details']);
+});
+for(const copied of [false,true])test(`moving an interrupted item preserves the relative order of independent paragraphs; copied=${copied}`,()=>{
+ let h=authority(richFixture('doc'));
+ h.accept(op('author',1,planListConversion(h.state,previewListConversion(h.state,'doc','list',{items:['example']}),op('author',1)).intent));
+ for(const [actor,block,value] of [['first','details','End'],['second','exampleText','Near'],['third','exampleText','Nearest']]){
+  h.accept(op(actor,1,planAdjacentParagraph(h.state,block,op(actor,1)).intent));h.accept(op(actor,2,{kind:'insert',at:documentView(h.state).gapAt(`${actor}:projected:1:paragraph`,0),text:value}));
+ }
+ h.accept(op('author',2,{kind:'undo',target:'author:projected:1'}));
+ const texts=()=>{const v=documentView(h.state);return v.order.map(id=>v.text(id).map(a=>a.char).join(''));};
+ assert.deepEqual(texts(),['setup','Example','Nearest','Near','Details','End','verify']);
+ let item='example',list='list';if(copied){const c=createBodyContent(captureBodyContent(h.state),{namespace:'many-notes'});h=authority(c.state);item=Object.values(h.state.nodes).find(n=>n.type==='list_item'&&n.children.includes(c.mapping.exampleText)).id;list=Object.values(h.state.nodes).find(n=>n.children?.includes(item)).id;}
+ h.accept(op('mover',1,{kind:'batch',intents:[{kind:'treePlace',node:item,from:list,parent:list,before:null,expected:h.state.nodes[item].placement??null}]}));
+ assert.deepEqual(texts(),['setup','Nearest','Near','End','verify','Example','Details']);
+ h.accept(op('mover',2,{kind:'undo',target:'mover:projected:1'}));assert.deepEqual(texts(),['setup','Example','Nearest','Near','Details','End','verify']);
+});

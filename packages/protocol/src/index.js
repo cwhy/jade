@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 // Experimental wire version, separate from package SemVer and storage codec.
-export const WIRE_VERSION = 63;
+export const WIRE_VERSION = 64;
 export function envelope(op, actor) {
   if (
     !op ||

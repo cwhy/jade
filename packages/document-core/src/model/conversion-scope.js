@@ -159,6 +159,7 @@ export function projectListScope(state, parent, scope, groups, placements = []) 
     }
     run.children.push(id);run.markers.push({...marker,id});Object.assign(run.projectionNodes,projectionNodes);
   }
+  insertRoots(placements.filter(p=>p.gap==='start').flatMap(p=>p.roots));
   for(const entry of entries){
     if(entry.selected){
       run=null;
@@ -179,6 +180,7 @@ export function projectListScope(state, parent, scope, groups, placements = []) 
       insertRoots(events.get(at)||[]);start=at;
     }
   }
+  insertRoots(placements.filter(p=>p.gap==='end').flatMap(p=>p.roots));
   return result.map((n) =>
     typeof n === "string"
       ? n

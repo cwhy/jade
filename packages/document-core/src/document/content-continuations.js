@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 // Portable v2 describes visible order plus explicit shared container identity.
 // Import reconstructs one owning tree and baseline interruption placements.
+import {captureContainerSlot} from '../model/container-slot.js';
 const listType=t=>['ordered_list','bullet_list'].includes(t);
 const containerTypes=new Set(['ordered_list','bullet_list','list_item']);
 export function captureContinuations(view,root) {
@@ -76,6 +77,7 @@ export function restoreContinuations(root,nodes,mapping) {
   }
   for(const [id,ids] of children)nodes[id].children=ids;
   for(const [tail] of aliases)delete nodes[tail];
+  for(const parent of Object.values(nodes))for(const entry of parent.listInterruptions||[])entry.slot=captureContainerSlot({nodes},entry.scope,entry.anchor);
   for(const key of Object.keys(mapping))mapping[key]=canonical(mapping[key]);
 }
 // Comparison includes ownership equivalence, not incidental source identifiers.

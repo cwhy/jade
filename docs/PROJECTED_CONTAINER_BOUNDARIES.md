@@ -1,7 +1,7 @@
 # Logical items and interrupted display
 
-December 1, 2026. Experimental branch `proof/projected-container-boundaries`.
-Version `0.1.0-experiment.container-edge.2`, codec57 / wire63. Not deployed.
+December 1, 2026. Experimental branch `proof/projected-container-boundaries` (includes the stationary-position proof).
+Version `0.1.0-experiment.container-edge.3`, codec58 / wire64. Not deployed.
 
 ## Product contract
 
@@ -9,6 +9,9 @@ Conversion Undo restores item 2 around an independently inserted Body paragraph.
 For `Example → image → Details`, Notes inserted before the image stays there.
 The original item continues after Notes without a second marker. Item 3 remains 3.
 Neither the insertion nor its descendants hold the old conversion active.
+Moving the logical item moves its own text/image/continued content together;
+independent Notes stays at its old position. Undo restores the interrupted layout
+and preserves peer edits to Notes. The same rule applies after Make a copy.
 
 ## Shared constructs
 
@@ -21,7 +24,7 @@ Neither the insertion nor its descendants hold the old conversion active.
   container through the existing creation ledger. `containerPlacements` derives
   their visible positions and closes over paragraph descendants/adjacent births.
 - Fresh copies instead carry baseline `listInterruptions` on the doc/cell:
-  `{scope, anchor, side, roots}`. These are structural placement records, not
+  `{scope, anchor, side, roots, slot}`. These are structural placement records, not
   copied operations, receipts, text generations or Undo history. The same
   placement/projection reader handles historical and baseline structure.
 - `fragmentItem` projects only the container shells. Continued item fragments
@@ -45,10 +48,40 @@ is invented. Undo restores placement before releasing its cut hold. If another
 author already undid the original Enter, the exit hold preserves the paragraph;
 peer text remains when that hold is eventually released.
 
+## Stationary placement across item moves
+
+A captured `slot` records the original item's identity/placement token and its
+immediate previous/next item identities/placement tokens. It does not copy the
+list or text history. While the original item's placement is unchanged, the
+retained source fence determines the exact interior position, including splits.
+An explicit move changes that token: independent roots then resolve before the
+unchanged original right neighbor, or after the unchanged left neighbor. If both
+neighbors moved, the recorded list edge is the deterministic fallback. Undo of
+the move restores the token and interior source placement. Neighbor-removal and
+whole-list movement need separate qualification; this proof does not claim them.
+
+When multiple interruptions resolve to that same gap, source order and the
+original insertion bias determine their order. The new display side must not
+reverse them. The same reader handles historical creations and fresh baseline
+interruptions, so copying does not turn Notes into a child of the moved item.
+
+An offline insertion authenticates its retained conversion/source witness, not
+the current code-language target. A move into another list must not reject an
+independent insertion at the old position. Code-language admission remains
+unchanged. Both arrival orders, both insertion sides, same-/cross-list moves,
+Undo/Redo, exact content, anchors, duplicate receipts and reload are tested.
+
+The storage-load boundary accepts codec57 and establishes a slot only where the
+source still belongs to its recorded list. It does not mutate the input, receipts
+or accepted operation bytes, and does not invent an earlier position for old
+experimental records whose source already moved. Such records remain readable;
+retroactive recovery of an unrecorded pre-move position is not claimed.
+
 ## Qualification
 
-Exact packed artifact `verify-i8wepq`: **4,674 contracts + 40 internal pass**.
-The focused boundary suite has **99 passing tests**. The original four failing
+Previous checkpoint: `297e0aa`, exact artifact `verify-i8wepq`, **4,674 contracts + 40 internal pass**.
+Current exact artifact `verify-h9bCnY`: **4,705 contracts + 40 internal pass**.
+The focused boundary suite has **130 passing tests**. The original four failing
 Enter/copy assertions pass unchanged. Added checks cover nested/multiple
 interruptions, three copy generations with empty history, mixed markers,
 numbering gaps, dependent code insertion/exit, both insert/Enter arrival orders,
@@ -56,6 +89,7 @@ all six three-author Undo/Redo orders, duplicate receipt/replay, reload, anchors
 and clear/delete/restore. Previous failed runs and passing checkpoints are retained.
 
 Six rendered checks cover doc/cell × original/copied Enter and empty exit,
+stationary Notes during a whole-item move, retained image, independent Notes edits,
 caret continuity, typing, numbering, Undo and reload. App Markdown/PDF adapter
 qualification is tracked in its separate proof branch. Markdown emits continued
 content without a false list marker, preserving reading order; plain Markdown
@@ -65,7 +99,8 @@ and visual continuation respectively.
 ## Limits and integration boundary
 
 This is a bounded shared-model repair, not complete editor qualification.
-Arbitrary source reparenting/removal, selection-wide structural commands spanning
+Moves of the interrupted whole item within/to another list are covered above.
+Arbitrary source removal, whole-list movement, selection-wide structural commands spanning
 interrupted fragments, native IME/Windows and five-editor long-session performance
 still need dedicated qualification. Do not promote a passing focused subset as
 complete rich-list editing. Main/public demo and hosted app remain alpha.24 until
