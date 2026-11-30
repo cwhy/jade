@@ -1,59 +1,72 @@
-# Independent container boundary proof
+# Logical items and interrupted display
 
-December 1, 2026. Experimental branch `proof/projected-container-boundaries`;
-not an application release. Canonical main and the app remain alpha.24.
+December 1, 2026. Experimental branch `proof/projected-container-boundaries`.
+Version `0.1.0-experiment.container-edge.2`, codec57 / wire63. Not deployed.
 
-## Confirmed behavior
+## Product contract
 
 Conversion Undo restores item 2 around an independently inserted Body paragraph.
 For `Example → image → Details`, Notes inserted before the image stays there.
 The original item continues after Notes without a second marker. Item 3 remains 3.
-This supersedes the earlier pending exterior and interior placement questions.
+Neither the insertion nor its descendants hold the old conversion active.
 
-## Implemented proof
+## Shared constructs
 
-A birth records a source fence, original list and outer container. The existing
-creation lifecycle owns its contributions and descendants. It does not retain
-the conversion. Pure list-fragment projection partitions visible wrappers around
-independent paragraphs; original text, image and item identities are unchanged.
-Nested fragments retain depth and suppress only continued markers. Adjacent births
-below Notes inherit its displayed placement transitively.
+- The stored list item remains one owning tree with a first paragraph. Text,
+  media and anchor identities are independent of temporary display wrappers.
+- `continuationItem` and `logicalContainerId` resolve command grammar against
+  that owner. A nonempty trailing paragraph uses prose Enter. Code exit inside
+  a display fragment targets the same owning item, not a fabricated container.
+- Historical adjacent births retain their source fence and original outer
+  container through the existing creation ledger. `containerPlacements` derives
+  their visible positions and closes over paragraph descendants/adjacent births.
+- Fresh copies instead carry baseline `listInterruptions` on the doc/cell:
+  `{scope, anchor, side, roots}`. These are structural placement records, not
+  copied operations, receipts, text generations or Undo history. The same
+  placement/projection reader handles historical and baseline structure.
+- `fragmentItem` projects only the container shells. Continued item fragments
+  suppress the repeated marker; nested depth and leaf identities stay intact.
+- Portable body v2 retains visible order and adds `continuationOf` references
+  to the first visible container fragment. Import validates earlier owner/type/
+  parent relationships, reunites one canonical owning tree, remaps every identity,
+  and creates baseline interruption records. v1 remains accepted and is still
+  emitted when no interrupted item requires v2. Effective marker baselines and
+  necessary restart values preserve mixed styles and skipped converted items.
+- The semantic round-trip check includes ownership equivalence as well as text,
+  media and style. Invalid/self/unknown/cross-container references are rejected.
 
-The prior exterior checkpoint is commit 3d84e61: 4,624 packed contracts and 40
-internal checks pass. The initial interior implementation passed 4,630 contracts
-and 40 internal checks before adding the deeper qualification gates. Those old
-counts do not qualify the subsequently added expectations.
+## Enter and independent Undo
 
-The final full packed run (verify-m16OSu) has 4,632 pass / 4 fail, with 40
-internal checks passing. The current focused suite has 61 tests: 57 pass, 4 fail. Four existing exterior
-browser scenarios and two interior scenarios pass in headless Chromium. They
-cover typing, caret continuity, marker suppression, independent Undo and reload;
-they do not certify native IME or complete structural editing.
+An empty trailing continuation exits one level. Created paragraphs keep their
+existing owned exit. Seeded/copied paragraphs use semantic `continuationExit`:
+resolve current structure at acceptance, hold the participating text cut, apply
+reversible placement, and preserve the following numbered run. No birth history
+is invented. Undo restores placement before releasing its cut hold. If another
+author already undid the original Enter, the exit hold preserves the paragraph;
+peer text remains when that hold is eventually released.
 
-## Preserved failing gates — do not integrate yet
+## Qualification
 
-- Doc/cell Enter in restored trailing Details is rejected by the existing
-  continuation-block guard. The expected nonempty paragraph split stays asserted.
-- Doc/cell Make a copy fails because the display fragment starts with an image,
-  while stored list items require a first paragraph. The portable body format
-  also drops continuation metadata. Copy must preserve content order and markers.
+Exact packed artifact `verify-i8wepq`: **4,674 contracts + 40 internal pass**.
+The focused boundary suite has **99 passing tests**. The original four failing
+Enter/copy assertions pass unchanged. Added checks cover nested/multiple
+interruptions, three copy generations with empty history, mixed markers,
+numbering gaps, dependent code insertion/exit, both insert/Enter arrival orders,
+all six three-author Undo/Redo orders, duplicate receipt/replay, reload, anchors,
+and clear/delete/restore. Previous failed runs and passing checkpoints are retained.
 
-These are model/serialization gaps, not reasons to weaken tests or move Notes.
-Adding an invisible paragraph or merely hiding a copied number would not prove
-that editing and independent Undo preserve one logical item.
+Six rendered checks cover doc/cell × original/copied Enter and empty exit,
+caret continuity, typing, numbering, Undo and reload. App Markdown/PDF adapter
+qualification is tracked in its separate proof branch. Markdown emits continued
+content without a false list marker, preserving reading order; plain Markdown
+cannot encode shared item ownership. Native copy and PDF preserve the relationship
+and visual continuation respectively.
 
-## Proposed next architecture slice
+## Limits and integration boundary
 
-Define logical item ownership independently of its display fragments, and expose
-that relationship consistently to command routing, selection, renderer and
-portable content. Copies receive fresh identities while preserving the logical
-continuation relationship, without copying historic operations or Undo ownership.
-Retain the first-paragraph invariant on the logical item; do not impose it on an
-arbitrary display fragment. Represent independent intervening Body content without
-reparenting it into the item. Export must preserve reading order and avoid a false
-second marker; Markdown may use its documented readable structural fallback.
-
-Prove the unchanged Enter/copy gates plus own/peer Undo, reconnect, reload, nested
-fragments, multiple interruptions and source moves/deletions before enabling the
-full list-conversion UI. Source reparenting/removal and complete app export remain
-unqualified. Codec56/wire62 here are experimental, not deployed compatibility claims.
+This is a bounded shared-model repair, not complete editor qualification.
+Arbitrary source reparenting/removal, selection-wide structural commands spanning
+interrupted fragments, native IME/Windows and five-editor long-session performance
+still need dedicated qualification. Do not promote a passing focused subset as
+complete rich-list editing. Main/public demo and hosted app remain alpha.24 until
+an explicitly recorded integration and release checkpoint.

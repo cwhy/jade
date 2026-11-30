@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import {continuationItem} from "./list-continuation.js";
 import { retainedScopedBody } from "./text-conversion.js";
 import { isRetainedListSuffix } from "./list-suffix.js";
 import { creationProseContainer } from "./creation-extent.js";
@@ -36,6 +37,7 @@ export function validateListFamilies(state) {
           !(
             ["doc", "cell"].includes(state.nodes[f.parent]?.type) ||
             creationProseContainer(state, f.source, state.nodes[f.parent]) ||
+            continuationItem(state,f.source,state.nodes[f.parent]) ||
             (state.nodes[f.parent]?.type === "list_item" && retainedScopedBody(state,f.source))
           )
         : typeof f.homeItem !== "string" ||

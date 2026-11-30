@@ -261,6 +261,9 @@ export function validatePublicIntent(
         fail: (m) => new engine.Conflict("Admission: " + m),
       });
       return;
+    case "continuationExit":
+      if(inBatch || Object.keys(intent).some(k=>!["kind","root"].includes(k)))fail("invalid continuation exit");
+      fields("root");return;
     case "creationParagraphExit":
       if(inBatch || Object.keys(intent).some(k=>!["kind","root","creation","basis"].includes(k)) || !(intent.basis===null || typeof intent.basis==="string"))fail("invalid paragraph exit");
       fields("root","creation");return;

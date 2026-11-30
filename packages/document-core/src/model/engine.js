@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: MPL-2.0
+import {validateContainerLayouts} from "./container-layout.js";
 import { executeDisplayJoin } from "./display-boundary.js";
 import {executeTextSections} from "./conversion-sections.js";
 import {executeListConversion,executeConversion,validateConversions,validateLogicalEnter} from "./text-conversion.js";
-import {paragraphExitSteps} from "./paragraph-exit.js";
+import {paragraphExitSteps,executeContinuationExit} from "./paragraph-exit.js";
 import {executeAdjacentParagraph,executeAdjacentCode} from "./adjacent-paragraph.js";
 import {executeCodeLanguage,validateCodeLanguage,validateCodeLanguages} from "./code-language.js";
 import {insertionContext} from './insertion-context.js';
@@ -829,6 +830,7 @@ function execute(state, intent, action, materialization = null) {
   };
   if(intent.kind === "insertCodeBlock")return executeAdjacentCode(state,intent,action,{...creationHost,remember:(key,block,offset)=>rememberBoundary(state,key,block,offset)});
   if(intent.kind === "insertAdjacentParagraph")return executeAdjacentParagraph(state,intent,action,{...creationHost,remember:(key,block,offset)=>rememberBoundary(state,key,block,offset)});
+  if(intent.kind === "continuationExit")return executeContinuationExit(state,intent,action,creationHost);
   prepareCreationTarget(state, intent, creationHost);
   const boundaryPath = placementBoundaryPath(state, intent, (at) =>
     resolveGap(state, at),
@@ -1310,6 +1312,7 @@ export function validate(state, incremental = false) {
   validateTableColumns(state);
   validateBoundaryParagraphs(state);
   validateListFamilies(state);
+  validateContainerLayouts(state);
   validateJoins(state);
   if (state.storageCodec !== STORAGE_CODEC)
     throw new Conflict("Incompatible storage codec");

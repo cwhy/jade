@@ -2,6 +2,7 @@
 // Whole-body interchange for host-owned copy/export workflows. Unlike clipboard
 // slices, this does not impose clipboard-sized grids or normalize literal text.
 // Account/title policy, authorization, asset bytes and publication are host work.
+import {captureContinuations,restoreContinuations,portableSemantics} from "./document/content-continuations.js";
 import { documentView } from "./document/read.js";
 import { seed, text, validate } from "./model/engine.js";
 import { validateDocumentShape } from "./model/admission.js";
@@ -80,9 +81,10 @@ export function captureBodyContent(state) {
       result.start = runStart(node);
     return result;
   }
+  const root=visit(state.root),continued=captureContinuations(view,root);
   return immutable({
-    version: 1,
-    root: visit(state.root),
+    version: continued ? 2 : 1,
+    root,
     assets: [...assets],
   });
 }
@@ -90,7 +92,7 @@ export function captureBodyContent(state) {
 // seeded: no previous effects, receipts, tombstones or source Undo ownership.
 export function createBodyContent(body, { namespace } = {}) {
   if (
-    body?.version !== 1 ||
+    ![1,2].includes(body?.version) ||
     body.root?.type !== "doc" ||
     typeof namespace !== "string" ||
     !/^[-\w]{1,160}$/.test(namespace)
@@ -121,6 +123,7 @@ export function createBodyContent(body, { namespace } = {}) {
             "children",
             "marker",
             "start",
+            ...(body.version===2?["continuationOf"]:[]),
           ].includes(k),
       )
     )
@@ -199,6 +202,7 @@ export function createBodyContent(body, { namespace } = {}) {
   const root = visit(body.root);
   if (Object.values(mapping).some((id) => seen.has(id)))
     throw Error("Copy namespace reuses source identities");
+  if(body.version===2)restoreContinuations(body.root,nodes,mapping);
   const state = seed(nodes, contents, root);
   validateDocumentShape(state);
   // Reject forged image/asset summaries and implicit-marker mismatches by using
@@ -206,14 +210,7 @@ export function createBodyContent(body, { namespace } = {}) {
   const captured = captureBodyContent(state);
   if (JSON.stringify(captured.assets) !== JSON.stringify(body.assets))
     throw Error("Copied asset inventory changed");
-  const strip = (value) => {
-    const { sourceId, ...rest } = value;
-    return {
-      ...rest,
-      ...(value.children ? { children: value.children.map(strip) } : {}),
-    };
-  };
-  if (JSON.stringify(strip(captured.root)) !== JSON.stringify(strip(body.root)))
+  if (JSON.stringify(portableSemantics(captured.root)) !== JSON.stringify(portableSemantics(body.root)))
     throw Error("Copied content semantics changed");
   return immutable({ state, mapping });
 }

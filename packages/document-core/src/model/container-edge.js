@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 // A birth outside a projected list owns placement, not the source's conversion.
+import {baselinePlacements} from './container-layout.js';
 import {treeParent} from './tree.js';
 import {resolveSourceEdge} from './source-edge.js';
 import {creationExtent} from './creation-extent.js';
@@ -39,16 +40,13 @@ export function containerPlacements(state,parent) {
     if(!edge || edge.parent!==parent || !state.nodes[edge.scope]?.live || !state.nodes[parent]?.children.includes(edge.scope))continue;
     const target=resolveSourceEdge(state,record.boundary.sourceEdge,record.boundary.side),item=rootItem(state,edge.scope,target);
     if(!item)continue;
-    const owned=new Set(creationExtent(state,record,Error).roots);
-    // Adjacent births depend on an earlier birth, not the original conversion.
-    // Include their complete extents transitively in the same displayed cluster.
-    let changed=true;
-    while(changed){changed=false;for(const child of Object.values(state.creations)){
-      if(child.parent!==parent||child.boundary?.containerEdge||!owned.has(child.boundary?.sourceEdge?.source||child.boundary?.anchor))continue;
-      for(const id of creationExtent(state,child,Error).roots)if(!owned.has(id)){owned.add(id);changed=true;}
-    }}
-    const roots=state.nodes[parent].children.filter(id=>owned.has(id)&&state.nodes[id]?.live);
+    const roots=placementExtent(state,parent,creationExtent(state,record,Error).roots);
     if(roots.length)placements.push({scope:edge.scope,target,item,side:record.boundary.side,roots,rank:record.acceptedAt});
+  }
+  for(const entry of baselinePlacements(state,parent)){
+    const item=rootItem(state,entry.scope,entry.target);
+    const roots=placementExtent(state,parent,entry.roots);
+    if(item&&roots.length)placements.push({...entry,item,roots});
   }
   return placements.sort((a,b)=>a.side===b.side?(a.side==='after'?-1:1)*(a.rank-b.rank):a.rank-b.rank);
 }
@@ -58,4 +56,21 @@ export function validateContainerRecord(state,record) {
   if(!edge || typeof edge!=='object' || Array.isArray(edge) || Object.keys(edge).sort().join(',')!=='conversion,parent,scope' || Object.values(edge).some(v=>typeof v!=='string') || !record.boundary.sourceEdge)fail('Invalid retained container witness');
   const entry=state.nodes[state.root].textConversions?.find(e=>e.id===edge.conversion);
   if(!entry || entry.target!=='code' || entry.parent!==edge.parent || !originScopes(entry).includes(edge.scope) || !entry.windows.some(w=>w.source===record.boundary.sourceEdge.source) || record.parent!==edge.parent || record.scope!==edge.parent || !['doc','cell'].includes(state.nodes[edge.parent]?.type) || !['ordered_list','bullet_list'].includes(state.nodes[edge.scope]?.type))fail('Invalid container ownership');
+}
+
+// Shared extent closure for historical births and copied baseline structure.
+function placementExtent(state,parent,initial) {
+  const owned=new Set(initial);
+  let changed=true;
+  while(changed){
+    changed=false;
+    const add=id=>{if(!owned.has(id)){owned.add(id);changed=true;}};
+    for(const f of Object.values(state.listFamilies))
+      if(f.kind==='prose'&&owned.has(f.source))for(const id of f.layout.blocks)add(id);
+    for(const child of Object.values(state.creations)){
+      if(child.parent!==parent||child.boundary?.containerEdge||!owned.has(child.boundary?.sourceEdge?.source||child.boundary?.anchor))continue;
+      for(const id of creationExtent(state,child,Error).roots)add(id);
+    }
+  }
+  return state.nodes[parent].children.filter(id=>owned.has(id)&&state.nodes[id]?.live);
 }

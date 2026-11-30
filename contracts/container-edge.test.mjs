@@ -123,13 +123,14 @@ for(const field of ['parent','scope','conversion'])test(`retained boundary rejec
  assert.throws(()=>upgradeStorage(snapshot.state),/container/i);
 });
 
-function richFixture(parent,{nested=false}={}) {
+function richFixture(parent,{nested=false,mixed=false}={}) {
  const base=fixture(parent),nodes=structuredClone(base.nodes);
  nodes.example.children=['exampleText','image','details'];
  nodes.image={id:'image',type:'image',live:true,asset:'mock.png'};
  nodes.details={id:'details',type:'paragraph',live:true};
  // Build a fresh seed: text IDs are assigned by seed, not copied replicas.
  for(const n of Object.values(nodes))delete n.text;
+ if(mixed)nodes.example.markerBase='bullet_list';
  const contents={setupText:[{text:'setup'}],exampleText:[{text:'Example'}],details:[{text:'Details'}],verifyText:[{text:'verify'}]};
  if(nested){nodes.example.children=['exampleText','nested'];nodes.nested={id:'nested',type:'bullet_list',live:true,children:['nestedItem']};nodes.nestedItem={id:'nestedItem',type:'list_item',live:true,children:['nestedText','image','details']};nodes.nestedText={id:'nestedText',type:'paragraph',live:true};contents.nestedText=[{text:'Nested'}];}
  return seed(nodes,contents);
@@ -196,4 +197,117 @@ for(const parent of ['doc','cell'])test(`${parent}: Make a copy preserves interr
  h.accept(op('author',2,{kind:'undo',target:'author:projected:1'}));
  const copied=createBodyContent(captureBodyContent(h.state),{namespace:'copy'});
  assert.deepEqual(richShape(copied.state,copied.mapping[parent]),richShape(h.state,parent));
+});
+function interrupted(parent,nested=false){
+ const h=authority(richFixture(parent,{nested}));
+ h.accept(op('author',1,planListConversion(h.state,previewListConversion(h.state,parent,'list',{items:['example']}),op('author',1)).intent));
+ h.accept(op('peer',1,planAdjacentParagraph(h.state,'exampleText',op('peer',1),{side:'after'}).intent));
+ h.accept(op('peer',2,{kind:'insert',at:documentView(h.state).gapAt('peer:projected:1:paragraph',0),text:'Notes'}));
+ h.accept(op('author',2,{kind:'undo',target:'author:projected:1'}));return h;
+}
+for(const parent of ['doc','cell'])for(const nested of [false,true])test(`${parent}: copied continuation has fresh shared ownership across repeated copies, nested=${nested}`,()=>{
+ let h=interrupted(parent,nested),s=h.state,p=parent;
+ const expected=richShape(s,p);
+ for(let generation=0;generation<3;generation++){
+  const body=captureBodyContent(s);assert.equal(body.version,2);
+  const copy=createBodyContent(body,{namespace:'generation'+generation});
+  p=copy.mapping[p];s=copy.state;
+  assert.deepEqual(richShape(s,p),expected);
+  assert.deepEqual(s.effects,{});assert.deepEqual(s.creations,{});assert.deepEqual(s.listFamilies,{});
+  assert.equal(s.revision,0);
+  for(const n of Object.values(s.nodes))if(n.type==='list_item')assert.equal(s.nodes[n.children[0]].type,'paragraph','owning item keeps its first paragraph');
+  assert.deepEqual(upgradeStorage(JSON.parse(JSON.stringify(s))),s);
+ }
+});
+for(const parent of ['doc','cell'])test(`${parent}: editing copied Notes and continuation preserves placements and independent Undo`,()=>{
+ const original=interrupted(parent),copy=createBodyContent(captureBodyContent(original.state),{namespace:'editable'}),h=authority(copy.state),p=copy.mapping[parent],details=copy.mapping.details,notes=copy.mapping['peer:projected:1:paragraph'];
+ const expected=richShape(h.state,p),anchor=documentView(h.state).gapAt(details,4);
+ h.accept(op('A',1,planEnter(h.state,captureRange(h.state,{block:details,offset:3},{block:details,offset:3}),op('A',1)).intent));
+ h.accept(op('B',1,{kind:'insert',at:anchor,text:'!'}));
+ h.accept(op('A',2,{kind:'undo',target:'A:projected:1'}));assert.equal(documentView(h.state).text(details).map(a=>a.char).join(''),'Deta!ils');
+ h.accept(op('B',2,{kind:'undo',target:'B:projected:1'}));assert.deepEqual(richShape(h.state,p),expected);
+ h.accept(op('C',1,planEnter(h.state,captureRange(h.state,{block:notes,offset:2},{block:notes,offset:2}),op('C',1)).intent));
+ assert.deepEqual(documentView(h.state).node(p).children.slice(1,3).map(id=>documentView(h.state).text(id).map(a=>a.char).join('')),['No','tes']);
+ h.accept(op('C',2,{kind:'undo',target:'C:projected:1'}));assert.deepEqual(richShape(h.state,p),expected);
+ h.accept(op('C',3,planInsertBlock(h.state,captureRange(h.state,{block:notes,offset:2},{block:notes,offset:2}),op('C',3),{type:'code'}).intent));
+ assert.equal(documentView(h.state).node(documentView(h.state).node(p).children[2]).type,'code');
+ h.accept(op('C',4,{kind:'undo',target:'C:projected:3'}));assert.deepEqual(richShape(h.state,p),expected);
+});
+for(const parent of ['doc','cell'])for(const reverse of [false,true])test(`${parent}: continuation Enter and peer insert settle in either order after copying; reverse=${reverse}`,()=>{
+ const original=interrupted(parent),copy=createBodyContent(captureBodyContent(original.state),{namespace:'offline'}),h=authority(copy.state),s=h.state,d=copy.mapping.details,p=copy.mapping[parent];
+ const enter=op('A',1,planEnter(s,captureRange(s,{block:d,offset:3},{block:d,offset:3}),op('A',1)).intent),insert=op('B',1,{kind:'insert',at:documentView(s).gapAt(d,4),text:'中'});
+ for(const command of reverse?[insert,enter]:[enter,insert])h.accept(command);
+ const v=documentView(h.state);assert.equal(v.order.map(id=>v.text(id).map(a=>a.char).join('')).join('|'),'setup|Example|Notes|Det|a中ils|verify');
+ h.accept(op('A',2,{kind:'undo',target:enter.id}));assert.equal(documentView(h.state).text(d).map(a=>a.char).join(''),'Deta中ils');
+ h.accept(op('B',2,{kind:'undo',target:insert.id}));assert.deepEqual(richShape(h.state,p),richShape(s,p));
+});
+for(const bad of ['unknown','self','wrong-type','cross-container'])test(`portable continuation rejects ${bad} ownership`,()=>{
+ const body=structuredClone(captureBodyContent(interrupted('doc').state)),runs=body.root.children,fragment=runs[2].children[0];
+ fragment.continuationOf=bad==='unknown'?'missing':bad==='self'?fragment.sourceId:bad==='wrong-type'?runs[1].sourceId:runs[0].children[0].sourceId;
+ assert.throws(()=>createBodyContent(body,{namespace:'invalid'}),/continuation|semantics|paragraph|container/i);
+});
+for(const parent of ['doc','cell'])test(`${parent}: multiple interruptions survive copy and separate placement edits`,()=>{
+ const h=authority(richFixture(parent));h.accept(op('author',1,planListConversion(h.state,previewListConversion(h.state,parent,'list',{items:['example']}),op('author',1)).intent));
+ h.accept(op('A',1,planAdjacentParagraph(h.state,'exampleText',op('A',1),{side:'after'}).intent));
+ h.accept(op('B',1,planAdjacentParagraph(h.state,'details',op('B',1),{side:'before'}).intent));
+ for(const actor of ['A','B'])h.accept(op(actor,2,{kind:'insert',at:documentView(h.state).gapAt(actor+':projected:1:paragraph',0),text:actor+' Notes'}));
+ h.accept(op('author',2,{kind:'undo',target:'author:projected:1'}));
+ const copy=createBodyContent(captureBodyContent(h.state),{namespace:'multiple'});assert.deepEqual(richShape(copy.state,copy.mapping[parent]),richShape(h.state,parent));
+ const c=authority(copy.state),p=copy.mapping[parent],a=copy.mapping['A:projected:1:paragraph'];
+ const before=richShape(c.state,p);
+ c.accept(op('C',1,planEnter(c.state,captureRange(c.state,{block:a,offset:1},{block:a,offset:1}),op('C',1)).intent));
+ c.accept(op('C',2,{kind:'undo',target:'C:projected:1'}));assert.deepEqual(richShape(c.state,p),before);
+});
+for(const action of ['clear','table'])test(`copied continuation layout survives ${action} and Undo`,()=>{
+ const s=interrupted('cell').state,copy=createBodyContent(captureBodyContent(s),{namespace:'clearcopy'}),h=authority(copy.state),cell=copy.mapping.cell,table=copy.mapping.table,before=richShape(h.state,cell),range=captureCellRange(h.state,table,cell);
+ const plan=action==='clear'?planClearCells(h.state,range,op('delete',1)):planTableDelete(h.state,range,op('delete',1),{preview:previewTableDelete(h.state,range,'table')});
+ h.accept(op('delete',1,plan.intent));h.accept(op('delete',2,{kind:'undo',target:'delete:projected:1'}));assert.deepEqual(richShape(h.state,cell),before);
+});
+
+for(const parent of ['doc','cell'])test(`${parent}: interrupted item copy preserves mixed marker styles`,()=>{
+ const h=authority(richFixture(parent,{mixed:true}));h.accept(op('author',1,planListConversion(h.state,previewListConversion(h.state,parent,'list',{items:['example']}),op('author',1)).intent));
+ h.accept(op('peer',1,planAdjacentParagraph(h.state,'exampleText',op('peer',1)).intent));h.accept(op('author',2,{kind:'undo',target:'author:projected:1'}));
+ const copy=createBodyContent(captureBodyContent(h.state),{namespace:'mixed'});assert.deepEqual(richShape(copy.state,copy.mapping[parent]),richShape(h.state,parent));
+});
+for(const parent of ['doc','cell'])test(`${parent}: continuation copy preserves numbering across another actively converted item`,()=>{
+ const initial=richFixture(parent),nodes=structuredClone(initial.nodes);for(const n of Object.values(nodes))delete n.text;
+ nodes.list.children.splice(2,0,'other');nodes.other={id:'other',type:'list_item',live:true,children:['otherText']};nodes.otherText={id:'otherText',type:'paragraph',live:true};
+ const h=authority(seed(nodes,{setupText:[{text:'setup'}],exampleText:[{text:'Example'}],details:[{text:'Details'}],otherText:[{text:'Other'}],verifyText:[{text:'verify'}]}));
+ h.accept(op('author',1,planListConversion(h.state,previewListConversion(h.state,parent,'list',{items:['example']}),op('author',1)).intent));
+ h.accept(op('peer',1,planAdjacentParagraph(h.state,'exampleText',op('peer',1)).intent));h.accept(op('author',2,{kind:'undo',target:'author:projected:1'}));
+ h.accept(op('B',1,planListConversion(h.state,previewListConversion(h.state,parent,'list',{items:['other']}),op('B',1)).intent));
+ const copy=createBodyContent(captureBodyContent(h.state),{namespace:'number-gap'});assert.deepEqual(richShape(copy.state,copy.mapping[parent]),richShape(h.state,parent));
+});
+for(const parent of ['doc','cell'])test(`${parent}: code inserted in a copied continuation exits into the same logical item`,()=>{
+ const copy=createBodyContent(captureBodyContent(interrupted(parent).state),{namespace:'code-exit'}),h=authority(copy.state),d=copy.mapping.details;
+ h.accept(op('A',1,planInsertBlock(h.state,captureRange(h.state,{block:d,offset:3},{block:d,offset:3}),op('A',1),{type:'code'}).intent));
+ const code='A:projected:1:code';h.accept(op('B',1,planAdjacentParagraph(h.state,code,op('B',1)).intent));
+ const paragraph='B:projected:1:paragraph',owner=Object.values(h.state.nodes).find(n=>n.children?.includes(d));
+ assert.equal(owner.type,'list_item');assert.ok(owner.children.includes(code));assert.ok(owner.children.includes(paragraph));
+ assert.equal(documentView(h.state).parent(paragraph).sourceContainer,owner.id);
+ h.accept(op('B',2,{kind:'undo',target:'B:projected:1'}));h.accept(op('A',2,{kind:'undo',target:'A:projected:1'}));
+ assert.deepEqual(richShape(h.state,copy.mapping[parent]),richShape(copy.state,copy.mapping[parent]));
+});
+for(const parent of ['doc','cell'])test(`${parent}: empty copied continuation exits the item and preserves peer text through independent Undo`,()=>{
+ const copy=createBodyContent(captureBodyContent(interrupted(parent).state),{namespace:'empty-exit'}),h=authority(copy.state),d=copy.mapping.details,p=copy.mapping[parent];
+ h.accept(op('A',1,planEnter(h.state,captureRange(h.state,{block:d,offset:7},{block:d,offset:7}),op('A',1)).intent));
+ const tail=documentView(h.state).order.find(id=>id!==d&&documentView(h.state).text(id).length===0);
+ assert.ok(tail);h.accept(op('B',1,planEnter(h.state,captureRange(h.state,{block:tail,offset:0},{block:tail,offset:0}),op('B',1)).intent));
+ assert.equal(documentView(h.state).parent(tail).id,p,'empty continuation must become an outside Body paragraph');
+ h.accept(op('C',1,{kind:'insert',at:documentView(h.state).gapAt(tail,0),text:'Peer'}));
+ h.accept(op('A',2,{kind:'undo',target:'A:projected:1'}));assert.equal(documentView(h.state).parent(tail).id,p);
+ h.accept(op('B',2,{kind:'undo',target:'B:projected:1'}));assert.ok(documentView(h.state).order.some(id=>documentView(h.state).text(id).map(a=>a.char).join('').includes('Peer')));
+ h.accept(op('C',2,{kind:'undo',target:'C:projected:1'}));assert.deepEqual(richShape(h.state,p),richShape(copy.state,p));
+});
+for(const parent of ['doc','cell'])for(const order of [['A','B','C'],['A','C','B'],['B','A','C'],['B','C','A'],['C','A','B'],['C','B','A']])test(`${parent}: baseline continuation exit independent Undo/Redo order ${order}`,()=>{
+ const copy=createBodyContent(captureBodyContent(interrupted(parent).state),{namespace:'exit-orders'}),h=authority(copy.state),p=copy.mapping[parent],d=copy.mapping.details;
+ h.accept(op('A',1,planEnter(h.state,captureRange(h.state,{block:d,offset:7},{block:d,offset:7}),op('A',1)).intent));
+ const tail=documentView(h.state).order.find(id=>id!==d&&documentView(h.state).text(id).length===0);
+ h.accept(op('B',1,planEnter(h.state,captureRange(h.state,{block:tail,offset:0},{block:tail,offset:0}),op('B',1)).intent));
+ h.accept(op('C',1,{kind:'insert',at:documentView(h.state).gapAt(tail,0),text:'Peer'}));
+ const full=richShape(h.state,p);assert.equal(full.at(-1)[1][0][0],3,'exit preserves following numbering');
+ for(const actor of order){h.accept(op(actor,2,{kind:'undo',target:`${actor}:projected:1`}));}
+ assert.deepEqual(richShape(h.state,p),richShape(copy.state,p));
+ for(const actor of order.toReversed()){h.accept(op(actor,3,{kind:'undo',target:`${actor}:projected:2`}));}
+ assert.deepEqual(richShape(h.state,p),full);
 });

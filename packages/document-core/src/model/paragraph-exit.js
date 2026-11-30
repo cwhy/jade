@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import {listMarkers} from "./list-marker.js";
 import { treeParent, executeTree, withTreeProjection } from "./tree.js";
 
 export function paragraphCreation(state, block) {
@@ -19,6 +20,7 @@ export function paragraphExitSteps(
   action,
   fail,
   revive = false,
+  baseline = false,
 ) {
   const block = intent.root,
     n = state.nodes[block],
@@ -38,7 +40,7 @@ export function paragraphExitSteps(
   let boundary = to;
   while (boundary && !["doc", "cell"].includes(boundary.type))
     boundary = treeParent(state, boundary.id);
-  if (boundary?.id !== state.creations[intent.creation]?.scope)
+  if (!baseline && boundary?.id !== state.creations[intent.creation]?.scope)
     throw fail("Continuation exit cannot cross its document/cell scope");
   return withTreeProjection(state, (projected) => {
     const steps = [],
@@ -97,4 +99,20 @@ export function retainedParagraphParent(state, r, parent) {
           p.destination === parent.id,
       ))
   );
+}
+
+// Imported/seeded content has no birth effect. Exiting it owns only placement
+// and a cut hold, derived at acceptance; it never fabricates creation history.
+export function executeContinuationExit(state,intent,action,host) {
+  if(paragraphCreation(state,intent.root))throw host.fail("Created paragraphs use their owned exit");
+  const item=treeParent(state,intent.root),list=item&&treeParent(state,item.id);
+  // Validate the complete shape before acquiring any structural hold.
+  paragraphExitSteps(state,intent,action,host.fail,false,true);
+  const family=Object.values(state.listFamilies).find(f=>Object.values(f.cuts).some(c=>c.block===intent.root));
+  const cut=family&&Object.values(family.cuts).find(c=>c.block===intent.root),inverses=[];
+  if(cut)inverses.push(host.execute({kind:"listHold",family:family.id,boundary:cut.id},action+":cut-hold"));
+  const following=list.children[list.children.indexOf(item.id)+1],number=following&&listMarkers(state,list.id).find(m=>m.id===following)?.number;
+  inverses.push(host.execute(paragraphExitSteps(state,intent,action+":placement",host.fail,false,true),action+":placement"));
+  if(number!==undefined)inverses.push(host.execute({kind:"listRunStart",block:state.nodes[following].children[0],start:number},action+":numbering"));
+  return {kind:"batch",intents:inverses.reverse()};
 }

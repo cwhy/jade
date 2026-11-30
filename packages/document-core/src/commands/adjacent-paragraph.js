@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import {logicalContainerId} from "../model/list-continuation.js";
 import {captureContainerEdge} from "../model/container-edge.js";
 import { captureSourceEdge } from "../model/source-edge.js";
 import { apply, gapAt } from "../model/engine.js";
@@ -19,8 +20,8 @@ export function planAdjacentParagraph(
     edge = side === "after" ? sources.at(-1) : sources[0],
     physical = adjacentParagraphTarget(state, edge, side);
   // A projected source needs an independently owned outer-container fence.
-  // The planner still refuses unqualified interior rich-item boundaries.
-  const containerEdge = physical.parent.id !== parent.id
+  // Virtual fragments retain the same owning list item.
+  const containerEdge = physical.parent.id !== logicalContainerId(parent)
     ? captureContainerEdge(state,view,block,edge,side) : null;
   const index = parent.children.indexOf(block),
     next = view.node(parent.children[index + (side === "after" ? 1 : -1)]);
