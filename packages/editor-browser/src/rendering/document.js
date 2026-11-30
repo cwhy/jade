@@ -142,10 +142,10 @@ export function createDocumentRenderer(
             const li = children[i];
             li.dataset.markerKind = m.type;
             li.style.listStyleType =
-              m.type === "ordered_list"
+              m.continuation ? "none" : m.type === "ordered_list"
                 ? ["decimal", "lower-alpha", "lower-roman"][depth % 3]
                 : ["disc", "circle", "square"][depth % 3];
-            if (m.number !== undefined) {
+            if (m.number !== undefined && !m.continuation) {
               li.value = m.number;
               li.dataset.markerValue = String(m.number);
             } else {

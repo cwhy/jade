@@ -1,25 +1,59 @@
 # Independent container boundary proof
 
-December 1, 2026. Experimental branch; not an application release.
+December 1, 2026. Experimental branch `proof/projected-container-boundaries`;
+not an application release. Canonical main and the app remain alpha.24.
 
-The confirmed exterior-item rule is implemented: conversion Undo restores the
-numbered item, while a separately created paragraph remains outside between
-items 2 and 3. Creation stores a source fence plus a witnessed original list and
-outer container. The existing birth/Undo lifecycle owns text and descendants;
-read-only projection splits list runs around the independent paragraph. It does
-not hold the source conversion active, copy text, or manufacture new numbering.
+## Confirmed behavior
 
-49 focused contracts and four rendered keyboard scenarios pass, including
-independent Undo permutations, offline Enter, duplicate replay, anchors, late
-creation after conversion Undo, peer text, descendants and cell clear/delete.
-The full packed suite passes 4,624 contracts + 40 internal checks. The canonical
-application remains on alpha.24. The candidate uses codec56/wire62 and is not yet
-qualified for integration.
+Conversion Undo restores item 2 around an independently inserted Body paragraph.
+For `Example → image → Details`, Notes inserted before the image stays there.
+The original item continues after Notes without a second marker. Item 3 remains 3.
+This supersedes the earlier pending exterior and interior placement questions.
 
-The user also confirmed the interior-item rule: Notes between text and an image
-stays there through conversion Undo; the original item continues below Notes
-without another marker. That fragment projection is the next proof. Current
-interior-item insertion remains guarded. Dependent adjacent births (e.g. code
-inserted below Notes), source reparenting/removal, full application UI and native
-input remain unqualified. Do not treat the passing exterior subset as complete
-list/mixed-content conversion support.
+## Implemented proof
+
+A birth records a source fence, original list and outer container. The existing
+creation lifecycle owns its contributions and descendants. It does not retain
+the conversion. Pure list-fragment projection partitions visible wrappers around
+independent paragraphs; original text, image and item identities are unchanged.
+Nested fragments retain depth and suppress only continued markers. Adjacent births
+below Notes inherit its displayed placement transitively.
+
+The prior exterior checkpoint is commit 3d84e61: 4,624 packed contracts and 40
+internal checks pass. The initial interior implementation passed 4,630 contracts
+and 40 internal checks before adding the deeper qualification gates. Those old
+counts do not qualify the subsequently added expectations.
+
+The final full packed run (verify-m16OSu) has 4,632 pass / 4 fail, with 40
+internal checks passing. The current focused suite has 61 tests: 57 pass, 4 fail. Four existing exterior
+browser scenarios and two interior scenarios pass in headless Chromium. They
+cover typing, caret continuity, marker suppression, independent Undo and reload;
+they do not certify native IME or complete structural editing.
+
+## Preserved failing gates — do not integrate yet
+
+- Doc/cell Enter in restored trailing Details is rejected by the existing
+  continuation-block guard. The expected nonempty paragraph split stays asserted.
+- Doc/cell Make a copy fails because the display fragment starts with an image,
+  while stored list items require a first paragraph. The portable body format
+  also drops continuation metadata. Copy must preserve content order and markers.
+
+These are model/serialization gaps, not reasons to weaken tests or move Notes.
+Adding an invisible paragraph or merely hiding a copied number would not prove
+that editing and independent Undo preserve one logical item.
+
+## Proposed next architecture slice
+
+Define logical item ownership independently of its display fragments, and expose
+that relationship consistently to command routing, selection, renderer and
+portable content. Copies receive fresh identities while preserving the logical
+continuation relationship, without copying historic operations or Undo ownership.
+Retain the first-paragraph invariant on the logical item; do not impose it on an
+arbitrary display fragment. Represent independent intervening Body content without
+reparenting it into the item. Export must preserve reading order and avoid a false
+second marker; Markdown may use its documented readable structural fallback.
+
+Prove the unchanged Enter/copy gates plus own/peer Undo, reconnect, reload, nested
+fragments, multiple interruptions and source moves/deletions before enabling the
+full list-conversion UI. Source reparenting/removal and complete app export remain
+unqualified. Codec56/wire62 here are experimental, not deployed compatibility claims.

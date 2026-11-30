@@ -1,3 +1,4 @@
+import {fragmentItem} from "./list-fragments.js";
 // SPDX-License-Identifier: MPL-2.0
 // Conversion changes presentation, not the retained container of an authored
 // boundary. Selected item scopes retain authored grammar and numbering.
@@ -146,35 +147,37 @@ export function projectListScope(state, parent, scope, groups, placements = []) 
     markers = projectedListMarkers(state, scope, entries, groups);
   const result = [];
   let run = null;
+  function insertRoots(roots){if(roots.length){run=null;result.push(...roots);}}
   function insert(target,side) {
-    const roots=placements.filter(p=>p.side===side&&(target.selected?p.target===target.id:p.item===target.id)).flatMap(p=>p.roots);
-    if(roots.length){run=null;result.push(...roots);}
+    insertRoots(placements.filter(p=>p.side===side&&p.target===target).flatMap(p=>p.roots));
   }
-  for (const entry of entries) {
-    if (entry.selected) {
-      run = null;
-      for(const id of entry.leaves){insert({id,selected:true},"before");result.push(id);insert({id,selected:true},"after");}
-      continue;
-    }
-    insert(entry,"before");
-    const marker = markers.get(entry.id);
-    if (!run || run.type !== marker.type) {
-      let id = "view:list-run:" + JSON.stringify([scope, entry.id]);
-      while (state.nodes[id]) id += ":";
-      run = {
-        id,
-        type: marker.type,
-        live: true,
-        children: [],
-        sourceList: scope,
-        markers: [],
-        ...(marker.number !== undefined ? { order: marker.number } : {}),
-      };
+  function appendItem(id,marker,projectionNodes={}) {
+    if(!run||run.type!==marker.type){
+      let key="view:list-run:"+JSON.stringify([scope,id]);while(state.nodes[key])key+=":";
+      run={id:key,type:marker.type,live:true,children:[],sourceList:scope,markers:[],projectionNodes:{},...(marker.number!==undefined?{order:marker.number}:{})};
       result.push(run);
     }
-    run.children.push(entry.id);
-    run.markers.push(marker);
-    insert(entry,"after");
+    run.children.push(id);run.markers.push({...marker,id});Object.assign(run.projectionNodes,projectionNodes);
+  }
+  for(const entry of entries){
+    if(entry.selected){
+      run=null;
+      for(const id of entry.leaves){insert(id,"before");result.push(id);insert(id,"after");}
+      continue;
+    }
+    const marker=markers.get(entry.id),events=new Map();
+    for(const placement of placements.filter(p=>p.item===entry.id)){
+      const at=entry.leaves.indexOf(placement.target)+(placement.side==="after"?1:0);
+      if(!events.has(at))events.set(at,[]);events.get(at).push(...placement.roots);
+    }
+    let start=0;
+    for(const at of [...events.keys(),entry.leaves.length].sort((a,b)=>a-b).filter((v,i,a)=>!i||v!==a[i-1])){
+      if(at>start){
+        const part=fragmentItem(state,entry.id,entry.leaves.slice(start,at));
+        appendItem(part.id,{...marker,...(part.continuation?{continuation:true}:{})},part.nodes);
+      }
+      insertRoots(events.get(at)||[]);start=at;
+    }
   }
   return result.map((n) =>
     typeof n === "string"

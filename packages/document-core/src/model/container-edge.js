@@ -14,18 +14,12 @@ export function rootItem(state,scope,block) {
   }
   return null;
 }
-function leaves(state,id) {
-  const node=state.nodes[id];
-  return node?.text || node?.type==='image' ? [id] : (node?.children||[]).flatMap(child=>leaves(state,child));
-}
 export function captureContainerEdge(state,view,block,edge,side) {
   const visible=view.node(block),parent=view.parent(block);
   if(!visible?.codeConversion)fail('Choose a converted code source');
   const entry=conversionCodeRecord(state,visible.codeConversion,edge);
   const scope=originScopes(entry).find(id=>rootItem(state,id,edge));
   if(!scope || entry.parent!==parent.id)fail('Source has no outer list container');
-  const item=rootItem(state,scope,edge),all=leaves(state,item);
-  if(edge!==(side==='after'?all.at(-1):all[0]))fail('Insertion inside a projected rich item needs a separate boundary proof');
   return {parent:parent.id,scope,conversion:entry.id};
 }
 export function validateContainerEdge(state,intent) {
@@ -45,7 +39,15 @@ export function containerPlacements(state,parent) {
     if(!edge || edge.parent!==parent || !state.nodes[edge.scope]?.live || !state.nodes[parent]?.children.includes(edge.scope))continue;
     const target=resolveSourceEdge(state,record.boundary.sourceEdge,record.boundary.side),item=rootItem(state,edge.scope,target);
     if(!item)continue;
-    const roots=creationExtent(state,record,Error).roots.filter(id=>state.nodes[id]?.live && treeParent(state,id)?.id===parent);
+    const owned=new Set(creationExtent(state,record,Error).roots);
+    // Adjacent births depend on an earlier birth, not the original conversion.
+    // Include their complete extents transitively in the same displayed cluster.
+    let changed=true;
+    while(changed){changed=false;for(const child of Object.values(state.creations)){
+      if(child.parent!==parent||child.boundary?.containerEdge||!owned.has(child.boundary?.sourceEdge?.source||child.boundary?.anchor))continue;
+      for(const id of creationExtent(state,child,Error).roots)if(!owned.has(id)){owned.add(id);changed=true;}
+    }}
+    const roots=state.nodes[parent].children.filter(id=>owned.has(id)&&state.nodes[id]?.live);
     if(roots.length)placements.push({scope:edge.scope,target,item,side:record.boundary.side,roots,rank:record.acceptedAt});
   }
   return placements.sort((a,b)=>a.side===b.side?(a.side==='after'?-1:1)*(a.rank-b.rank):a.rank-b.rank);

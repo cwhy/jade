@@ -44,8 +44,8 @@ export function documentView(state) {
       metadata,
     atoms = new Map();
   let materialized = 0;
-  function walk(id, parent, group = null, field = false) {
-    const raw = group?.node || state.nodes[id];
+  function walk(id, parent, group = null, field = false, projectedNodes = null) {
+    const raw = group?.node || projectedNodes?.[id] || state.nodes[id];
     if (!raw?.live || nodes.has(id))
       throw Error("Invalid logical document structure");
     const own = Object.freeze({
@@ -94,7 +94,7 @@ export function documentView(state) {
         walk(f, node, null, true);
     const byId = new Map((layout || []).map((g) => [g.id, g]));
     for (const child of children || [])
-      walk(child, node, byId.get(child) || null);
+      walk(child, node, byId.get(child) || null, false, raw.projectionNodes || projectedNodes);
   }
   if (!reused) {
     walk(state.root);
