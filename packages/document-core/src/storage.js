@@ -8,7 +8,7 @@ export { STORAGE_CODEC };
 // operation bytes; codecs 43/44 need no invented document fields or replacement origins. Legacy witness
 // arrays remain readable and convert on fresh capture. Never mutate the source.
 export function upgradeStorage(state) {
-  if (![43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 54, 55, 56, 57, 58, 59, STORAGE_CODEC].includes(state?.storageCodec))
+  if (![43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 54, 55, 56, 57, 58, 59, 60, STORAGE_CODEC].includes(state?.storageCodec))
     throw Error("Unsupported storage codec; source retained");
   const next = structuredClone(state);
   next.storageCodec = STORAGE_CODEC;

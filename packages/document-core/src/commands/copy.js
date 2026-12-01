@@ -228,6 +228,22 @@ function listGroups(state, list, visit) {
 export function copyBlocks(state, selection) {
   const range = resolveBlockRange(state, selection),
     selected = new Set(range.blocks);
+  if (range.version === 2) {
+    const view = documentView(state);
+    const fragment = validateRichSlice({
+      version: 1,
+      edges: { start: "boundary", end: "boundary" },
+      blocks: range.blocks.map((id) =>
+        leaf(state, { block: id, atoms: view.text(id) }),
+      ),
+    });
+    return {
+      mime: SLICE_MIME,
+      fragment,
+      plain: slicePlainText(fragment),
+      html: sliceHTML(fragment),
+    };
+  }
   function groups(list, visit) {
     const result = [];
     for (const marker of storedListMarkers(state, list.id)) {

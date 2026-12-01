@@ -1,7 +1,7 @@
 # Shared whole-block Cut and Delete
 
 December 1, 2026. Experimental branch `proof/shared-block-delete`, based on
-`27865a3`. Package `0.1.0-experiment.block-delete.2`, storage codec60 / wire66.
+`27865a3`. Package `0.1.0-experiment.block-delete.3`, storage codec61 / wire67.
 The user confirmed restoration-first on December 1. This is an experimental
 engine/browser and app integration checkpoint, not full product completion or
 a hosted deployment.
@@ -35,12 +35,12 @@ certified join ledger and its retained cut markers. After expansion it resolves
 the same owned sources to complete sibling subtrees. It refuses to acquire an
 unselected attachment or intervening block. That preparation is transient engine
 state; clients cannot supply it. Ordinary joined prose and whole rich lists are
-covered. Arbitrary mixed-container projected selections remain guarded.
+covered. Combined converted text uses an effective selection (version 2), which records displayed sibling IDs and their complete source IDs. Admission resolves the same display again. The smallest complete source subtrees are retired; separate parent gaps are retained for Undo. No common ancestor is deleted merely because it contains a selected source.
 
 ## Retirement and Undo
 
 The private `blockDeletionActive` inverse retains the selected nodes, replicas,
-join records and a parent gap; it does not snapshot/replace the whole parent.
+join records and the separate parent gaps; it does not snapshot/replace the whole parent.
 Retirement uses the shared explicit structural-deletion lifecycle. Text/media
 identities and anchor boundaries return on restoration. Empty list wrappers are
 removed, and a blank paragraph is supplied where required by grammar.
@@ -76,6 +76,14 @@ app controls and keyboard events use one command/clipboard implementation. The
 app's selection grip supports block/item/list scopes; drag/reorder and broader
 multi-block gestures remain separate qualification work.
 
+## Verified checkpoint
+
+Exact artifact `artifacts/verify-HvEpQ1`: 4,769 standalone contracts and40
+internal tests pass from fresh installed tarballs. Five combined-source cases
+include durable/replay assertions; the separate partial-item experiment remains
+failing and is excluded from that count. The app uses the same four runtime
+package files; see its provenance manifest for SHA256 and browser evidence.
+
 ## Verification and reproduction
 
 - `contracts/block-delete.test.mjs`: shared Cut/Delete, rich doc/cell subtrees,
@@ -94,22 +102,38 @@ multi-block gestures remain separate qualification work.
   consumer and `JADE_TEST_TOOLING` to a directory with `esbuild` and
   `@playwright/test`. `JADE_BROWSER_OUTPUT` optionally chooses evidence output.
 
-Previous experimental codec59 snapshots and wire65 checkpoints remain readable
-through the existing load boundary. New live sessions require wire66. No remote
+Previous experimental codec60 snapshots and wire66 checkpoints remain readable
+through the existing load boundary. New live sessions require wire67. No remote
 migration or deployment has been performed.
 
-## Next failing qualification gate
+## Combined-source qualification and remaining gate
 
-`experiments/block-delete-converted-selection-gate.mjs` preserves two new failing
-assertions: selecting the one displayed code block produced from two ordinary
-paragraphs, and from two list items. Both Cut/Delete previews currently refuse
-the operation with “Select the complete joined block before deleting.” Content
-is retained, but the expected whole-visible-block action is unfinished.
-This differs from physical Backspace joins already qualified above.
+The user prioritized this repair. `contracts/block-delete-converted.test.mjs`
+now covers the original two failing assertions in both documents and cells:
+one code block built from several paragraphs or several original list items.
+Copy uses the effective text once, including its separator newlines; Cut and
+Delete retire every selected source. Undo restores source identities and anchors;
+Redo, durable replay, room reload, duplicate delivery and stale peer edits are
+checked. An unselected neighboring list item remains intact.
 
-The next proposed repair must make visible block selection resolve all owned
-source spans, including sources under different original list items, and retire
-only that content. It must preserve unselected attachments, independent Notes,
-conversion Undo, anchors, and restoration-first behavior. The user's priority
-choice for this larger selection/deletion change is pending; do not remove the
-guard or weaken these assertions to count the feature as complete.
+`experiments/block-delete-converted-selection-gate.mjs` retains the original
+reproduction. It is now covered by passing contracts rather than being a current
+failure. `experiments/block-delete-partial-item-gate.mjs` is the remaining failure:
+deleting the first converted section of an item containing text → image → text.
+The stored item needs a first-paragraph replacement, but the active conversion
+projection then rejects it as a partial item. Admission remains atomic and
+rejects the operation. Do not count this as supported or change the assertion to
+accept lost images or changed surviving presentation. Extending the retained
+conversion/grammar boundary is required before claiming full converted-item
+Cut/Delete support.
+
+## Upload-completion ordering
+
+The shared content witness distinguishes durable completion of an existing media
+slot from a new user contribution, using the existing `mediaContentShape` rule.
+Completion can arrive before removal without invalidating the selected slot.
+If removal wins first, old completion is rejected. Placement, explicit resize
+ownership, alt text and unrelated content remain witnessed. Undo restores the
+actual accepted image state, including an asset that completed before deletion;
+Redo cannot silently delete a subsequent user change. The two arrival orders
+and exact authority replay are in `media-lifecycle.test.mjs`.
