@@ -143,7 +143,7 @@ export function bindSelectionController({
   const cancelCut = () => {
     if (pendingCut) pendingCut.cancelled = true;
   };
-  async function cutToClipboard(event) {
+  async function cutToClipboard(event, selectedRange = null) {
     event.preventDefault();
     if (pendingCut) {
       notice(
@@ -158,7 +158,7 @@ export function bindSelectionController({
       if (!writeClipboard || !planners.previewCut || !planners.cut)
         throw new ReviewRequired("Cut is unavailable on this surface");
       const c = client(),
-        preview = planners.previewCut(c.state, capture(c.state));
+        preview = planners.previewCut(c.state, selectedRange || capture(c.state));
       if (!preview) return;
       job = { client: c, preview, cancelled: false };
       pendingCut = job;
@@ -186,8 +186,10 @@ export function bindSelectionController({
         cells ? "cells" : preview.kind === "blocks" ? "blocks" : null,
       );
       notice("Cut; source removal can be undone");
+      return true;
     } catch (error) {
       if (!disposed) notice("Cut not applied: " + error.message);
+      return false;
     } finally {
       if (pendingCut === job) pendingCut = null;
     }
@@ -628,7 +630,13 @@ export function bindSelectionController({
     const ids = redo ? [c.redoStack.at(-1)] : c.undoStack.at(-1)?.ids;
     const first = ids && selectionHistory.get(ids[0]),
       last = ids && selectionHistory.get(ids.at(-1));
-    const changed = redo ? c.redo() : c.undo();
+    let changed;
+    try { changed = redo ? c.redo() : c.undo(); }
+    catch(error){
+      if(/structurally deleted|was cleared/.test(error.message))
+        throw new ReviewRequired("This content is deleted. Restore it before retrying " + (redo ? "Redo." : "Undo."));
+      throw error;
+    }
     if (changed) {
       const id = `${c.actor}:${c.stream}:${c.seq}`;
       if (first && last)
@@ -1163,6 +1171,16 @@ export function bindSelectionController({
   for (const [name, handler] of Object.entries(handlers))
     root.addEventListener(name, handler);
   return {
+    deleteBlocks(anchor,focus=anchor){
+      try {
+        if(composing)throw new ReviewRequired("Finish composition before deleting blocks");
+        cancelCut();execute(planDeleteBlocks,captureBlockRange(client().state,anchor,focus),"blocks");return true;
+      } catch(error){notice(error.message);return false;}
+    },
+    async cutBlocks(anchor,focus=anchor){
+      try {return await cutToClipboard({preventDefault(){}},captureBlockRange(client().state,anchor,focus));}
+      catch(error){notice(error.message);return false;}
+    },
     selectBlocks(anchor,focus=anchor){
       if(composing)throw new ReviewRequired("Finish composition before selecting blocks");
       cancelCut();const range=captureBlockRange(client().state,anchor,focus);root.focus();install(client().state,range);return range;

@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
-// Open product decision: intentionally failing on the current restoration-first contract.
+// Historical rejected proposal: user chose restoration-first on December 1.
+// Assertion retained as evidence; this is NOT an active acceptance gate.
+// Accepted behavior lives in contracts/block-delete-restoration-first.test.mjs.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { seed, gapAt, text } from "@cwhy/jade-core/model";

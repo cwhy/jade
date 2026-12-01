@@ -1,10 +1,10 @@
 # Shared whole-block Cut and Delete
 
 December 1, 2026. Experimental branch `proof/shared-block-delete`, based on
-`27865a3`. Package `0.1.0-experiment.block-delete.1`, storage codec60 / wire66.
-This is engine/browser qualification; the application and hosted prototype are
-still on their previous checkpoints. The hidden-content Undo question below is
-open. This document does not declare full product completion.
+`27865a3`. Package `0.1.0-experiment.block-delete.2`, storage codec60 / wire66.
+The user confirmed restoration-first on December 1. This is an experimental
+engine/browser and app integration checkpoint, not full product completion or
+a hosted deployment.
 
 ## Boundary and ownership
 
@@ -56,18 +56,25 @@ Source-first stale deletions are rejected without mutation. Delete-first stale
 writes to retired content continue to use the existing recovery path. This does
 not silently discard an offline contributor's original action.
 
-## Open product decision
+## Confirmed restoration-first rule
 
-If a teammate undoes their earlier contribution while its containing item is
-currently deleted, the existing lifecycle requires restoration first. Should
-that remain the rule, or should their Undo modify retained, hidden content?
-The latter needs a broader contribution-aware restoration contract.
+If a teammate tries to undo an earlier contribution while its containing content
+is deleted, reject the local attempt before allocating a sequence or changing
+Undo/Redo history. Show “This content is deleted. Restore it before retrying
+Undo.” Do not mutate hidden content or automatically replay the action later.
+After restoration the teammate can explicitly retry Undo, then Redo normally.
+The rule applies to typing, formatting, Enter and joins.
 
-`experiments/block-delete-hidden-undo-gate.mjs` preserves the exploratory assertion
-for the latter proposal. It is intentionally failing under the current contract,
-and is not part of the passing contract count. No failing confirmed assertion
-was weakened. Resolve this question before app integration or treating the shared
-deletion work as complete.
+`contracts/block-delete-restoration-first.test.mjs` tests the accepted rule with
+two clients and an authoritative room. The former alternative remains in
+`experiments/block-delete-hidden-undo-gate.mjs` as historical rejected-proposal
+evidence, not an active acceptance gate. User choice, rather than prototype
+behavior, settled this expectation.
+
+The browser controller exposes `selectBlocks`, `deleteBlocks` and `cutBlocks` so
+app controls and keyboard events use one command/clipboard implementation. The
+app's selection grip supports block/item/list scopes; drag/reorder and broader
+multi-block gestures remain separate qualification work.
 
 ## Verification and reproduction
 
