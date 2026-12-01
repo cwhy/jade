@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
-// Open qualification gate, intentionally not counted in the passing inventory.
+// Original gate reproducer; broader regression coverage is in section-insertion.test.mjs.
 // Run: node --test experiments/section-insertion-gate.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';

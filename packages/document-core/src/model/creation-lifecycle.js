@@ -1,3 +1,4 @@
+import {syncDisplayHolds,validateDisplayHolds} from './display-slot.js';
 // SPDX-License-Identifier: MPL-2.0
 import {resolveContainerHome} from './container-home.js';
 import {validateContainerRecord} from "./container-edge.js";
@@ -239,6 +240,7 @@ export function reconcileCreationContent(state, id, host) {
   requireScope(state, r, host.fail);
   if (desired) {
     syncSourceEdgeHold(state,r,true,host);
+    syncDisplayHolds(state,state.creations[id],true,host);
     r=state.creations[id];
     for (const key of r.members) setVisibility(state, key, true, host);
     if (!leafCreation(r))
@@ -406,6 +408,7 @@ export function projectCreations(state, host) {
     if (keep.size) attachCreation(state, r, host);
     else detach(state, r, host);
     syncSourceEdgeHold(state,state.creations[r.id],keep.size>0,host);
+    syncDisplayHolds(state,state.creations[r.id],keep.size>0,host);
   }
 }
 export function validateCreations(state) {
@@ -437,6 +440,7 @@ export function validateCreations(state) {
     )
       throw Error("Invalid paragraph creation ownership");
     validateSourceEdgeHold(state,r);
+    validateDisplayHolds(state,r,validateSourceEdgeHold);
     validateContainerRecord(state,r);
     if (
       r.members.some(

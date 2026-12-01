@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 // A birth outside a projected list owns placement, not the source's conversion.
+import {captureDisplaySlot,validateDisplaySlot,resolveDisplaySlot} from './display-slot.js';
 import {placementExtent} from './container-extent.js';
 import {resolveContainerHome,captureContainerHome} from './container-home.js';
 import {baselinePlacements} from './container-layout.js';
@@ -27,11 +28,13 @@ export function captureContainerEdge(state,view,block,edge,side) {
   const entry=conversionCodeRecord(state,visible.codeConversion,edge);
   const scope=originScopes(entry).find(id=>rootItem(state,id,edge));
   if(!scope || entry.parent!==parent.id)fail('Source has no outer list container');
-  return {parent:parent.id,scope,conversion:entry.id,slot:captureContainerSlot(state,scope,edge)};
+  const display=captureDisplaySlot(state,view,block,side);
+  return {parent:parent.id,scope,conversion:entry.id,slot:captureContainerSlot(state,scope,edge),...(display?{display}:{})};
 }
 export function validateContainerEdge(state,intent) {
   const edge=intent.containerEdge;
-  if(!edge || typeof edge!=='object' || Array.isArray(edge) || !['conversion,parent,scope','conversion,parent,scope,slot'].includes(Object.keys(edge).sort().join(',')) || ['parent','scope','conversion'].some(k=>typeof edge[k]!=='string') || !intent.sourceEdge)fail('Invalid container witness');
+  if(!edge || typeof edge!=='object' || Array.isArray(edge) || !['conversion,parent,scope','conversion,parent,scope,slot','conversion,display,parent,scope,slot'].includes(Object.keys(edge).sort().join(',')) || ['parent','scope','conversion'].some(k=>typeof edge[k]!=='string') || !intent.sourceEdge)fail('Invalid container witness');
+  if(edge.display!==undefined)validateDisplaySlot(state,edge.display,edge.parent);
   if(edge.slot!==undefined){validateContainerSlot(state,edge.slot);if(edge.slot.home&&edge.slot.home.parent!==edge.parent)fail('Wrong outer container');}
   // This is an independent insertion at a captured container position. Unlike
   // a language edit, it does not require the source to remain in that list.
@@ -49,10 +52,14 @@ export function containerPlacements(state,parent) {
   for(const record of Object.values(state.creations)) {
     const edge=record.boundary?.containerEdge;
     if(!edge || edge.parent!==parent || !state.nodes[edge.scope]?.live || (!state.nodes[parent]?.children.includes(edge.scope)&&!edge.slot?.home))continue;
-    const target=resolveSourceEdge(state,record.boundary.sourceEdge,record.boundary.side),position=resolveContainerSlot(state,edge.scope,edge.slot,target,record.boundary.side);
-    if(!position)continue;
     const roots=placementExtent(state,parent,creationExtent(state,record,Error).roots);
-    if(roots.length)placements.push({scope:edge.scope,...position,outer:resolveContainerHome(state,edge.scope,edge.slot?.home),roots,rank:record.acceptedAt,origin:{item:edge.slot?.item.id,target,side:record.boundary.side}});
+    if(!roots.length)continue;
+    const target=resolveSourceEdge(state,record.boundary.sourceEdge,record.boundary.side);
+    let position=resolveContainerSlot(state,edge.scope,edge.slot,target,record.boundary.side);
+    const display=edge.display&&position?.item===edge.slot.item.id&&position.target===target ? resolveDisplaySlot(state,edge.display) : null;
+    if(display){const item=display.target&&rootItem(state,edge.scope,display.target);if(item)position={item,...display};else if(display.gap)position=display;}
+    if(!position)continue;
+    placements.push({scope:edge.scope,...position,display,observed:display?edge.display:null,outer:resolveContainerHome(state,edge.scope,edge.slot?.home),roots,rank:record.acceptedAt,origin:{item:edge.slot?.item.id,target,side:record.boundary.side}});
   }
   for(const entry of baselinePlacements(state,parent)){
     const position=resolveContainerSlot(state,entry.scope,entry.slot,entry.target,entry.side);
@@ -79,7 +86,8 @@ export function containerPlacements(state,parent) {
 export function validateContainerRecord(state,record) {
   const edge=record.boundary?.containerEdge;
   if(edge===undefined)return;
-  if(!edge || typeof edge!=='object' || Array.isArray(edge) || !['conversion,parent,scope','conversion,parent,scope,slot'].includes(Object.keys(edge).sort().join(',')) || ['parent','scope','conversion'].some(k=>typeof edge[k]!=='string') || !record.boundary.sourceEdge)fail('Invalid retained container witness');
+  if(!edge || typeof edge!=='object' || Array.isArray(edge) || !['conversion,parent,scope','conversion,parent,scope,slot','conversion,display,parent,scope,slot'].includes(Object.keys(edge).sort().join(',')) || ['parent','scope','conversion'].some(k=>typeof edge[k]!=='string') || !record.boundary.sourceEdge)fail('Invalid retained container witness');
+  if(edge.display!==undefined)validateDisplaySlot(state,edge.display,edge.parent);
   if(edge.slot!==undefined){validateContainerSlot(state,edge.slot);if(edge.slot.home&&edge.slot.home.parent!==edge.parent)fail('Wrong outer container');}
   const entry=state.nodes[state.root].textConversions?.find(e=>e.id===edge.conversion);
   if(!entry || entry.target!=='code' || entry.parent!==edge.parent || !ownsContainerSlot(state,entry,edge,record.boundary.sourceEdge.source) || !entry.windows.some(w=>w.source===record.boundary.sourceEdge.source) || record.parent!==edge.parent || record.scope!==edge.parent || !['doc','cell'].includes(state.nodes[edge.parent]?.type) || !['ordered_list','bullet_list'].includes(state.nodes[edge.scope]?.type))fail('Invalid container ownership');

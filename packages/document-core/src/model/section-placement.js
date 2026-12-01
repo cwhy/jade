@@ -172,22 +172,30 @@ export function validateSectionMove(state, intent) {
   if (at < 0 || to !== at + (intent.direction === "up" ? -1 : 1))
     fail("section order changed; review the move again");
 }
-export function projectSectionMoves(state, parent, children) {
+export function projectSectionMoves(
+  state,
+  parent,
+  children,
+  afterMove = (result) => result,
+) {
   let result = [...children];
-  for (const e of records(state).filter(
-    (e) => e.active && e.parent === parent,
-  )) {
-    const selected = endpoints(state, e.section),
-      target = endpoints(state, e.target);
-    // Retired sources retain their placement record for restoration, but have
-    // no visible position while absent. New independent paragraphs are not owned.
-    if ([...selected, ...target].some((id) => !result.includes(id))) continue;
-    const chosen = result.filter((id) => selected.includes(id));
-    result = result.filter((id) => !selected.includes(id));
-    const indices = target.map((id) => result.indexOf(id)),
-      at =
-        e.direction === "up" ? Math.min(...indices) : Math.max(...indices) + 1;
-    result.splice(at, 0, ...chosen);
+  for (const e of records(state).filter((e) => e.parent === parent)) {
+    if (e.active) {
+      const selected = endpoints(state, e.section),
+        target = endpoints(state, e.target);
+      // Missing retired sources suspend only this movement, not later births.
+      if ([...selected, ...target].every((id) => result.includes(id))) {
+        const chosen = result.filter((id) => selected.includes(id));
+        result = result.filter((id) => !selected.includes(id));
+        const indices = target.map((id) => result.indexOf(id)),
+          at =
+            e.direction === "up"
+              ? Math.min(...indices)
+              : Math.max(...indices) + 1;
+        result.splice(at, 0, ...chosen);
+      }
+    }
+    result = afterMove(result, e.id);
   }
   return result;
 }

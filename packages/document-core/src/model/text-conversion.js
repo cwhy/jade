@@ -1,3 +1,4 @@
+import {projectDisplaySlots} from './display-slot.js';
 import {sectionRetainsGroup,projectSectionMoves} from "./section-placement.js";
 // SPDX-License-Identifier: MPL-2.0
 import { placedConversionLedger } from "./conversion-placement.js";
@@ -721,7 +722,7 @@ export function conversionLayout(state, parent) {
       return n.id;
     });
   });
-  children=projectSectionMoves(state,parent,children);
+  children=projectSectionMoves(state,parent,children,(ordered,through)=>projectDisplaySlots(state,ordered,placements,through));
   const kind = (id) =>
     effects.findLast((e) => e.members.has(id))?.target ??
     (virtual.get(id) || state.nodes[id]).type;

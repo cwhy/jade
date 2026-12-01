@@ -100,6 +100,7 @@
     "rich-pending-media.test.mjs",
     "row-resize.test.mjs",
     "scoped-body-conversion.test.mjs",
+    "section-insertion.test.mjs",
     "section-move.test.mjs",
     "session-durability-status.test.mjs",
     "session-ports.test.mjs",

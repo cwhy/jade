@@ -1,8 +1,7 @@
-> **Open follow-on gate:** inserting a new paragraph after a moved section uses
-> its original source-tree slot. Both doc and cell cases fail in
-> `experiments/section-insertion-gate.test.mjs`. The passing inventory below covers
-> movement/Undo, not this subsequent editing case. A shared insertion-boundary
-> repair is needed before calling independent-section editing qualified.
+> The subsequent insertion gate is repaired by `insertion-slot.1`.
+> See [Insertion after movement](INSERTION_AFTER_MOVEMENT.md) for observed-gap
+> semantics, current evidence and remaining scope limits. The section below
+> records the preceding movement checkpoint.
 
 # Independent converted-section movement
 
