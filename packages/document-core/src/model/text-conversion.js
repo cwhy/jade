@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
-import {projectContainerHomes} from './container-home.js';
-import {containerPlacements} from "./container-edge.js";
+import { projectContainerHomes } from "./container-home.js";
+import { containerPlacements } from "./container-edge.js";
 import { sourceRecordRetired } from "./source-lifecycle.js";
 // Experimental conversion ledger. Canonical text and cut identities survive
 // presentation changes; the shared document reader supplies effective blocks.
@@ -12,6 +12,7 @@ import {
   selectedListLeaves,
   projectListScope,
   retainedItemMembers,
+  retainedConversionItems,
 } from "./conversion-scope.js";
 import {
   captureConversionNumbering,
@@ -50,6 +51,14 @@ const ledger = (state) => state.nodes[state.root].textConversions || [];
 // depend on several originals without combining their marker slots or Undo.
 const basisIds = (entry) => entry.bases || (entry.basis ? [entry.basis] : []);
 const hasBasis = (entry) => basisIds(entry).length > 0;
+const retainsListStructure = (state, entry) =>
+  entry.active &&
+  entry.scope &&
+  !hasBasis(entry) &&
+  state.nodes[entry.scope]?.live &&
+  state.nodes[entry.parent]?.live &&
+  state.nodes[entry.parent].children?.includes(entry.scope);
+
 const originalBases = (state, entry) =>
   hasBasis(entry)
     ? basisIds(entry).map((id) => ledger(state).find((e) => e.id === id))
@@ -443,7 +452,10 @@ export function executeConversion(
     (e) => e.id === (adding ? action : intent.target),
   );
   if (adding ? previous : !previous) fail("contribution missing or reused");
-  if (!adding && sourceRecordRetired(state,previous)) throw reject("Restore retired source content before changing its presentation");
+  if (!adding && sourceRecordRetired(state, previous))
+    throw reject(
+      "Restore retired source content before changing its presentation",
+    );
   const inverses = [];
   if (adding) {
     // The conversion depends on exactly these exterior cuts. Reuse the engine's
@@ -549,9 +561,14 @@ export function validateConversions(state) {
       fail("Missing list conversion group");
     // Validate shape and retained source for inactive records too. Active shape
     // conflicts intentionally reject atomically in this feasibility candidate.
-    if (active && !sourceRecordRetired(state,e)) validateConversion(state, intent);
+    if (active && !sourceRecordRetired(state, e))
+      validateConversion(state, intent);
   }
-  for (const e of ledger(state).filter((e) => e.numbering && !sourceRecordRetired(state,e))) {
+  for (const e of ledger(state).filter(
+    (e) =>
+      e.numbering &&
+      (!sourceRecordRetired(state, e) || retainsListStructure(state, e)),
+  )) {
     const windows = ledger(state)
       .filter((p) => p.listGroup === e.listGroup)
       .flatMap((p) => p.windows);
@@ -559,7 +576,12 @@ export function validateConversions(state) {
   }
   for (const parent of new Set(
     ledger(state)
-      .filter((e) => e.active && !sourceRecordRetired(state,e) && originScopes(e).length)
+      .filter(
+        (e) =>
+          e.active &&
+          ((!sourceRecordRetired(state, e) && originScopes(e).length) ||
+            retainsListStructure(state, e)),
+      )
       .map((e) => e.parent),
   ))
     conversionLayout(state, parent);
@@ -567,11 +589,23 @@ export function validateConversions(state) {
 export function conversionLayout(state, parent) {
   let rawChildren = state.nodes[parent]?.children;
   if (!rawChildren) fail("missing container");
-  const active = ledger(state).filter((e) => e.active && !sourceRecordRetired(state,e) && e.parent === parent);
-  const allPlacements=containerPlacements(state,parent),placements=allPlacements.filter(p=>!p.outer);
-  rawChildren=projectContainerHomes(rawChildren,allPlacements);
-  const displaced=new Set(placements.flatMap(p=>p.roots));
-  const scopes = new Set([...active.flatMap(originScopes),...placements.map(p=>p.scope)]);
+  const active = ledger(state).filter(
+    (e) => e.active && !sourceRecordRetired(state, e) && e.parent === parent,
+  );
+  // Text retirement suspends its style, not an active original conversion's
+  // ownership of the remaining item. Whole-container retirement drops both.
+  const structural = ledger(state).filter(
+    (e) => e.parent === parent && retainsListStructure(state, e),
+  );
+  const allPlacements = containerPlacements(state, parent),
+    placements = allPlacements.filter((p) => !p.outer);
+  rawChildren = projectContainerHomes(rawChildren, allPlacements);
+  const displaced = new Set(placements.flatMap((p) => p.roots));
+  const scopes = new Set([
+    ...active.flatMap(originScopes),
+    ...structural.map((e) => e.scope),
+    ...placements.map((p) => p.scope),
+  ]);
   const projected = proseProjectionSources(state, parent);
   for (const scope of scopes)
     for (const [id, owner] of scopeProjection(state, parent, scope).owner)
@@ -585,7 +619,7 @@ export function conversionLayout(state, parent) {
   }));
   const virtual = new Map();
   const children = rawChildren.flatMap((id) => {
-    if(displaced.has(id))return [];
+    if (displaced.has(id)) return [];
     if (!scopes.has(id)) return [id];
     const groupMap = new Map();
     for (const e of effects.filter((e) => originScopes(e).includes(id))) {
@@ -618,6 +652,34 @@ export function conversionLayout(state, parent) {
             ?.numbering;
       }
     }
+    const retainedGroups = new Set();
+    for (const entry of structural.filter((e) => e.scope === id)) {
+      const key = entry.listGroup;
+      if (retainedGroups.has(key)) continue;
+      retainedGroups.add(key);
+      const numbering =
+        entry.numbering ||
+        ledger(state).find((e) => e.listGroup === key && e.numbering)
+          ?.numbering;
+      const members = retainedConversionItems(state, id, numbering);
+      if (!members.length) continue;
+      if (!groupMap.has(key))
+        groupMap.set(key, {
+          id: key,
+          members: new Set(),
+          rawMembers: new Set(),
+          rank: Infinity,
+          numbering,
+          retainItem: false,
+        });
+      const group = groupMap.get(key),
+        order = scopeProjection(state, parent, id).children;
+      group.structural = true;
+      for (const member of members) {
+        group.members.add(projected.owner.get(member) || member);
+        group.rank = Math.min(group.rank, order.indexOf(member));
+      }
+    }
     const groups = [...groupMap.values()].sort((a, b) => a.rank - b.rank);
     for (const [i, group] of groups.entries())
       if (
@@ -635,7 +697,10 @@ export function conversionLayout(state, parent) {
     for (const group of groups) {
       if (group.retainItem)
         group.members = retainedItemMembers(state, id, group.members);
-      if (!effects.some((e) => e.listGroup === group.id && !hasBasis(e)))
+      if (
+        !group.structural &&
+        !effects.some((e) => e.listGroup === group.id && !hasBasis(e))
+      )
         group.numbering = retainedNumbering(
           state,
           group.numbering,
@@ -643,7 +708,13 @@ export function conversionLayout(state, parent) {
           projected.owner,
         );
     }
-    return projectListScope(state, parent, id, groups, placements.filter(p=>p.scope===id)).map((n) => {
+    return projectListScope(
+      state,
+      parent,
+      id,
+      groups,
+      placements.filter((p) => p.scope === id),
+    ).map((n) => {
       if (typeof n === "string") return n;
       virtual.set(n.id, n);
       return n.id;
@@ -749,7 +820,10 @@ export function validateLogicalEnter(state, intent) {
 }
 export function bodyConversionFor(state, block) {
   return ledger(state).findLast(
-    (e) => e.active && !sourceRecordRetired(state,e) && contributionMembers(state, e).includes(block),
+    (e) =>
+      e.active &&
+      !sourceRecordRetired(state, e) &&
+      contributionMembers(state, e).includes(block),
   );
 }
 
@@ -887,7 +961,11 @@ export function executeListConversion(state, intent, action, host) {
 
 export function conversionSourceScope(state, id) {
   const entry = ledger(state).find((e) => e.id === id);
-  if (!entry || !["code","paragraph"].includes(entry.target) || sourceRecordRetired(state,entry))
+  if (
+    !entry ||
+    !["code", "paragraph"].includes(entry.target) ||
+    sourceRecordRetired(state, entry)
+  )
     fail("Unknown or retired text selection");
   return { entry, sources: contributionMembers(state, entry) };
 }
@@ -896,7 +974,11 @@ export function conversionSourceScope(state, id) {
 // and its retained source windows; it does not recreate/outdent stored nodes.
 export function captureScopedStyle(state, parent, blocks, target) {
   const candidates = ledger(state).filter(
-    (e) => e.active && !sourceRecordRetired(state,e) && originScopes(e).length && e.parent === parent,
+    (e) =>
+      e.active &&
+      ((!sourceRecordRetired(state, e) && originScopes(e).length) ||
+        retainsListStructure(state, e)) &&
+      e.parent === parent,
   );
   if (!candidates.length) return null;
   const layout = conversionLayout(state, parent),
@@ -1083,7 +1165,9 @@ function rememberedLanguageOrigins(
 // their display boundary. Body styles can agree without sharing Undo owners;
 // independent code conversions retain their explicitly separate code blocks.
 export function conversionJoinCompatible(state, left, right) {
-  const entries = ledger(state).filter((e) => e.active && !sourceRecordRetired(state,e));
+  const entries = ledger(state).filter(
+    (e) => e.active && !sourceRecordRetired(state, e),
+  );
   const sourceOwners = new Map([
     [left, left],
     [right, right],

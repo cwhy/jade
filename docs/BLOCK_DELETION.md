@@ -1,7 +1,7 @@
 # Shared whole-block Cut and Delete
 
 December 1, 2026. Experimental branch `proof/shared-block-delete`, based on
-`27865a3`. Package `0.1.0-experiment.block-delete.3`, storage codec61 / wire67.
+`27865a3`. Package `0.1.0-experiment.block-delete.4`, storage codec62 / wire68.
 The user confirmed restoration-first on December 1. This is an experimental
 engine/browser and app integration checkpoint, not full product completion or
 a hosted deployment.
@@ -78,10 +78,10 @@ multi-block gestures remain separate qualification work.
 
 ## Verified checkpoint
 
-Exact artifact `artifacts/verify-HvEpQ1`: 4,769 standalone contracts and40
-internal tests pass from fresh installed tarballs. Five combined-source cases
-include durable/replay assertions; the separate partial-item experiment remains
-failing and is excluded from that count. The app uses the same four runtime
+Exact artifact `artifacts/verify-I3mtxy`: 4,794 standalone contracts and40
+internal tests pass from fresh installed tarballs. Five combined-source cases and25 partial-item cases include durable/replay
+assertions. Both original failing experiments are now covered by passing
+contracts. The app uses the same four runtime
 package files; see its provenance manifest for SHA256 and browser evidence.
 
 ## Verification and reproduction
@@ -102,11 +102,11 @@ package files; see its provenance manifest for SHA256 and browser evidence.
   consumer and `JADE_TEST_TOOLING` to a directory with `esbuild` and
   `@playwright/test`. `JADE_BROWSER_OUTPUT` optionally chooses evidence output.
 
-Previous experimental codec60 snapshots and wire66 checkpoints remain readable
-through the existing load boundary. New live sessions require wire67. No remote
+Previous experimental codec61 snapshots and wire67 checkpoints remain readable
+through the existing load boundary. New live sessions require wire68. No remote
 migration or deployment has been performed.
 
-## Combined-source qualification and remaining gate
+## Combined-source and partial-item qualification
 
 The user prioritized this repair. `contracts/block-delete-converted.test.mjs`
 now covers the original two failing assertions in both documents and cells:
@@ -118,14 +118,34 @@ checked. An unselected neighboring list item remains intact.
 
 `experiments/block-delete-converted-selection-gate.mjs` retains the original
 reproduction. It is now covered by passing contracts rather than being a current
-failure. `experiments/block-delete-partial-item-gate.mjs` is the remaining failure:
-deleting the first converted section of an item containing text → image → text.
-The stored item needs a first-paragraph replacement, but the active conversion
-projection then rejects it as a partial item. Admission remains atomic and
-rejects the operation. Do not count this as supported or change the assertion to
-accept lost images or changed surviving presentation. Extending the retained
-conversion/grammar boundary is required before claiming full converted-item
-Cut/Delete support.
+failure. `experiments/block-delete-partial-item-gate.mjs` is also now covered
+by `contracts/block-delete-partial-item.test.mjs` without weakening its expected
+surviving image/code result.
+
+An active original list conversion retains the captured item slots independently
+of its text effects. Retiring one section suspends that section's style, while
+its surviving image, other code section, and required grammar paragraph keep the
+same outer display container and numbering ownership. Group membership is derived
+from existing captured item identities; no new text identities, style claims or
+private repair metadata are invented. Dependent styles still use their own
+retained source membership after an original conversion is undone.
+
+The original source grammar still requires a leading paragraph. Deleting the
+first section supplies a visible empty Body paragraph in that position; it does
+not become an additional numbered item or inherit the deleted code's language.
+Undo removes it only while pristine, preserving any peer contribution otherwise.
+Retiring every text section does not pull the surviving image back into the list.
+Undo of the original conversion remains restoration-first.
+
+The25 partial-item cases cover doc/cell, numbered/bulleted items, first/last/both
+sections, exact image identity, unselected numbering, copied body, anchors,
+Undo/Redo, peer typing/Enter/language in both arrival orders, reload, duplicate
+receipts, replay and a peer edit in the required replacement paragraph.
+
+The app toolbar still limits initial conversion to ordinary text blocks. Its
+partial-item browser setup uses a public authenticated list-conversion command;
+the subsequent deletion, peer editing, Undo and reload use the actual app UI.
+This is not a claim that list-conversion toolbar integration is complete.
 
 ## Upload-completion ordering
 

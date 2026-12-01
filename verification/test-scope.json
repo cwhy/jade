@@ -121,7 +121,8 @@
     "whole-item-release.test.mjs",
     "whole-item-retention.test.mjs",
     "whole-text-replace.test.mjs",
-    "block-delete-converted.test.mjs"
+    "block-delete-converted.test.mjs",
+    "block-delete-partial-item.test.mjs"
   ],
   "included_files": [
     "attached-source-peer-gate.test.mjs",
