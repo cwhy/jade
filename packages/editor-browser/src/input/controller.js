@@ -650,7 +650,16 @@ export function bindSelectionController({
       render();
       if (first) {
         root.focus();
-        install(c.state, first.before);
+        try {
+          install(c.state, first.before);
+        } catch (error) {
+          // A peer's placement can retain an item outside its original wrapper.
+          // Restore the operation's text bookmark instead of selecting unrelated
+          // content or reporting a failed edit after Undo already committed.
+          if (error.message !== "Selection is not rendered" ||
+              first.before.kind !== "blocks" || first.after.kind) throw error;
+          install(c.state, first.after);
+        }
       }
     }
     notice("");

@@ -1,3 +1,6 @@
+> December 2 follow-up: [Independent section movement](SECTION_MOVEMENT.md) extends
+> the partial-section path described below. This page records the preceding `.2` checkpoint.
+
 # Same-container Move up / Move down
 
 December 2, 2026. `converted-move.2`, codec63/wire69 unchanged from the preceding

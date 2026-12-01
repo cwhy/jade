@@ -89,11 +89,18 @@ for (const cell of [false, true])
           direction,
         });
       assert.ok(plan.intent);
-      const expectedOrder = target === 'one' || target === 'two' ? ['two','one']
-        : target === 'image' || target === 'code' ? ['a','code','image']
-        : (target === 'list' && direction === 'up') || target === 'lead' ? ['list','lead','tail']
-        : ['lead','tail','list'];
-      assert.deepEqual(plan.state.nodes[preview.parent].children, expectedOrder);
+      const expectedOrder =
+        target === "one" || target === "two"
+          ? ["two", "one"]
+          : target === "image" || target === "code"
+            ? ["a", "code", "image"]
+            : (target === "list" && direction === "up") || target === "lead"
+              ? ["list", "lead", "tail"]
+              : ["lead", "tail", "list"];
+      assert.deepEqual(
+        plan.state.nodes[preview.parent].children,
+        expectedOrder,
+      );
       assert.deepEqual(initial, before);
       validate(plan.state);
       assert.equal(plan.selection.anchor, range.anchor);
@@ -178,9 +185,20 @@ for (const cell of [false, true])
         }),
         op("convert", 1),
       ).state;
-    assert.throws(
-      () => previewBlockMove(converted, captureBlockRange(converted, "a")),
-      /independently/,
+    const section = captureBlockRange(converted, "a"),
+      movedSection = planBlockMove(converted, section, op("mover", 1), {
+        direction: "down",
+      });
+    assert.equal(movedSection.intent.kind, "sectionMove");
+    assert.deepEqual(
+      converted.nodes.one.children,
+      movedSection.state.nodes.one.children,
+    );
+    assert.deepEqual(
+      documentView(movedSection.state)
+        .node(cell ? "cell" : "doc")
+        .children.filter((id) => ["a", "image", "code"].includes(id)),
+      ["image", "a", "code"],
     );
     const simple = planListConversion(
         s,

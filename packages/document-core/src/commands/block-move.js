@@ -5,6 +5,7 @@ import { resolveBlockRange, captureBlockRange } from "../selection/blocks.js";
 import { treeParent } from "../model/tree.js";
 import { apply } from "../model/engine.js";
 import { ReviewRequired } from "../selection/range.js";
+import { captureSectionMove } from "../model/section-placement.js";
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 function ownedRoots(state, range) {
   if (range.version === 1) return range.blocks;
@@ -28,15 +29,39 @@ export function previewBlockMove(state, selection) {
   const range = resolveBlockRange(state, selection),
     roots = ownedRoots(state, range),
     parent = treeParent(state, roots[0]);
-  if (!parent || roots.some((id) => treeParent(state, id)?.id !== parent.id))
-    throw new ReviewRequired(
-      "These sources cannot move as one sibling block yet",
-    );
+  const siblings =
+    parent && roots.every((id) => treeParent(state, id)?.id === parent.id);
   // A projected text section under a rich item is visibly outside that list.
   // Reordering its stored paragraph would move it past unselected attachments.
-  if (range.version === 2 && parent.type === "list_item")
+  if (range.version === 2 && (!siblings || parent.type === "list_item")) {
+    if (range.blocks.length !== 1)
+      throw new ReviewRequired("Choose one converted section to move");
+    const moves = {};
+    for (const direction of ["up", "down"]) {
+      try {
+        moves[direction] = captureSectionMove(
+          state,
+          range.parent,
+          range.anchor,
+          direction,
+        );
+      } catch (error) {
+        if (!error.message.startsWith("Section movement:")) throw error;
+        moves[direction] = null;
+      }
+    }
+    return {
+      kind: "section",
+      range,
+      parent: range.parent,
+      moves,
+      up: !!moves.up,
+      down: !!moves.down,
+    };
+  }
+  if (!siblings)
     throw new ReviewRequired(
-      "This converted section cannot move independently yet",
+      "These sources cannot move as one sibling block yet",
     );
   if (
     !["doc", "cell", "list_item", "ordered_list", "bullet_list"].includes(
@@ -86,6 +111,15 @@ export function planBlockMove(
   if (!same(now, preview))
     throw new ReviewRequired("Block order changed; reopen the move controls");
   if (!now[direction]) return { intent: null, state, selection: now.range };
+  if (now.kind === "section") {
+    const intent = now.moves[direction],
+      next = apply(state, { ...op, intent });
+    return {
+      intent,
+      state: next,
+      selection: captureBlockRange(next, now.range.anchor, now.range.focus),
+    };
+  }
   const first = now.order.indexOf(now.roots[0]),
     last = now.order.indexOf(now.roots.at(-1));
   const before =

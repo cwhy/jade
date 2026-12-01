@@ -1,3 +1,4 @@
+import {sectionRetainsGroup,projectSectionMoves} from "./section-placement.js";
 // SPDX-License-Identifier: MPL-2.0
 import { placedConversionLedger } from "./conversion-placement.js";
 import { projectContainerHomes } from "./container-home.js";
@@ -53,7 +54,7 @@ const ledger = placedConversionLedger;
 const basisIds = (entry) => entry.bases || (entry.basis ? [entry.basis] : []);
 const hasBasis = (entry) => basisIds(entry).length > 0;
 const retainsListStructure = (state, entry) =>
-  entry.active &&
+  (entry.active || sectionRetainsGroup(state,entry.listGroup)) &&
   entry.scope &&
   !hasBasis(entry) &&
   state.nodes[entry.scope]?.live &&
@@ -579,9 +580,8 @@ export function validateConversions(state) {
     ledger(state)
       .filter(
         (e) =>
-          e.active &&
-          ((!sourceRecordRetired(state, e) && originScopes(e).length) ||
-            retainsListStructure(state, e)),
+          (e.active && !sourceRecordRetired(state, e) && originScopes(e).length) ||
+          retainsListStructure(state, e),
       )
       .map((e) => e.parent),
   ))
@@ -619,7 +619,7 @@ export function conversionLayout(state, parent) {
     ),
   }));
   const virtual = new Map();
-  const children = rawChildren.flatMap((id) => {
+  let children = rawChildren.flatMap((id) => {
     if (displaced.has(id)) return [];
     if (!scopes.has(id)) return [id];
     const groupMap = new Map();
@@ -721,6 +721,7 @@ export function conversionLayout(state, parent) {
       return n.id;
     });
   });
+  children=projectSectionMoves(state,parent,children);
   const kind = (id) =>
     effects.findLast((e) => e.members.has(id))?.target ??
     (virtual.get(id) || state.nodes[id]).type;

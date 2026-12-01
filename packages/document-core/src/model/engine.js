@@ -1,3 +1,4 @@
+import {executeSectionMove,validateSectionMoves} from "./section-placement.js";
 import {executeBlockDelete,validateBlockDelete,prepareBlockDeleteIntent} from "./block-deletion.js";
 // SPDX-License-Identifier: MPL-2.0
 import {validateContainerLayouts} from "./container-layout.js";
@@ -792,6 +793,7 @@ function formatActive(state, intent) {
 }
 function execute(state, intent, action, materialization = null) {
   intent = expandUndo(intent);
+  if (["sectionMove", "sectionMoveActive"].includes(intent.kind)) return executeSectionMove(state,intent,action,{write:f=>writable(state,f),execute:(i,id)=>execute(state,i,id,materialization),fail:m=>new Conflict(m)});
   if (["displayJoin", "displayJoinActive"].includes(intent.kind)) return executeDisplayJoin(state,intent,action,{write:f=>writable(state,f),execute:(i,id)=>execute(state,i,id,materialization),fail:m=>new Conflict(m)});
   if(intent.kind==='textSectionsConvert')return executeTextSections(state,intent,action,{write:f=>writable(state,f),execute:(i,id)=>execute(state,i,id,materialization)});
   if(intent.kind==='listCodeConvert')return executeListConversion(state,intent,action,{write:f=>writable(state,f),execute:(i,id)=>execute(state,i,id,materialization)});
@@ -1122,6 +1124,7 @@ export function apply(state, op, validateFinalShape = null) {
         "codeLanguageActive",
         "textConversionActive",
         "displayJoinActive",
+        "sectionMoveActive",
         "tableFormatActive",
         "restoreDistributedWidths",
         "restoreRowHeight",
@@ -1300,6 +1303,7 @@ export function validate(state, incremental = false) {
   validateFormats(state);
   validateUndoStorage(state);
   validateConversions(state);
+  validateSectionMoves(state);
   validateReplacementOrigins(state);
   validateTextFields(state,text);
   validateNeighborStorage(state);

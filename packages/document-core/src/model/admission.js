@@ -1,3 +1,4 @@
+import {validateSectionMove} from "./section-placement.js";
 // SPDX-License-Identifier: MPL-2.0
 import {validateContainerEdge} from "./container-edge.js";
 import {treeParent} from "./tree.js";
@@ -273,6 +274,9 @@ export function validatePublicIntent(
     case "listCodeConvert":
       if(inBatch)fail("List conversion must be a complete operation");
       validateListConversion(state,intent);return;
+    case "sectionMove":
+      if(inBatch)fail("Section move must be a complete operation");
+      validateSectionMove(state,intent);return;
     case "displayJoin":
       if(inBatch)fail("Display join must be a complete operation");
       try {validateDisplayJoin(state,intent);} catch(error) {fail(error.message);}return;
