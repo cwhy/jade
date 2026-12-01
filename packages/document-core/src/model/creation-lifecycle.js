@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import {resolveContainerHome} from './container-home.js';
 import {validateContainerRecord} from "./container-edge.js";
 import {resolveSourceEdge,validateSourceEdgeHold,sameSourceBoundary,syncSourceEdgeHold} from "./source-edge.js";
 import { retainedParagraphParent } from "./paragraph-exit.js";
@@ -152,8 +153,15 @@ export function attachCreation(state, r, host) {
       parent = state.nodes[r.parent];
       children = [...parent.children];
     }
-    if (!anchor?.live || !children.includes(anchor.id))
-      throw host.fail("Paragraph boundary is unavailable");
+    if (!anchor?.live || !children.includes(anchor.id)) {
+      const edge=r.boundary.containerEdge,home=edge?.slot?.home;
+      const position=home&&resolveContainerHome(state,edge.scope,home);
+      if(!position||home.parent!==parent.id)throw host.fail("Paragraph boundary is unavailable");
+      // The source list has left this parent. The independent birth still
+      // belongs here; the shared projection supplies its stable visible gap.
+      const at=position.target?children.indexOf(position.target)+(position.side==='after'?1:0):position.gap==='start'?0:children.length;
+      children.splice(at,0,...roots);host.write("nodes")[parent.id]={...parent,children};return;
+    }
     const peers = Object.values(state.creations)
       .filter(
         (other) =>

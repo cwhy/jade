@@ -384,3 +384,56 @@ for(const copied of [false,true])test(`moving an interrupted item preserves the 
  assert.deepEqual(texts(),['setup','Nearest','Near','End','verify','Example','Details']);
  h.accept(op('mover',2,{kind:'undo',target:'mover:projected:1'}));assert.deepEqual(texts(),['setup','Example','Nearest','Near','Details','End','verify']);
 });
+
+// Independent Body content is not a child of the entire list either.
+for(const parent of ['doc','cell'])for(const copied of [false,true])for(const destination of ['start','end'])test(`${parent}: whole-list move leaves Notes at its outer position; copied=${copied}/${destination}`,()=>{
+ const s=richFixture(parent),nodes=structuredClone(s.nodes),contents={};
+ for(const id of documentView(s).order)contents[id]=[{text:documentView(s).text(id).map(a=>a.char).join('')}];
+ for(const n of Object.values(nodes))delete n.text;
+ for(const [id,value] of [['lead','Before'],['tail','After']]){nodes[id]={id,type:'paragraph',live:true};contents[id]=[{text:value}];}
+ nodes[parent].children=['lead','list','tail'];let h=authority(seed(nodes,contents));
+ h.accept(op('author',1,planListConversion(h.state,previewListConversion(h.state,parent,'list',{items:['example']}),op('author',1)).intent));
+ h.accept(op('peer',1,planAdjacentParagraph(h.state,'exampleText',op('peer',1)).intent));h.accept(op('peer',2,{kind:'insert',at:documentView(h.state).gapAt('peer:projected:1:paragraph',0),text:'Notes'}));
+ h.accept(op('author',2,{kind:'undo',target:'author:projected:1'}));
+ let p=parent,list='list',lead='lead',notes='peer:projected:1:paragraph';
+ if(copied){const c=createBodyContent(captureBodyContent(h.state),{namespace:'whole-list'});h=authority(c.state);p=c.mapping[p];lead=c.mapping[lead];notes=c.mapping[notes];list=Object.values(h.state.nodes).find(n=>n.type==='ordered_list'&&n.children.some(id=>h.state.nodes[id].children.includes(c.mapping.exampleText))).id;}
+ const before=richShape(h.state,p),view=documentView(h.state),anchor=view.gapAt(notes,3);
+ h.accept(op('move',1,{kind:'batch',intents:[{kind:'treePlace',node:list,from:p,parent:p,before:destination==='start'?lead:null,expected:h.state.nodes[list].placement??null}]}));
+ const texts=()=>{const v=documentView(h.state);return v.order.map(id=>v.text(id).map(a=>a.char).join(''));};
+ assert.deepEqual(texts(),destination==='start'?['setup','Example','Details','verify','Before','Notes','After']:['Before','Notes','After','setup','Example','Details','verify']);
+ h.accept(op('writer',1,{kind:'insert',at:anchor,text:'!'}));h.accept(op('move',2,{kind:'undo',target:'move:projected:1'}));
+ assert.ok(texts().includes('Not!es'));h.accept(op('writer',2,{kind:'undo',target:'writer:projected:1'}));assert.deepEqual(richShape(h.state,p),before);
+});
+for(const parent of ['doc','cell'])for(const side of ['before','after'])for(const late of [false,true])for(const cross of parent==='cell'?[false,true]:[false])test(`${parent}/${side}: whole-list move and late outside insertion commute; late=${late}/cross=${cross}`,()=>{
+ const h=authority(movingFixture(parent));
+ h.accept(op('author',1,planListConversion(h.state,previewListConversion(h.state,parent,'list',{items:['example']}),op('author',1)).intent));
+ const birth=op('peer',1,planAdjacentParagraph(h.state,'exampleText',op('peer',1),{side}).intent),notes=birth.id+':paragraph';
+ h.accept(op('author',2,{kind:'undo',target:'author:projected:1'}));
+ const move=op('mover',1,{kind:'batch',intents:[{kind:'treePlace',node:'list',from:parent,parent:cross?'doc':parent,before:null,expected:h.state.nodes.list.placement??null}]});
+ if(!late)h.accept(birth);h.accept(move);if(late)h.accept(birth);
+ h.accept(op('writer',1,{kind:'insert',at:documentView(h.state).gapAt(notes,0),text:'Notes'}));
+ const texts=()=>{const v=documentView(h.state);return v.order.map(id=>v.text(id).map(a=>a.char).join(''));};
+ const moved=['Notes','Target','setup','Example','Details','verify'];assert.deepEqual(texts(),moved);
+ assert.equal(documentView(h.state).parent(notes).id,parent);
+ const copied=createBodyContent(captureBodyContent(h.state),{namespace:'outer-moved'}),v=documentView(copied.state);assert.deepEqual(v.order.map(id=>v.text(id).map(a=>a.char).join('')),moved);
+ h.accept(op('mover',2,{kind:'undo',target:move.id}));assert.deepEqual(texts(),side==='after'?['setup','Example','Notes','Details','verify','Target']:['setup','Notes','Example','Details','verify','Target']);
+ h.accept(op('mover',3,{kind:'undo',target:'mover:projected:2'}));assert.deepEqual(texts(),moved);
+});
+for(const copied of [false,true])test(`codec58 load retains inner slot and establishes outer home; copied=${copied}`,()=>{
+ let h=authority(movingFixture('doc'));
+ h.accept(op('author',1,planListConversion(h.state,previewListConversion(h.state,'doc','list',{items:['example']}),op('author',1)).intent));
+ h.accept(op('peer',1,planAdjacentParagraph(h.state,'exampleText',op('peer',1)).intent));h.accept(op('peer',2,{kind:'insert',at:documentView(h.state).gapAt('peer:projected:1:paragraph',0),text:'Notes'}));h.accept(op('author',2,{kind:'undo',target:'author:projected:1'}));
+ let state=h.state;if(copied)state=createBodyContent(captureBodyContent(state),{namespace:'old-outer'}).state;
+ const old=structuredClone(state);old.storageCodec=58;
+ for(const r of Object.values(old.creations))if(r.boundary?.containerEdge?.slot)delete r.boundary.containerEdge.slot.home;
+ for(const n of Object.values(old.nodes))for(const e of n.listInterruptions||[])delete e.slot.home;
+ const bytes=JSON.stringify(old);h=authority(upgradeStorage(old));assert.equal(JSON.stringify(old),bytes);
+ const v=documentView(h.state),head=v.order.find(id=>v.text(id).map(a=>a.char).join('')==='Example'),item=Object.values(h.state.nodes).find(n=>n.children?.includes(head)),list=Object.values(h.state.nodes).find(n=>n.children?.includes(item.id)),parent=Object.values(h.state.nodes).find(n=>n.children?.includes(list.id));
+ h.accept(op('mover',1,{kind:'batch',intents:[{kind:'treePlace',node:list.id,from:parent.id,parent:parent.id,before:null,expected:list.placement??null}]}));const result=documentView(h.state);assert.deepEqual(result.order.map(id=>result.text(id).map(a=>a.char).join('')),['Notes','Target','setup','Example','Details','verify']);
+});
+for(const defect of ['parent','neighbor','duplicate'])test(`invalid outer ${defect} rejects atomically`,()=>{
+ const room=new Room(movingFixture('doc'));room.accept(op('author',1,planListConversion(room.record.state,previewListConversion(room.record.state,'doc','list',{items:['example']}),op('author',1)).intent));
+ const intent=planAdjacentParagraph(room.record.state,'exampleText',op('peer',1)).intent,home=intent.containerEdge.slot.home;
+ if(defect==='parent')home.parent='list';else if(defect==='neighbor')home.next={id:'unknown',placement:null};else home.previous=structuredClone(home.next);
+ const before=room.record.state;assert.equal(room.accept(op('peer',1,intent)).outcome,'rejected');assert.equal(room.record.state,before);
+});

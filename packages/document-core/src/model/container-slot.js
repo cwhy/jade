@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 // An outside paragraph owns a gap in the list, not the item's future location.
 // Placement tokens distinguish an explicit move from an ordinary text split.
+import {captureContainerHome,validateContainerHome} from './container-home.js';
 import {treeParent} from './tree.js';
 export function rootItem(state,scope,block) {
   let node=state.nodes[block],parent;
@@ -14,12 +15,13 @@ const witness=(state,id)=>id?{id,placement:state.nodes[id].placement??null}:null
 export function captureContainerSlot(state,scope,source) {
   const item=rootItem(state,scope,source),siblings=state.nodes[scope].children,index=siblings.indexOf(item);
   if(index<0)throw Error('Container boundary: missing original item');
-  return {item:witness(state,item),previous:witness(state,siblings[index-1]),next:witness(state,siblings[index+1])};
+  return {home:captureContainerHome(state,scope),item:witness(state,item),previous:witness(state,siblings[index-1]),next:witness(state,siblings[index+1])};
 }
 export function validateContainerSlot(state,slot) {
-  if(!slot||Array.isArray(slot)||Object.keys(slot).sort().join(',')!=='item,next,previous'||!slot.item)throw Error('Container boundary: invalid stationary slot');
+  if(!slot||Array.isArray(slot)||!['item,next,previous','home,item,next,previous'].includes(Object.keys(slot).sort().join(','))||!slot.item)throw Error('Container boundary: invalid stationary slot');
+  if(slot.home!==undefined)validateContainerHome(state,slot.home);
   const ids=new Set();
-  for(const ref of Object.values(slot))if(ref!==null){
+  for(const ref of [slot.item,slot.previous,slot.next])if(ref!==null){
     if(!ref||Array.isArray(ref)||Object.keys(ref).sort().join(',')!=='id,placement'||typeof ref.id!=='string'||state.nodes[ref.id]?.type!=='list_item'||!(ref.placement===null||typeof ref.placement==='string')||ids.has(ref.id))throw Error('Container boundary: invalid stationary item');
     ids.add(ref.id);
   }

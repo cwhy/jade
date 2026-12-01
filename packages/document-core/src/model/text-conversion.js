@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import {projectContainerHomes} from './container-home.js';
 import {containerPlacements} from "./container-edge.js";
 import { sourceRecordRetired } from "./source-lifecycle.js";
 // Experimental conversion ledger. Canonical text and cut identities survive
@@ -564,10 +565,12 @@ export function validateConversions(state) {
     conversionLayout(state, parent);
 }
 export function conversionLayout(state, parent) {
-  const rawChildren = state.nodes[parent]?.children;
+  let rawChildren = state.nodes[parent]?.children;
   if (!rawChildren) fail("missing container");
   const active = ledger(state).filter((e) => e.active && !sourceRecordRetired(state,e) && e.parent === parent);
-  const placements=containerPlacements(state,parent), displaced=new Set(placements.flatMap(p=>p.roots));
+  const allPlacements=containerPlacements(state,parent),placements=allPlacements.filter(p=>!p.outer);
+  rawChildren=projectContainerHomes(rawChildren,allPlacements);
+  const displaced=new Set(placements.flatMap(p=>p.roots));
   const scopes = new Set([...active.flatMap(originScopes),...placements.map(p=>p.scope)]);
   const projected = proseProjectionSources(state, parent);
   for (const scope of scopes)
