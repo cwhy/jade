@@ -142,10 +142,11 @@ sections, exact image identity, unselected numbering, copied body, anchors,
 Undo/Redo, peer typing/Enter/language in both arrival orders, reload, duplicate
 receipts, replay and a peer edit in the required replacement paragraph.
 
-The app toolbar still limits initial conversion to ordinary text blocks. Its
-partial-item browser setup uses a public authenticated list-conversion command;
-the subsequent deletion, peer editing, Undo and reload use the actual app UI.
-This is not a claim that list-conversion toolbar integration is complete.
+The subsequent block-delete.5 checkpoint connects initial list conversion to the
+app toolbar. Partial-item browser tests now create their converted state through
+that UI before testing deletion, peer editing, Undo and reload. See
+[the toolbar contract and selection limits](LIST_CONVERSION_TOOLBAR.md). The
+block-delete.4 package counts above describe the preceding deletion checkpoint.
 
 ## Upload-completion ordering
 

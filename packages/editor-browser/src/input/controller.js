@@ -81,6 +81,8 @@ export function bindSelectionController({
         "insertBlock",
         "codeLanguage",
         "previewConversion",
+        "previewListSelectionConversion",
+        "listConversion",
         "conversion",
         "codePaste",
         "adjacentParagraph",
@@ -1770,6 +1772,12 @@ export function bindSelectionController({
         if (disposed || composing || !planners.previewConversion || !planners.conversion)
           throw new ReviewRequired("Finish composition before changing text style");
         const c = client(), range = capture(c.state), view = documentView(c.state);
+        const list = target === "code" && planners.previewListSelectionConversion?.(c.state,range);
+        if(list) {
+          if(!planners.listConversion)throw new ReviewRequired("List conversion is unavailable on this surface");
+          return {client:c,epoch:c.state.epoch,range,preview:list.preview,
+            afterRange:list.selection, list:true,itemCount:list.itemCount};
+        }
         if (range.kind || range.slices.some(s => view.isField(s.block)))
           throw new ReviewRequired("Choose ordinary text blocks in one container");
         const slices = range.slices.filter((s,i) => i === 0 || i < range.slices.length-1 || s.to > 0);
@@ -1794,8 +1802,10 @@ export function bindSelectionController({
         const c=client();
         if(disposed || composing || !lease || lease.client!==c || lease.epoch!==c.state.epoch)
           throw new ReviewRequired("Editing session changed; review conversion again");
-        execute((state,r,op)=>({...planners.conversion(state,lease.preview,op,{confirmLoss}),
-          selection:{epoch:r.epoch,anchor:r.anchor,focus:r.focus}}),lease.range);
+        const planner=lease.list?planners.listConversion:planners.conversion;
+        const after=lease.afterRange||lease.range;
+        execute((state,r,op)=>({...planner(state,lease.preview,op,{confirmLoss}),
+          selection:{epoch:after.epoch,anchor:after.anchor,focus:after.focus}}),lease.range,lease.list ? "blocks" : null);
         return true;
       } catch(error) {notice(error.message);return false;}
     },

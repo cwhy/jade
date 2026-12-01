@@ -122,7 +122,8 @@
     "whole-item-retention.test.mjs",
     "whole-text-replace.test.mjs",
     "block-delete-converted.test.mjs",
-    "block-delete-partial-item.test.mjs"
+    "block-delete-partial-item.test.mjs",
+    "list-conversion-selection.test.mjs"
   ],
   "included_files": [
     "attached-source-peer-gate.test.mjs",
