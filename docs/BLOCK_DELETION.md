@@ -97,3 +97,19 @@ multi-block gestures remain separate qualification work.
 Previous experimental codec59 snapshots and wire65 checkpoints remain readable
 through the existing load boundary. New live sessions require wire66. No remote
 migration or deployment has been performed.
+
+## Next failing qualification gate
+
+`experiments/block-delete-converted-selection-gate.mjs` preserves two new failing
+assertions: selecting the one displayed code block produced from two ordinary
+paragraphs, and from two list items. Both Cut/Delete previews currently refuse
+the operation with “Select the complete joined block before deleting.” Content
+is retained, but the expected whole-visible-block action is unfinished.
+This differs from physical Backspace joins already qualified above.
+
+The next proposed repair must make visible block selection resolve all owned
+source spans, including sources under different original list items, and retire
+only that content. It must preserve unselected attachments, independent Notes,
+conversion Undo, anchors, and restoration-first behavior. The user's priority
+choice for this larger selection/deletion change is pending; do not remove the
+guard or weaken these assertions to count the feature as complete.
