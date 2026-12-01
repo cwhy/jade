@@ -1,3 +1,9 @@
+> **Open follow-on gate:** inserting a new paragraph after a moved section uses
+> its original source-tree slot. Both doc and cell cases fail in
+> `experiments/section-insertion-gate.test.mjs`. The passing inventory below covers
+> movement/Undo, not this subsequent editing case. A shared insertion-boundary
+> repair is needed before calling independent-section editing qualified.
+
 # Independent converted-section movement
 
 December 2, 2026. Experimental `section-move.2`, storage codec 64 / wire 70.
