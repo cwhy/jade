@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { placedConversionLedger } from "./conversion-placement.js";
 import { projectContainerHomes } from "./container-home.js";
 import { containerPlacements } from "./container-edge.js";
 import { sourceRecordRetired } from "./source-lifecycle.js";
@@ -46,7 +47,7 @@ const keys = (o, allowed) =>
 const fail = (message) => {
   throw Error("Text conversion proof: " + message);
 };
-const ledger = (state) => state.nodes[state.root].textConversions || [];
+const ledger = placedConversionLedger;
 // Structural ownership stays with each original conversion. A later style may
 // depend on several originals without combining their marker slots or Undo.
 const basisIds = (entry) => entry.bases || (entry.basis ? [entry.basis] : []);
@@ -441,7 +442,7 @@ export function executeConversion(
   action,
   { write, execute, listGroup, numbering, fail: reject = fail },
 ) {
-  const entries = ledger(state),
+  const entries = state.nodes[state.root].textConversions || [],
     adding = intent.kind === "textConvert";
   if (adding && hasBasis(intent))
     listGroup = intent.bases
@@ -1011,7 +1012,7 @@ export function captureScopedStyle(state, parent, blocks, target) {
         contributionMembers(state, e).includes(id),
       );
       if (basis) {
-        roots.add(basis);
+        roots.add(basis.id);
         scope = basis.scope;
         hasScoped = true;
       }
@@ -1022,7 +1023,7 @@ export function captureScopedStyle(state, parent, blocks, target) {
     contexts.get(scope).add(windowFor(state, id).source);
   }
   if (!hasScoped) return null;
-  const ordered = ledger(state).filter((e) => roots.has(e));
+  const ordered = ledger(state).filter((e) => roots.has(e.id));
   if (contexts.size === 1 && !contexts.has(null))
     return captureConversion(
       state,

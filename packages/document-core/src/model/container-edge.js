@@ -10,6 +10,17 @@ import {creationExtent} from './creation-extent.js';
 import {conversionCodeRecord} from './text-conversion.js';
 import {originScopes} from './conversion-origins.js';
 const fail = message => {throw Error('Container boundary: '+message);};
+// A conversion retains its original record, while a new independent birth can
+// capture the moved item's new list slot. Validate the captured owned item, not
+// equality with the conversion's historical list ID. The slot remains stationary
+// if the item later moves or that movement is undone.
+function ownsContainerSlot(state,entry,edge,source) {
+  if(originScopes(entry).includes(edge.scope))return true;
+  if(!edge.slot?.home || edge.slot.home.parent!==entry.parent)return false;
+  const records=state.nodes[state.root].textConversions||[];
+  const roots=entry.bases?entry.bases.map(id=>records.find(e=>e.id===id)):entry.basis?[records.find(e=>e.id===entry.basis)]:[entry];
+  return roots.some(root=>root?.windows.some(w=>w.source===source) && records.some(e=>e.listGroup===root.listGroup && e.numbering?.some(slot=>slot.item===edge.slot.item.id)));
+}
 export function captureContainerEdge(state,view,block,edge,side) {
   const visible=view.node(block),parent=view.parent(block);
   if(!visible?.codeConversion)fail('Choose a converted code source');
@@ -28,7 +39,7 @@ export function validateContainerEdge(state,intent) {
   const entry=state.nodes[state.root].textConversions?.find(e=>e.id===edge.conversion&&e.target==='code');
   if(!entry?.windows.some(w=>w.source===intent.sourceEdge.source))fail('Missing original conversion source');
   const parent=state.nodes[edge.parent],scope=state.nodes[edge.scope];
-  if(entry.parent!==edge.parent || !originScopes(entry).includes(edge.scope) || !parent?.live || !['doc','cell'].includes(parent.type) || !scope?.live || (!parent.children.includes(edge.scope) && !edge.slot?.home) || (edge.slot?.home && edge.slot.home.parent!==edge.parent) || (!edge.slot && !rootItem(state,edge.scope,intent.sourceEdge.source)))fail('Original list container is unavailable');
+  if(entry.parent!==edge.parent || !ownsContainerSlot(state,entry,edge,intent.sourceEdge.source) || !parent?.live || !['doc','cell'].includes(parent.type) || !scope?.live || (!parent.children.includes(edge.scope) && !edge.slot?.home) || (edge.slot?.home && edge.slot.home.parent!==edge.parent) || (!edge.slot && !rootItem(state,edge.scope,intent.sourceEdge.source)))fail('Original list container is unavailable');
   return edge.slot?{...edge,slot:{...edge.slot,...(!edge.slot.home&&parent.children.includes(edge.scope)?{home:captureContainerHome(state,edge.scope)}:{})}}:{...edge,slot:captureContainerSlot(state,edge.scope,intent.sourceEdge.source)};
 }
 // Existing creation lifecycle owns visibility and paragraph descendants. This
@@ -71,5 +82,5 @@ export function validateContainerRecord(state,record) {
   if(!edge || typeof edge!=='object' || Array.isArray(edge) || !['conversion,parent,scope','conversion,parent,scope,slot'].includes(Object.keys(edge).sort().join(',')) || ['parent','scope','conversion'].some(k=>typeof edge[k]!=='string') || !record.boundary.sourceEdge)fail('Invalid retained container witness');
   if(edge.slot!==undefined){validateContainerSlot(state,edge.slot);if(edge.slot.home&&edge.slot.home.parent!==edge.parent)fail('Wrong outer container');}
   const entry=state.nodes[state.root].textConversions?.find(e=>e.id===edge.conversion);
-  if(!entry || entry.target!=='code' || entry.parent!==edge.parent || !originScopes(entry).includes(edge.scope) || !entry.windows.some(w=>w.source===record.boundary.sourceEdge.source) || record.parent!==edge.parent || record.scope!==edge.parent || !['doc','cell'].includes(state.nodes[edge.parent]?.type) || !['ordered_list','bullet_list'].includes(state.nodes[edge.scope]?.type))fail('Invalid container ownership');
+  if(!entry || entry.target!=='code' || entry.parent!==edge.parent || !ownsContainerSlot(state,entry,edge,record.boundary.sourceEdge.source) || !entry.windows.some(w=>w.source===record.boundary.sourceEdge.source) || record.parent!==edge.parent || record.scope!==edge.parent || !['doc','cell'].includes(state.nodes[edge.parent]?.type) || !['ordered_list','bullet_list'].includes(state.nodes[edge.scope]?.type))fail('Invalid container ownership');
 }
