@@ -80,6 +80,8 @@ export function bindSelectionController({
         "richInsert",
         "insertBlock",
         "codeLanguage",
+        "previewBlockMove",
+        "blockMove",
         "previewConversion",
         "previewListSelectionConversion",
         "listConversion",
@@ -1173,6 +1175,17 @@ export function bindSelectionController({
   for (const [name, handler] of Object.entries(handlers))
     root.addEventListener(name, handler);
   return {
+    beginBlockMove(anchor,focus=anchor){
+      if(disposed||composing||!planners.previewBlockMove||!planners.blockMove)throw new ReviewRequired("Finish composition before moving blocks");
+      const c=client(),range=captureBlockRange(c.state,anchor,focus);
+      return {client:c,epoch:c.state.epoch,range,preview:planners.previewBlockMove(c.state,range)};
+    },
+    commitBlockMove(lease,direction){
+      try{
+        if(disposed||composing||!lease||lease.client!==client()||lease.epoch!==client().state.epoch)throw new ReviewRequired("Editing session changed; reopen move controls");
+        cancelCut();execute((state,range,op)=>planners.blockMove(state,range,op,{preview:lease.preview,direction}),lease.range,"blocks");return true;
+      }catch(error){notice(error.message);return false;}
+    },
     deleteBlocks(anchor,focus=anchor){
       try {
         if(composing)throw new ReviewRequired("Finish composition before deleting blocks");

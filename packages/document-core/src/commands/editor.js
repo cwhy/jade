@@ -83,3 +83,5 @@ export {planCodeLanguage,CODE_LANGUAGES,codeLanguageState} from "./code-language
 
 export {planCodePaste} from './code-paste.js';
 export {planAdjacentParagraph} from './adjacent-paragraph.js';
+
+export {previewBlockMove,planBlockMove} from "./block-move.js";

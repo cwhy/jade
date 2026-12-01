@@ -124,7 +124,8 @@
     "block-delete-converted.test.mjs",
     "block-delete-partial-item.test.mjs",
     "list-conversion-selection.test.mjs",
-    "converted-item-move.test.mjs"
+    "converted-item-move.test.mjs",
+    "block-move.test.mjs"
   ],
   "included_files": [
     "attached-source-peer-gate.test.mjs",
