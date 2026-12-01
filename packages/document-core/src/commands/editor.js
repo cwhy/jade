@@ -1,3 +1,5 @@
+import {planDeleteBlocks} from "./block-deletion.js";
+export {previewBlockDelete,planDeleteBlocks} from "./block-deletion.js";
 // SPDX-License-Identifier: MPL-2.0
 import { planDelete as baseDelete } from "./list-routing.js";
 import { planListForwardDelete } from "../model/join-commands.js";
@@ -8,6 +10,7 @@ export { planReplace } from "./replace.js";
 export { planNavigateCell } from "./table-navigation.js";
 export { planInsertRow } from "./table-insertion.js";
 export function planDelete(state, range, direction, op) {
+  if(range.kind==="blocks")return planDeleteBlocks(state,range,op);
   if(range.logical)return baseDelete(state,range,direction,op);
   const at = resolveGap(state, range.start),
     node = state.nodes[at.block];

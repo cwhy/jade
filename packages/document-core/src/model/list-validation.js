@@ -58,12 +58,17 @@ export function validateListFamilies(state) {
       throw Error("Missing generated child list ownership");
     if (f.generatedChildList !== undefined) {
       const child = state.nodes[f.childList];
+      // Explicit deletion retains child identities for Undo. A retired list
+      // may therefore retain a nonempty child array, but all those children
+      // must belong to the same validated retirement.
+      const retirement=child?.structureDeletedBy||child?.clearedBy;
+      const retained=!!retirement && !child.live && child.retiredBy===retirement && child.children?.every(id=>{const n=state.nodes[id];return n&&!n.live&&n.retiredBy===retirement&&(n.structureDeletedBy||n.clearedBy)===retirement;});
       if (
         f.generatedChildList !== true ||
         f.kind ||
         !["ordered_list", "bullet_list"].includes(child?.type) ||
         !Array.isArray(child.children) ||
-        child.live !== !!child.children.length ||
+        child.live !== (!!child.children.length && !retained) ||
         !f.rest?.length ||
         f.rest.includes(f.childList) ||
         !isRetainedListSuffix(state, f.rest)

@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MPL-2.0
 import { SLICE_MIME, validateRichSlice } from "@cwhy/jade-core/rich-slice";
-import { copyRange } from "@cwhy/jade-core/commands";
+import {captureBlockRange} from "@cwhy/jade-core/block-selection";
+import {planDeleteBlocks} from "@cwhy/jade-core/commands";
+import { copyRange, copyBlocks } from "@cwhy/jade-core/commands";
 import { TypingStyle } from "./typing-style.js";
 import {
   GRID_MIME,
@@ -164,10 +166,10 @@ export function bindSelectionController({
         fragment = preview.fragment;
       notice("Copying selection…");
       const written = await writeClipboard({
-        mime: cells ? GRID_MIME : MIME,
+        mime: preview.mime || (cells ? GRID_MIME : MIME),
         fragment,
-        plain: cells ? gridPlainText(fragment) : plainText(fragment),
-        html: cells ? gridHTML(fragment) : htmlText(fragment),
+        plain: preview.plain ?? (cells ? gridPlainText(fragment) : plainText(fragment)),
+        html: preview.html ?? (cells ? gridHTML(fragment) : htmlText(fragment)),
       });
       if (disposed) return;
       if (written !== true)
@@ -181,7 +183,7 @@ export function bindSelectionController({
       execute(
         (state, r, op) => planners.cut(state, preview, op),
         preview.range,
-        cells ? "cells" : null,
+        cells ? "cells" : preview.kind === "blocks" ? "blocks" : null,
       );
       notice("Cut; source removal can be undone");
     } catch (error) {
@@ -791,6 +793,7 @@ export function bindSelectionController({
       }
       if (["Backspace", "Delete"].includes(event.key)) {
         const range = capture(client().state);
+        if(range.kind==="blocks"){event.preventDefault();execute(planDeleteBlocks,range,"blocks");return;}
         if (range.kind === "cells") {
           event.preventDefault();
           clearCells(range);
@@ -947,6 +950,7 @@ export function bindSelectionController({
           clearCells(range);
           return;
         }
+        if(range.kind==="blocks" && ["deleteContentBackward","deleteContentForward"].includes(event.inputType)){execute(planDeleteBlocks,range,"blocks");return;}
         if (range.kind)
           throw new ReviewRequired(
             "Choose a text caret first; this structural selection input is not qualified yet",
@@ -1127,9 +1131,9 @@ export function bindSelectionController({
         notice("Cells copied");
         return;
       }
-      if (range.kind) throw new ReviewRequired("Choose text or cells to copy");
+      if (range.kind && range.kind!=="blocks") throw new ReviewRequired("Choose text, blocks or cells to copy");
       if (range.collapsed) return;
-      const copied = copyRange(client().state, range);
+      const copied = range.kind==="blocks"?copyBlocks(client().state,range):copyRange(client().state, range);
       if (!event.clipboardData)
         throw new ReviewRequired("Clipboard unavailable");
       const encoded = encodeClipboardHTML(
@@ -1159,6 +1163,10 @@ export function bindSelectionController({
   for (const [name, handler] of Object.entries(handlers))
     root.addEventListener(name, handler);
   return {
+    selectBlocks(anchor,focus=anchor){
+      if(composing)throw new ReviewRequired("Finish composition before selecting blocks");
+      cancelCut();const range=captureBlockRange(client().state,anchor,focus);root.focus();install(client().state,range);return range;
+    },
     isPlainPaste: () => plainPaste,
     capturePaste() {
       try { return !composing ? {client: client(), range: capture(client().state)} : null; }

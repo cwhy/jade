@@ -52,8 +52,13 @@ function inPieces(pieces, id) {
 // included separately. Numeric replica generations and projection placement
 // tokens are not user content and may change during an own split/join Undo.
 export function cellWitness(state, cells) {
-  const ids = forest(state, cells),
-    pieces = [];
+  const content = forestContentWitness(state, forest(state, cells));
+  const presentation = cellPresentationWitness(state,cells);
+  return {version: 2, ...(presentation ? {presentation} : {}), cells: cells.map(id => ({id, children: state.nodes[id].children, owner: state.nodes[id].clearOwner ?? null})), ...content};
+}
+// Shared compact content witness for destructive structural commands.
+export function forestContentWitness(state, ids) {
+  const pieces = [];
   const nodes = ids.map((id) => {
     const { live, text, placement, ...node } = state.nodes[id];
     if (text) {
@@ -92,18 +97,7 @@ export function cellWitness(state, cells) {
       last.length++;
     else runs.push({ run, from: offset, length: 1, format });
   }
-  const presentation = cellPresentationWitness(state,cells);
-  return {
-    version: 2,
-    ...(presentation ? {presentation} : {}),
-    cells: cells.map((id) => ({
-      id,
-      children: state.nodes[id].children,
-      owner: state.nodes[id].clearOwner ?? null,
-    })),
-    nodes,
-    formats: { values, runs },
-  };
+  return {nodes, formats: {values, runs}};
 }
 export function validateClearRequest(state, intent) {
   const range = resolveCellRange(state, intent.range),

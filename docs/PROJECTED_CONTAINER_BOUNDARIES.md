@@ -132,3 +132,9 @@ interrupted fragments, native IME/Windows and five-editor long-session performan
 still need dedicated qualification. Do not promote a passing focused subset as
 complete rich-list editing. Main/public demo and hosted app remain alpha.24 until
 an explicitly recorded integration and release checkpoint.
+
+## Shared deletion follow-up
+
+Whole-block Cut/Delete work continues separately on `proof/shared-block-delete`.
+See [the deletion contract and open Undo decision](BLOCK_DELETION.md). The
+container-edge.4 checkpoint above remains the prior qualified app dependency.

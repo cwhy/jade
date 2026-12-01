@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { treeParent } from "../model/tree.js";
 import { selectionStructure } from "./structure.js";
 import { ReviewRequired } from "./range.js";
 
@@ -17,15 +18,17 @@ const fail = (message) => {
 // Whole blocks have structural endpoints. In particular, an image-ending item
 // must not borrow a caret from the next item merely to become copyable.
 export function captureBlockRange(state, anchor, focus = anchor) {
-  const structure = selectionStructure(state),
-    a = state.nodes[anchor],
+  const structure = selectionStructure(state);
+  anchor = structure.node(anchor)?.sourceContainer || anchor;
+  focus = structure.node(focus)?.sourceContainer || focus;
+  const a = state.nodes[anchor],
     f = state.nodes[focus];
-  const parent = a && structure.parent(anchor);
+  const parent = a && treeParent(state, anchor);
   if (
     !a?.live ||
     !f?.live ||
     !parent ||
-    structure.parent(focus)?.id !== parent.id
+    treeParent(state, focus)?.id !== parent.id
   )
     fail("Select whole blocks within one container");
   const ai = parent.children.indexOf(anchor),

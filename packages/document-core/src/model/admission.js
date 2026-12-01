@@ -414,6 +414,7 @@ export function validatePublicIntent(
       )
         fail("invalid cell paste");
       return;
+    case "deleteBlocks":
     case "clearCells":
       if (
         inBatch ||

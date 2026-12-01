@@ -3,6 +3,7 @@
     "adjacent-paragraph.test.mjs",
     "alpha21-compatibility.test.mjs",
     "attached-source-peer-gate.test.mjs",
+    "block-delete.test.mjs",
     "block-insertion.test.mjs",
     "boundary-paragraph.test.mjs",
     "cell-clear.test.mjs",

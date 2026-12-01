@@ -1,3 +1,4 @@
+import {executeBlockDelete,validateBlockDelete,prepareBlockDeleteIntent} from "./block-deletion.js";
 // SPDX-License-Identifier: MPL-2.0
 import {validateContainerLayouts} from "./container-layout.js";
 import { executeDisplayJoin } from "./display-boundary.js";
@@ -894,6 +895,8 @@ function execute(state, intent, action, materialization = null) {
     return executeExpandingPaste(state, intent, action, (i, id) =>
       execute(state, i, id, materialization),
     );
+  if (["deleteBlocks", "blockDeletionActive"].includes(intent.kind))
+    return executeBlockDelete(state,intent,action,{write:field=>writable(state,field),remember:(id,block,offset)=>rememberBoundary(state,id,block,offset),fail:m=>new Conflict(m)});
   if (["tableDelete", "tableDeletionActive"].includes(intent.kind))
     return executeTableDelete(state, intent, action, {
       write: (field) => writable(state, field),
@@ -1125,6 +1128,7 @@ export function apply(state, op, validateFinalShape = null) {
         "restoreTableOrder",
         "restoreColumnWidth",
         "tableDeletionActive",
+        "blockDeletionActive",
         "tableCreationActive",
         "imagePresence",
         "restoreImageSize",
@@ -1158,6 +1162,8 @@ export function apply(state, op, validateFinalShape = null) {
     } catch (error) {
       throw new Conflict(error.message);
     }
+  if (op.intent.kind === "deleteBlocks")
+    try {validateBlockDelete(state,op.intent);} catch(error){throw new Conflict(error.message);}
   if (op.intent.kind === "tableDelete")
     try {
       validateTableDelete(state, op.intent);
@@ -1233,6 +1239,7 @@ export function apply(state, op, validateFinalShape = null) {
         ? inverses[0]
         : { kind: "batch", intents: inverses };
   }
+  intent = prepareBlockDeleteIntent(state,intent);
   const projectionHost = {
     action: op.id,
     resolve: (at) => resolveGap(next, at),
