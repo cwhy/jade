@@ -2,6 +2,7 @@
 // Same-container movement addresses sibling identities. It never reconstructs
 // content, or widens a visible code selection to its unselected attachments.
 import { resolveBlockRange, captureBlockRange } from "../selection/blocks.js";
+import { documentView } from "../document/read.js";
 import { treeParent } from "../model/tree.js";
 import { apply } from "../model/engine.js";
 import { ReviewRequired } from "../selection/range.js";
@@ -31,17 +32,26 @@ export function previewBlockMove(state, selection) {
     parent = treeParent(state, roots[0]);
   const siblings =
     parent && roots.every((id) => treeParent(state, id)?.id === parent.id);
-  // A projected text section under a rich item is visibly outside that list.
+  const visibleParent =
+    range.blocks.length === 1 && state.nodes[range.anchor]?.type === "image"
+      ? documentView(state).parent(range.anchor)
+      : null;
+  const projectedImage = visibleParent && visibleParent.id !== parent?.id;
+  // Projected sections are visibly outside their retained source list.
   // Reordering its stored paragraph would move it past unselected attachments.
-  if (range.version === 2 && (!siblings || parent.type === "list_item")) {
+  if (
+    projectedImage ||
+    (range.version === 2 && (!siblings || parent.type === "list_item"))
+  ) {
     if (range.blocks.length !== 1)
       throw new ReviewRequired("Choose one converted section to move");
+    const sectionParent = projectedImage ? visibleParent.id : range.parent;
     const moves = {};
     for (const direction of ["up", "down"]) {
       try {
         moves[direction] = captureSectionMove(
           state,
-          range.parent,
+          sectionParent,
           range.anchor,
           direction,
         );
@@ -53,7 +63,7 @@ export function previewBlockMove(state, selection) {
     return {
       kind: "section",
       range,
-      parent: range.parent,
+      parent: sectionParent,
       moves,
       up: !!moves.up,
       down: !!moves.down,

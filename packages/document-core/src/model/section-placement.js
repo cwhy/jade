@@ -134,10 +134,10 @@ export function captureSectionMove(state, parent, block, direction) {
   if (
     !g ||
     !other ||
-    !["code", "paragraph"].includes(g.type) ||
+    !["code", "paragraph", "image"].includes(g.type) ||
     !["code", "paragraph", "image"].includes(other.type)
   )
-    fail("choose a text section and adjacent destination");
+    fail("choose a section and adjacent destination");
   const ledger = placedConversionLedger(state),
     root = ledger.find(
       (e) =>
@@ -147,7 +147,13 @@ export function captureSectionMove(state, parent, block, direction) {
         ledger
           .filter((p) => p.listGroup === e.listGroup && !p.basis && !p.bases)
           .some((p) =>
-            p.windows.some((w) => members(state, w).includes(g.blocks[0])),
+            p.windows.some((w) =>
+              members(state, w).some((id) =>
+                g.type === "image"
+                  ? itemOf(state, id) === itemOf(state, g.id)
+                  : id === g.blocks[0],
+              ),
+            ),
           ),
     );
   const item = root?.numbering[0].item;

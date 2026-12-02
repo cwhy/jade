@@ -1,3 +1,6 @@
+> Current image-selection extension: [Images in converted rich items](IMAGE_SECTION_MOVEMENT.md).
+> Earlier checkpoint counts and exclusions below are historical.
+
 # Insertion after independent section movement
 
 December 2, 2026. `insertion-slot.1`, codec65 / wire71. Prototype repair of the

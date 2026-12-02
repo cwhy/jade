@@ -51,6 +51,7 @@
     "image-list-placement.test.mjs",
     "image-placement.test.mjs",
     "image-presence-ownership.test.mjs",
+    "image-section-move.test.mjs",
     "image-size.test.mjs",
     "joined-source-ownership.test.mjs",
     "links.test.mjs",

@@ -1,3 +1,6 @@
+> Current image-selection extension: [Images in converted rich items](IMAGE_SECTION_MOVEMENT.md).
+> Earlier checkpoint counts and exclusions below are historical.
+
 > The subsequent insertion gate is repaired by `insertion-slot.1`.
 > See [Insertion after movement](INSERTION_AFTER_MOVEMENT.md) for observed-gap
 > semantics, current evidence and remaining scope limits. The section below

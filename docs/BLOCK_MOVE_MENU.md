@@ -1,3 +1,6 @@
+> Current image-selection extension: [Images in converted rich items](IMAGE_SECTION_MOVEMENT.md).
+> Earlier checkpoint counts and exclusions below are historical.
+
 > December 2 follow-up: [Independent section movement](SECTION_MOVEMENT.md) extends
 > the partial-section path described below. This page records the preceding `.2` checkpoint.
 
