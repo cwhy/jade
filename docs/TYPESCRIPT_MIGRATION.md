@@ -54,6 +54,27 @@ Exact local package evidence: `verify-UWa32h` passes 4,960 contracts, 45 interna
 checks and both type-checking paths; the static site passes five checks. Codec 65
 and wire 71 are unchanged. A partial stage never qualifies an entire package.
 
+## T2 — formatting histories (December 4, partial)
+
+The formatting reducer and compact interval store now have canonical strict
+TypeScript implementations, backed by explicit history/layer/store types.
+Persisted marks remain separate from normalized clipboard marks so older highlight
+attributes are not rewritten. Unknown compact checkpoints are validated before
+use; a version tag alone is not a trusted-store assertion. The validator cache
+requires both a transitive immutability certificate and unchanged backing runs.
+
+Readers return optional histories, update inputs are read-only, and activation
+returns a new history type rather than falsely retaining literal active-state
+subtypes. Negative type contracts cover those boundaries. Existing point-map
+oracle and 40,000-character interning tests are preserved; additional validation
+checks cover backing-run replacement, malformed layers/spans, shallow freeze,
+legacy marks and independent author Undo. Neither formatting precedence nor the
+JSON layout, codec 65 or wire 71 changes.
+
+This adds three typed core modules (11 total); it still does not complete T2.
+The package candidate is `0.1.0-experiment.types.3`; exact qualification evidence
+is recorded in [current status](STATUS.md).
+
 ## Remaining stages and exit gates
 
 All stages are implementation-owned and remain open until their evidence passes.
