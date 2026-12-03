@@ -1,3 +1,30 @@
+# Current draft status — December 3, 2026
+
+The latest qualified runtime is `image-move.1` at `d90e75d711655f3b376db80d0cd1f90ce6724c5f`,
+codec65 / wire71. It extends same-container movement to images in converted rich
+items. Exact installed-package evidence:4,960 contracts +40 internal checks;
+Node22/24 CI passed. See [image movement and its limits](IMAGE_SECTION_MOVEMENT.md).
+This is draft prototype work, not a stable SDK or full editor qualification.
+
+## Open architecture and qualification obligations
+
+- Sources are JavaScript. The planned strict TypeScript/public-type contract is
+  not implemented or waived; the language direction requires an explicit decision.
+- Coordinator fields and broad model/planner subpaths remain exposed. Package
+  isolation checks do not complete the proposed narrow public SDK.
+- Cross-container movement, arbitrary multi-item selections, drag UX and direct
+  independent paragraph insertion beside projected images remain unfinished.
+- Final native input, integrated team/endurance/performance, retention and host
+  operational qualification remain separate obligations. Hosts must track their
+  own product requirements; this engine checkpoint does not certify them.
+
+All entries below are historical evidence for the named candidate. Statements
+such as “current,” “pending” or “not implemented” inside them describe that older
+checkpoint; consult this section and newer feature documents first. Publication,
+passing tests and application hosting do not waive remaining architecture work.
+
+---
+
 # Alpha.24 retained-source boundary repair
 
 The offline Enter / converted-code exit gate that failed in alpha.23 is repaired.
