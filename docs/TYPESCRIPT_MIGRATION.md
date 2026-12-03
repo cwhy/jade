@@ -75,6 +75,45 @@ This adds three typed core modules (11 total); it still does not complete T2.
 The package candidate is `0.1.0-experiment.types.3`; exact qualification evidence
 is recorded in [current status](STATUS.md).
 
+## T2 — transferable rich content (December 4, partial)
+
+The rich-slice and grid-fragment implementations now consume one discriminated
+content vocabulary. Lists contain non-empty items; items begin with a paragraph;
+pending and uploaded images are mutually exclusive; pending images require both
+dimensions; code alone carries a language; version 2 grids require styles.
+Readonly non-empty tuples retain these guarantees in downstream code. Cell-style
+value checking is independent of table mutation/selection/history.
+
+Installed-consumer compile checks cover invalid constructions and exhaustive
+handling. The schema describes transferable content, not the complete stored
+DocumentState, selection or command union. Rectangularity, size limits, valid
+identities/URLs/colors and source ownership still require runtime validation.
+No document codec or wire change is implied by this package slice.
+
+## Test responsibilities — December 4 decision
+
+Use types to make invalid internal constructions unrepresentable and reduce
+redundant unit assertions as their implementations and consumers are migrated.
+Do not add a runtime unit test for each statically forbidden field combination,
+nullability case or exhaustive variant branch. Prefer a small installed-consumer
+compile contract for the public guarantee and let ordinary source checking cover
+internal callers. No broad `any`, suppress-all directives or unchecked casts may
+stand in for that guarantee.
+
+Retain runtime evidence at JSON, clipboard, network and persistence boundaries:
+unknown data and JavaScript consumers do not obey TypeScript. Keep tests of text,
+ordering, ownership, Undo, concurrency, rollback, caching, escaping, recovery and
+performance. Finite enums cannot prove those behaviors. Regression witnesses and
+behavioral oracles must not be removed merely because their functions are typed.
+
+For each removal record the responsibility and its replacement. Do not shrink
+reported counts by merging test names while executing the same cases. In this
+slice no new runtime unit tests are added; the new content-shape obligations are
+compile contracts. The host replaces two repeated single-paragraph assertions
+with its readonly one-paragraph return type and a compile-time contract. Its
+content/order/privacy tests remain. Further reductions need a concrete duplicate
+or compiler-enforced obligation, not a numerical quota.
+
 ## Remaining stages and exit gates
 
 All stages are implementation-owned and remain open until their evidence passes.

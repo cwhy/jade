@@ -3,39 +3,14 @@ import {structuralLanguageShape} from "./code-language.js";
 import { tableGrid } from "../selection/grid.js";
 const equal = (a, b) => JSON.stringify(a) === JSON.stringify(b),
   copy = (x) => structuredClone(x);
-export const CELL_STYLE_PROPERTIES = [
-  "background",
-  "verticalAlign",
-  "textAlign",
-];
+import { CELL_STYLE_PROPERTIES, checkTableStyle } from "./table-style.js";
+export { CELL_STYLE_PROPERTIES, checkTableStyle } from "./table-style.js";
 const properties = (n) =>
   n.type === "table"
     ? ["headerRow"]
     : n.type === "cell"
       ? [...CELL_STYLE_PROPERTIES]
       : [];
-export function checkTableStyle(property, value) {
-  if (
-    value === null &&
-    [...CELL_STYLE_PROPERTIES, "headerRow"].includes(property)
-  )
-    return;
-  if (property === "headerRow" && typeof value === "boolean") return;
-  if (
-    property === "background" &&
-    typeof value === "string" &&
-    /^#[0-9a-f]{6}$/i.test(value)
-  )
-    return;
-  if (
-    property === "verticalAlign" &&
-    ["top", "middle", "bottom"].includes(value)
-  )
-    return;
-  if (property === "textAlign" && ["left", "center", "right"].includes(value))
-    return;
-  throw Error("Invalid table style property/value");
-}
 function project(ledger) {
   const result = { ...ledger.base };
   for (const l of ledger.layers) if (l.active) result[l.property] = l.value;

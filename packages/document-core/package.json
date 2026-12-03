@@ -1,6 +1,6 @@
 {
   "name": "@cwhy/jade-core",
-  "version": "0.1.0-experiment.types.3",
+  "version": "0.1.0-experiment.types.4",
   "private": true,
   "type": "module",
   "license": "MPL-2.0",
@@ -32,8 +32,16 @@
     "./list-routing": "./src/commands/list-routing.js",
     "./commands": "./src/commands/editor.js",
     "./table-selection": "./src/selection/table.js",
-    "./grid-fragment": "./src/grid-fragment.js",
-    "./rich-slice": "./src/rich-slice.js",
+    "./grid-fragment": {
+      "types": "./dist/grid-fragment.d.ts",
+      "import": "./dist/grid-fragment.js",
+      "default": "./dist/grid-fragment.js"
+    },
+    "./rich-slice": {
+      "types": "./dist/rich-slice.d.ts",
+      "import": "./dist/rich-slice.js",
+      "default": "./dist/rich-slice.js"
+    },
     "./list-marker": "./src/model/list-marker.js",
     "./block-selection": "./src/selection/blocks.js",
     "./storage": "./src/storage.js",

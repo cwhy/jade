@@ -2,9 +2,9 @@
 
 **just-a-doc-engine** — an experimental rich-document editing engine.
 
-The current draft is `0.1.0-experiment.types.3`, with document codec **65** and
+The current draft is `0.1.0-experiment.types.4`, with document codec **65** and
 wire **71**. Strict TypeScript restoration is underway: protocol and a core text,
-fragment, formatting-history and immutability slice are checked; the complete core and public SDK are
+fragment, rich-content, formatting-history and immutability slice are checked; the complete core and public SDK are
 not yet migrated. See [current status](docs/STATUS.md) and the
 [migration plan](docs/TYPESCRIPT_MIGRATION.md) for precise scope and evidence.
 
