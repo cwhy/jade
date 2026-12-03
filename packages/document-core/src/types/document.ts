@@ -3,6 +3,8 @@ import type { Atom, BlockId, ReplicaId } from "./text.js";
 import type { StableGap, TextPoint } from "./selection.js";
 // The topology capability shared by model operations and read-side queries.
 // Retained storage ledgers are intentionally not represented by a catch-all bag.
+// Presentation metadata is outside this capability: a Body paragraph may retain
+// its prior code language, unlike a normalized transferable paragraph.
 interface NodeIdentity {
   readonly id: BlockId;
   readonly live: boolean;
@@ -20,17 +22,14 @@ export type DocumentTopologyNode =
   | (Leaf & {
       readonly type: "paragraph";
       readonly text?: ReplicaId;
-      readonly language?: never;
     })
   | (Leaf & {
       readonly type: "code";
       readonly text?: ReplicaId;
-      readonly language?: string;
     })
   | (Leaf & {
       readonly type: "text_field";
       readonly text?: ReplicaId;
-      readonly language?: never;
     })
   | (Leaf & { readonly type: "image"; readonly text?: never })
   | (Container & {

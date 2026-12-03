@@ -11,6 +11,17 @@ import type {
   TreeCommand,
 } from "@cwhy/jade-core/types";
 declare const id: BlockId, replica: ReplicaId, view: DocumentReadView;
+// Topology is a capability, not a clipboard schema. Body may remember a prior
+// code language through conversion; its metadata must not be forbidden here.
+const rememberedBody = {
+  id,
+  live: true,
+  type: "paragraph",
+  text: replica,
+  language: "python",
+} as const;
+const retainedTopology: DocumentTopologyNode = rememberedBody;
+void retainedTopology;
 const leaf = { id, live: true, type: "paragraph", children: [id] } as const;
 // @ts-expect-error A text leaf cannot own structural children.
 const wrongLeaf: DocumentTopologyNode = leaf;

@@ -100,6 +100,10 @@ command and Undo dispatch require exhaustive handling: adding a variant without
 implementing it fails compilation. Shared
 container checks replace untyped writes. This capability intentionally omits the
 retained text/conversion ledgers: it is not a complete persisted document schema.
+Unlike normalized clipboard paragraphs, stored/projected Body paragraphs may
+remember a code language. The topology capability leaves that presentation metadata
+outside its scope instead of incorrectly forbidding it; a positive compile
+contract preserves compatibility with this existing conversion behavior.
 
 Text-range and grid/boundary-selection algorithms now consume a lazy read view.
 The selection union distinguishes text, cells, a table boundary and whole blocks;
@@ -116,7 +120,7 @@ commands and the session/admission layer still need migration. JS adapter files
 contain only the legacy wiring or explicitly unmigrated planning code; paired
 same-name JS bridges remain mechanically checked re-exports.
 
-Exact installed run `verify-dBsc8v` passes the unchanged 4,960 contracts / 129 roots
+Exact installed run `verify-u5jQA3` passes the unchanged 4,960 contracts / 129 roots
 and 46 internal checks, including structural projection/oracle and independent
 Undo behavior. Workspace and installed-consumer compile contracts reject invalid
 leaf/container shapes, mixed selections, incomplete moves and public use of
