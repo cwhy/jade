@@ -133,6 +133,18 @@ const result = {
   artifacts,
   workspaceSymlinks: false,
   strictTypedPackages: ["@cwhy/jade-protocol"],
+  partiallyTypedPackages: {
+    "@cwhy/jade-core": [
+      "fragment",
+      "immutable",
+      "text/identity",
+      "text/identity-spans",
+      "text/locations",
+      "text/marks",
+      "text/pieces",
+      "types/text",
+    ],
+  },
   installedConsumerTypeChecks: "PASS",
   remainingRuntimePackages: "JavaScript; strict migration remains open",
 };

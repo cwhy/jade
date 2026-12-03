@@ -4,7 +4,7 @@ Decision: December 3, 2026. Restore TypeScript in both the engine and its host
 application. JavaScript is transitional; runtime tests are not a substitute for
 static contracts. This does not declare a stable SDK or waive unfinished behavior.
 
-## First stage
+## T1 — first stage (December 3 history)
 
 `@cwhy/jade-protocol` now has one canonical TypeScript implementation. Build emits
 JavaScript, declaration files and maps into ignored `dist/`; package exports
@@ -28,6 +28,31 @@ sources for the same package dependencies and platform restrictions as JS.
 Only the protocol package is strictly migrated at this stage. Core, collaboration,
 browser and testkit implementations remain JavaScript. Public declarations for
 one package do not complete the strict SDK requirement.
+
+## T2 — core text foundation (December 4, partial)
+
+Eight core TS modules now cover fragment normalization/rendering, shared mark
+vocabulary, character identity parsing, backing-run pieces, span validation,
+ownership lookup, recursive immutability and their storage capability types.
+The block, replica, run and character identity types are distinct. Unknown stored
+marks stay opaque in backing text; normalized clipboard marks have a discriminated
+union. Historical mark payloads are preserved rather than silently rewritten.
+
+This refactoring removes three repeated identity decoders. Formatting admission
+now depends on shared marks directly, without depending on clipboard rendering.
+JS bridges contain only runtime re-exports, checked structurally during packaging.
+All imports share the same compiled immutability authority. The new ownership
+cache regression proves that freezing only the root is not a valid certificate.
+
+Public fragment and immutable-value declarations are tested from installed
+artifacts; internal negative tests reject mixed identity kinds and mutable use of
+frozen views. These are checked implementations, not declarations over unchecked JS.
+The remaining document/node/read-view schema, selection variants and exhaustive
+command/result contracts are still open; T2 is not complete.
+
+Exact local package evidence: `verify-UWa32h` passes 4,960 contracts, 45 internal
+checks and both type-checking paths; the static site passes five checks. Codec 65
+and wire 71 are unchanged. A partial stage never qualifies an entire package.
 
 ## Remaining stages and exit gates
 

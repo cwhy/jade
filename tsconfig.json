@@ -10,10 +10,15 @@
     "verbatimModuleSyntax": true,
     "skipLibCheck": false,
     "noEmitOnError": true,
-    "types": []
+    "types": [],
+    "lib": [
+      "ES2023",
+      "DOM"
+    ]
   },
   "include": [
     "packages/*/src/**/*.ts",
-    "type-tests/**/*.ts"
+    "type-tests/**/*.ts",
+    "type-tests-internal/**/*.ts"
   ]
 }

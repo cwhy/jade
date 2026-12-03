@@ -2,7 +2,7 @@
 
 Status authority: [current draft status and open obligations](STATUS.md). The
 implementation is being migrated from experimental JavaScript to strict TypeScript
-following the December3 maintainer decision. Strict typing
+following the December 3 maintainer decision. Strict typing
 and deliberate coordinator query/command interfaces remain unresolved work;
 package boundaries alone are not a stable SDK guarantee.
 
@@ -26,7 +26,7 @@ jade does not authenticate users, issue permissions, host WebSockets or write da
 
 ## Versions
 
-Current qualified runtime: `image-move.1`, codec65 / wire71. See STATUS.md for
+Current local draft: `types.2`, codec 65 / wire 71. See STATUS.md for
 the exact tested source. Package version, document codec and wire version are
 separate, and compatible readers must be qualified explicitly.
 

@@ -8,6 +8,7 @@ import {
 } from "node:fs";
 import path from "node:path";
 import assert from "node:assert/strict";
+import ts from "typescript";
 import { exportTargets } from "./export-targets.mjs";
 
 export function files(root) {
@@ -47,6 +48,38 @@ export function checkBoundaries(root) {
       /\.(?:js|ts)$/.test(f),
     )) {
       const source = readFileSync(f, "utf8");
+      // Paired JS files are temporary routing bridges, never a second authored
+      // implementation. This also prevents a second immutability certificate set.
+      if (f.endsWith(".js") && existsSync(f.slice(0, -3) + ".ts")) {
+        const emitted = path.join(
+          dir,
+          "dist",
+          path.relative(path.join(dir, "src"), f),
+        );
+        const expected = path
+          .relative(path.dirname(f), emitted)
+          .split(path.sep)
+          .join("/");
+        const syntax = ts.createSourceFile(
+          f,
+          source,
+          ts.ScriptTarget.Latest,
+          true,
+        );
+        const statement = syntax.statements[0];
+        const target = expected.startsWith(".") ? expected : "./" + expected;
+        assert.ok(
+          syntax.statements.length === 1 &&
+            statement &&
+            ts.isExportDeclaration(statement) &&
+            !statement.exportClause &&
+            !statement.isTypeOnly &&
+            statement.moduleSpecifier &&
+            ts.isStringLiteral(statement.moduleSpecifier) &&
+            statement.moduleSpecifier.text === target,
+          "Authored JS duplicates TypeScript: " + f,
+        );
+      }
       const code = source.replace(/^\s*\/\/.*$/gm, "");
       assert.ok(
         !/\b(?:window|localStorage|indexedDB|WebSocket|fetch)\b/.test(code) ||
@@ -66,7 +99,13 @@ export function checkBoundaries(root) {
             target.startsWith(dir + path.sep),
             "Relative import escapes package: " + f + " " + spec,
           );
-          assert.ok(existsSync(target), target);
+          assert.ok(
+            existsSync(target) ||
+              (f.endsWith(".ts") &&
+                target.endsWith(".js") &&
+                existsSync(target.slice(0, -3) + ".ts")),
+            target,
+          );
           continue;
         }
         const dep = spec.split("/").slice(0, 2).join("/");
@@ -118,7 +157,7 @@ export function checkBoundaries(root) {
 
 export function checkBundle(meta, kind) {
   const inputs = Object.keys(meta.inputs);
-  const helpers = inputs.filter((p) => p.endsWith("/model/immutable.js"));
+  const helpers = inputs.filter((p) => p.endsWith("/dist/model/immutable.js"));
   assert.equal(
     helpers.length,
     1,

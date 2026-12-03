@@ -1,24 +1,13 @@
 // SPDX-License-Identifier: MPL-2.0
 // Exact formatting histories are interned once and addressed by immutable run
 // intervals. No visible offsets, lossy hashes, or separate conversion ledger.
+import { requireCharacterAddress } from "./identity.js";
 import { isImmutable } from "../model/immutable.js";
 import { checkFormat } from "./formatting-contributions.js";
 const compact = (store) => store?.version === 1;
 const indexes = new WeakMap(),
   checked = new WeakMap();
-function identity(id) {
-  const colon = id.lastIndexOf(":"),
-    run = id.slice(0, colon),
-    from = Number(id.slice(colon + 1));
-  if (
-    colon < 1 ||
-    !Number.isSafeInteger(from) ||
-    from < 0 ||
-    String(from) !== id.slice(colon + 1)
-  )
-    throw Error("Invalid formatting identity");
-  return { run, from };
-}
+const identity = (id) => requireCharacterAddress(id, "Invalid formatting identity");
 export function formatReader(store = {}) {
   if (!compact(store)) return (id) => store[id];
   let index = isImmutable(store) && indexes.get(store);

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
-import { marks } from "../fragment.js";
+import { marks } from "./marks.js";
 // Shared behavioral reducer; neither editor framework nor text storage lives here.
 export const formattingMark = "__formatContributions";
 export const propertyOf = (mark) =>

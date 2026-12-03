@@ -6,6 +6,7 @@ export function buildTypes(root) {
   const compiler = path.join(root, "node_modules/typescript/bin/tsc");
   for (const args of [
     ["-p", "packages/protocol/tsconfig.json"],
+    ["-p", "packages/document-core/tsconfig.json"],
     ["-p", "tsconfig.json", "--noEmit"],
   ]) {
     const r = spawnSync(process.execPath, [compiler, ...args], {
