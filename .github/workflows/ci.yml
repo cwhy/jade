@@ -19,3 +19,5 @@ jobs:
           node-version: ${{ matrix.node }}
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm test
+      - run: npm run site:build
+      - run: npm run site:test

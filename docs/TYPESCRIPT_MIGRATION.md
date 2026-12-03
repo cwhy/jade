@@ -10,7 +10,7 @@ static contracts. This does not declare a stable SDK or waive unfinished behavio
 JavaScript, declaration files and maps into ignored `dist/`; package exports
 select the declarations for typed consumers and JavaScript for runtime imports.
 No runtime transpiler or TypeScript dependency is shipped to consumers. The
-compiler is pinned to6.0.3 as a development dependency.
+compiler is pinned to 6.0.3 as a development dependency.
 
 Strict checking includes `noUncheckedIndexedAccess` and
 `exactOptionalPropertyTypes`. Public identity types distinguish actor, stream,
@@ -49,10 +49,15 @@ required before direct runtime tests that consume generated output. Use
 `npm run typecheck`, `npm test` and `npm run pack:local`; generated output is not
 a second hand-maintained source tree.
 
-The package version changes for the build/distribution boundary. Document codec65
-and wire71 remain unchanged; no retained document or retry payload is migrated by
+The package version changes for the build/distribution boundary. Document codec 65
+and wire 71 remain unchanged; no retained document or retry payload is migrated by
 this work. A future type-driven semantic correction must be reviewed separately.
 
-First-stage local evidence: exact `verify-qUBdPY` passes4,960 runtime contracts,
+First-stage local evidence: exact `verify-qUBdPY` passes 4,960 runtime contracts,
 40 internal checks and both workspace/installed-consumer strict type checks.
 These do not qualify unconverted modules.
+
+The static demo also builds the typed sources and resolves runtime export targets
+separately from declaration targets. PR CI builds and tests the Pages output,
+including a runtime import of the emitted protocol, so engine-only checks cannot
+miss a broken demo import map.

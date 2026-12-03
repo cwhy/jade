@@ -8,6 +8,7 @@ import {
 } from "node:fs";
 import path from "node:path";
 import assert from "node:assert/strict";
+import { exportTargets } from "./export-targets.mjs";
 
 export function files(root) {
   return readdirSync(root).flatMap((name) => {
@@ -40,9 +41,7 @@ export function checkBoundaries(root) {
       "No private wildcard exports",
     );
     for (const value of Object.values(manifest.exports))
-      for (const target of typeof value === "string"
-        ? [value]
-        : Object.values(value))
+      for (const target of exportTargets(value))
         assert.ok(existsSync(path.join(dir, target)), target);
     for (const f of files(path.join(dir, "src")).filter((f) =>
       /\.(?:js|ts)$/.test(f),
