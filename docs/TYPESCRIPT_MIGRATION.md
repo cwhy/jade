@@ -95,7 +95,9 @@ No document codec or wire change is implied by this package slice.
 The structural executor is now checked TypeScript. Document topology separates
 text/image leaves from containers; leaves cannot receive child arrays and
 containers require them. Move/wrap/unwrap/prune commands have explicit required
-fields, and their private Undo results are a separate exhaustive union. Shared
+fields, and their private Undo results are a separate exhaustive union. Both
+command and Undo dispatch require exhaustive handling: adding a variant without
+implementing it fails compilation. Shared
 container checks replace untyped writes. This capability intentionally omits the
 retained text/conversion ledgers: it is not a complete persisted document schema.
 
@@ -114,7 +116,7 @@ commands and the session/admission layer still need migration. JS adapter files
 contain only the legacy wiring or explicitly unmigrated planning code; paired
 same-name JS bridges remain mechanically checked re-exports.
 
-Exact installed run `verify-a44AIE` passes the unchanged 4,960 contracts / 129 roots
+Exact installed run `verify-dBsc8v` passes the unchanged 4,960 contracts / 129 roots
 and 46 internal checks, including structural projection/oracle and independent
 Undo behavior. Workspace and installed-consumer compile contracts reject invalid
 leaf/container shapes, mixed selections, incomplete moves and public use of

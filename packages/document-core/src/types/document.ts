@@ -38,7 +38,8 @@ export type DocumentTopologyNode =
       readonly fields?: Readonly<Record<string, BlockId>>;
     })
   | (Container & { readonly type: "ordered_list"; readonly order?: number })
-  | (Container & { readonly type: "bullet_list" | "list_item" })
+  | (Container & { readonly type: "bullet_list" })
+  | (Container & { readonly type: "list_item" })
   | (Container & {
       readonly type: "table";
       readonly headerRow?: boolean | null;

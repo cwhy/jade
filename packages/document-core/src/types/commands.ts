@@ -28,7 +28,12 @@ export type TreeCommand =
       readonly revive?: boolean;
     }
   | {
-      readonly kind: "treeUnwrap" | "treePrune";
+      readonly kind: "treeUnwrap";
+      readonly node: BlockId;
+      readonly expected: Placement;
+    }
+  | {
+      readonly kind: "treePrune";
       readonly node: BlockId;
       readonly expected: Placement;
     };

@@ -303,7 +303,11 @@ export function executeTree(
       children: previous,
     };
   }
-  if (intent.kind !== "treeRestore") throw fail("Unknown tree operation");
+  if (intent.kind !== "treeRestore") {
+    const unhandled: never = intent;
+    void unhandled;
+    throw fail("Unknown tree operation");
+  }
   if (intent.mode === "place") {
     expect(intent.node, intent.expected);
     const old = location(intent.node);
