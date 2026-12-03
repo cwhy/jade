@@ -216,3 +216,12 @@ Jade still validates the checkpoint and protocol transitions. `byteLength` must
 be a nonnegative safe integer and is telemetry, not an allocation/security limit.
 Objects are ownership transfers; do not mutate them after delivery. String ports
 remain supported. This avoids a redundant stringify/parse of large snapshots.
+
+## TypeScript restoration
+
+The December3 maintainer decision restores strict TypeScript in stages. The
+protocol implementation and its public declarations are the first migrated
+package; other runtime packages remain JavaScript. See
+[the migration and exit gates](docs/TYPESCRIPT_MIGRATION.md). Run `npm ci` before
+`npm test` or `npm run typecheck`; the pinned development compiler emits runtime
+JavaScript before packing. Consumers do not need a runtime TypeScript loader.

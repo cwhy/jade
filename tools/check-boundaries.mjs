@@ -39,10 +39,13 @@ export function checkBoundaries(root) {
       !Object.keys(manifest.exports).some((x) => x.includes("*")),
       "No private wildcard exports",
     );
-    for (const target of Object.values(manifest.exports))
-      assert.ok(existsSync(path.join(dir, target)), target);
+    for (const value of Object.values(manifest.exports))
+      for (const target of typeof value === "string"
+        ? [value]
+        : Object.values(value))
+        assert.ok(existsSync(path.join(dir, target)), target);
     for (const f of files(path.join(dir, "src")).filter((f) =>
-      f.endsWith(".js"),
+      /\.(?:js|ts)$/.test(f),
     )) {
       const source = readFileSync(f, "utf8");
       const code = source.replace(/^\s*\/\/.*$/gm, "");

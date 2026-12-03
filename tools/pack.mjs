@@ -3,8 +3,10 @@ import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { buildTypes } from "./build-types.mjs";
 import { checkBoundaries } from "./check-boundaries.mjs";
 export function pack(root, destination) {
+  buildTypes(root);
   checkBoundaries(root);
   mkdirSync(destination, { recursive: true });
   const artifacts = [];

@@ -1,7 +1,8 @@
 # Architecture
 
 Status authority: [current draft status and open obligations](STATUS.md). The
-implementation remains an experimental JavaScript API. Planned strict typing
+implementation is being migrated from experimental JavaScript to strict TypeScript
+following the December3 maintainer decision. Strict typing
 and deliberate coordinator query/command interfaces remain unresolved work;
 package boundaries alone are not a stable SDK guarantee.
 

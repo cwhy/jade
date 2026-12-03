@@ -1,15 +1,20 @@
 {
   "name": "@cwhy/jade-protocol",
-  "version": "0.1.0-experiment.image-move.1",
+  "version": "0.1.0-experiment.types.1",
   "private": true,
   "type": "module",
   "license": "MPL-2.0",
   "files": [
     "src",
+    "dist",
     "LICENSE"
   ],
   "exports": {
-    ".": "./src/index.js"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
   },
   "dependencies": {},
   "repository": {

@@ -1,3 +1,16 @@
+# TypeScript restoration in progress — December 3, 2026
+
+The maintainer selected TypeScript in both engine and host. The first candidate
+migrates the protocol implementation and adds strict build/package consumer
+checks. Core, collaboration, browser and testkit remain JavaScript. This is not
+completion of the strict SDK or broad audit. See [the staged migration and exit
+gates](TYPESCRIPT_MIGRATION.md). Verification results are recorded with the final
+candidate. Exact types.1 installed-package run verify-qUBdPY passes 4,960
+contracts +40 internal checks and the strict installed-consumer tests. The older
+runtime checkpoint below remains dated evidence.
+
+---
+
 # Current draft status — December 3, 2026
 
 The latest qualified runtime is `image-move.1` at `d90e75d711655f3b376db80d0cd1f90ce6724c5f`,
@@ -9,7 +22,8 @@ This is draft prototype work, not a stable SDK or full editor qualification.
 ## Open architecture and qualification obligations
 
 - Sources are JavaScript. The planned strict TypeScript/public-type contract is
-  not implemented or waived; the language direction requires an explicit decision.
+  not yet implemented or waived. On December3 the maintainer chose staged
+  TypeScript restoration; JavaScript remains transitional.
 - Coordinator fields and broad model/planner subpaths remain exposed. Package
   isolation checks do not complete the proposed narrow public SDK.
 - Cross-container movement, arbitrary multi-item selections, drag UX and direct
