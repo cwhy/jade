@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: MPL-2.0
-import { selectionStructure } from "./structure.js";
 import { captureRange, ReviewRequired } from "./range.js";
 const fail = (message) => {
   throw new ReviewRequired(message);
@@ -17,29 +16,8 @@ const selectionQuery =
 const tableGrid = selectionQuery(grid.tableGrid);
 export const captureCellRange = selectionQuery(grid.captureCellRange);
 export const resolveCellRange = selectionQuery(grid.resolveCellRange);
-export function captureTableBoundary(state, tableId) {
-  const { table } = tableGrid(state, tableId),
-    parent = selectionStructure(state).parent(table.id);
-  return {
-    kind: "boundary",
-    version: 1,
-    epoch: state.epoch,
-    parent: parent.id,
-    before: table.id,
-  };
-}
-export function resolveTableBoundary(state, range) {
-  if (
-    range?.kind !== "boundary" ||
-    range.version !== 1 ||
-    range.epoch !== state.epoch
-  )
-    fail("Document changed; select the table boundary again");
-  const now = captureTableBoundary(state, range.before);
-  if (now.parent !== range.parent)
-    fail("Table boundary moved; select it again");
-  return now;
-}
+export const captureTableBoundary = selectionQuery(grid.captureTableBoundary);
+export const resolveTableBoundary = selectionQuery(grid.resolveTableBoundary);
 export function firstCellText(state, cell) {
   function walk(id) {
     const n = state.nodes[id];

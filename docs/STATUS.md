@@ -1,7 +1,7 @@
 # Current draft status — December 4, 2026
 
 Jade remains an experimental prototype toward the agreed behavior and architecture.
-Current draft package: `0.1.0-experiment.types.4`, document codec **65**, wire **71**.
+Current draft package: `0.1.0-experiment.types.5`, document codec **65**, wire **71**.
 This stage does not change the persisted representation, rewrite receipts, merge
 the draft PR or deploy a host application.
 
@@ -10,14 +10,16 @@ the draft PR or deploy a host application.
 - Strict TypeScript: protocol, core fragment normalization/rendering, shared marks,
   backing text pieces, character identities/spans, ownership indexing and
   recursive immutability, formatting contributions, compact history intervals,
-  transferable rich content and cell-style values. Core storage capability types do not claim to describe
-  the complete document schema or command union.
-- One canonical implementation per migrated module. Transitional JS files only
+  transferable rich content and cell-style values, plus structural commands and
+  text/grid/boundary queries. Typed topology/read capabilities and selection variants
+  do not claim to describe the complete persisted schema or command union.
+- One canonical implementation per migrated module. Paired transitional JS bridges only
   re-export emitted code; build checks reject a second authored implementation.
+  Legacy state adapters remain explicitly JS around the checked query functions.
 - A shallow-frozen root no longer permits stale ownership-index caching. Only
   Jade's transitive immutability certificate authorizes that cache. The preserved
   regression first failed and now passes.
-- Exact installed package run `verify-7BHehI`: **4,960 contracts / 129 roots**, **46
+- Exact installed package run `verify-a44AIE`: **4,960 contracts / 129 roots**, **46
   internal checks**, strict workspace and installed-consumer type checks. The existing 500-round point-map oracle and 40,000-character interning check pass.
   A separate 500-schedule comparison retained byte-identical formatting JSON against types.2.
   Rich-grid JSON/HTML/text also match types.3 across 300 generated schedules.
@@ -30,8 +32,9 @@ contracts; see [image movement](IMAGE_SECTION_MOVEMENT.md).
 
 ## Still unfinished
 
-- Most core implementations, document/read/selection contracts, exhaustive
-  command/result unions, collaboration, browser and testkit need migration.
+- Most core implementations, complete retained document/read contracts, whole-block
+  capture/planners, remaining command/result unions, collaboration, browser and
+  testkit need migration.
 - Deliberate public session/query/command/recovery interfaces must replace host
   dependence on coordinator fields. Package isolation is not a stable SDK.
 - Cross-container movement, arbitrary multi-item selections, drag UX and direct

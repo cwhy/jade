@@ -90,6 +90,39 @@ DocumentState, selection or command union. Rectangularity, size limits, valid
 identities/URLs/colors and source ownership still require runtime validation.
 No document codec or wire change is implied by this package slice.
 
+## T2 — document topology, selections and structural commands (types.5)
+
+The structural executor is now checked TypeScript. Document topology separates
+text/image leaves from containers; leaves cannot receive child arrays and
+containers require them. Move/wrap/unwrap/prune commands have explicit required
+fields, and their private Undo results are a separate exhaustive union. Shared
+container checks replace untyped writes. This capability intentionally omits the
+retained text/conversion ledgers: it is not a complete persisted document schema.
+
+Text-range and grid/boundary-selection algorithms now consume a lazy read view.
+The selection union distinguishes text, cells, a table boundary and whole blocks;
+projected block selections require source identities. Existing absent text-kind
+tags and snapshot encodings remain unchanged. Queries reuse their supplied read
+view instead of rebuilding the state-to-view wiring at every endpoint. The
+read-only types prevent consumers from mutating order or changing selection shape.
+
+`@cwhy/jade-core/types` exports this type vocabulary, with no runtime API added.
+The existing selection entry points still bind legacy state/projection code to
+checked query implementations; they do not pretend to be a fully typed public
+SDK. Whole-block capture, replacement planning, document projection, remaining
+commands and the session/admission layer still need migration. JS adapter files
+contain only the legacy wiring or explicitly unmigrated planning code; paired
+same-name JS bridges remain mechanically checked re-exports.
+
+Exact installed run `verify-a44AIE` passes the unchanged 4,960 contracts / 129 roots
+and 46 internal checks, including structural projection/oracle and independent
+Undo behavior. Workspace and installed-consumer compile contracts reject invalid
+leaf/container shapes, mixed selections, incomplete moves and public use of
+private restoration payloads. No new runtime test functions or per-shape units
+were added; no behavioral assertions were removed. The app consumes the vocabulary
+through a checked read-only restore algorithm, with its state adapter still JS.
+Codec 65 / wire 71 remain unchanged.
+
 ## Test responsibilities — December 4 decision
 
 Use types to make invalid internal constructions unrepresentable and reduce

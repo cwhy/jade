@@ -12,7 +12,9 @@ import {
   apply,
   findCharacter,
 } from "../model/engine.js";
-export class ReviewRequired extends Error {}
+import * as queries from "./text-query.js";
+import { ReviewRequired } from "./text-query.js";
+export { ReviewRequired } from "./text-query.js";
 import { validateFragment } from "../fragment.js";
 const clone = (x) => structuredClone(x);
 export function textOrder(state) {
@@ -21,98 +23,11 @@ export function textOrder(state) {
 function owner(state, id) {
   return selectionStructure(state).parent(id);
 }
-function point(state, p) {
-  const view=documentView(state), n = view.node(p.block),
-    replica = n?.live && n.text && {length:view.length(p.block)};
-  if (
-    !replica ||
-    !Number.isInteger(p.offset) ||
-    p.offset < 0 ||
-    p.offset > replica.length
-  )
-    throw new ReviewRequired("Invalid selection endpoint");
-  return {
-    gap: view.gapAt(p.block, p.offset),
-    block: p.block,
-    offset: p.offset,
-  };
-}
-export function captureRange(state, anchor, focus) {
-  const structure = selectionStructure(state),
-    order = structure.order,
-    a = point(state, anchor),
-    f = point(state, focus),
-    ai = structure.position(a.block),
-    fi = structure.position(f.block);
-  if (ai === undefined || fi === undefined)
-    throw new ReviewRequired("Selection target is not reachable");
-  const field=structure.isField(a.block)||structure.isField(f.block);
-  if(field&&a.block!==f.block)throw new ReviewRequired("Document fields are separate selections");
-  const backwards = ai > fi || (ai === fi && a.offset > f.offset),
-    start = backwards ? f : a,
-    end = backwards ? a : f;
-  const blocks = field?[a.block]:order.slice(
-    structure.position(start.block),
-    structure.position(end.block) + 1,
-  );
-  const slices = blocks.map((block, i) => {
-    const n = structure.node(block),
-      from = i === 0 ? start.offset : 0,
-      to = i === blocks.length - 1 ? end.offset : structure.length(block);
-    return {
-      block,
-      type: n.type,
-      parent: structure.parent(block)?.id,
-      from,
-      to,
-      atoms: from === to ? [] : clone(structure.text(block).slice(from, to)),
-    };
-  });
-  // Object/container boundaries are explicit. Text deletion never removes grid/list/image objects.
-  return {
-    version: 1,
-    ...(blocks.some(id=>structure.changed(id))?{logical:true}:{}),
-    epoch: state.epoch,
-    anchor: a.gap,
-    focus: f.gap,
-    backwards,
-    start: start.gap,
-    end: end.gap,
-    slices,
-    collapsed: a.block === f.block && a.offset === f.offset,
-  };
-}
-export function resolveRange(state, range) {
-  if (range.epoch !== state.epoch)
-    throw new ReviewRequired("Document changed; select a new destination");
-  return {
-    anchor: documentView(state).resolveGap(range.anchor),
-    focus: documentView(state).resolveGap(range.focus),
-  };
-}
-export function validateDestination(state, range) {
-  const p = resolveRange(state, range),
-    now = captureRange(state, p.anchor, p.focus);
-  const signature = (r) =>
-    r.slices.map((s) => [
-      s.block,
-      s.parent,
-      s.type,
-      s.atoms.map((a) => [a.id, a.char, a.marks]),
-    ]);
-  if (JSON.stringify(signature(now)) !== JSON.stringify(signature(range)))
-    throw new ReviewRequired("Destination changed; review the paste again");
-  return now;
-}
-export function fragmentOf(range) {
-  return {
-    version: 1,
-    blocks: range.slices.map((s) => ({
-      type: s.type,
-      content: s.atoms.map((a) => ({ text: a.char, marks: clone(a.marks) })),
-    })),
-  };
-}
+// The algorithms are checked; this adapter still consumes the legacy model.
+export const captureRange = (state, anchor, focus) => queries.captureRange(documentView(state), state.epoch, anchor, focus);
+export const resolveRange = (state, range) => queries.resolveRange(documentView(state), state.epoch, range);
+export const validateDestination = (state, range) => queries.validateDestination(documentView(state), state.epoch, range);
+export { fragmentOf } from "./text-query.js";
 // Native typing inherits the selected text's style, or the preceding character
 // at a caret (the following character at block start). Preserve internal mark
 // representations; clipboard normalization is a separate, external boundary.

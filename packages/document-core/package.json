@@ -1,6 +1,6 @@
 {
   "name": "@cwhy/jade-core",
-  "version": "0.1.0-experiment.types.4",
+  "version": "0.1.0-experiment.types.5",
   "private": true,
   "type": "module",
   "license": "MPL-2.0",
@@ -49,7 +49,12 @@
     "./literal-search": "./src/search/literal.js",
     "./document-content": "./src/document-content.js",
     "./document-read": "./src/document/read.js",
-    "./conversion": "./src/commands/conversion.js"
+    "./conversion": "./src/commands/conversion.js",
+    "./types": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/types/index.js",
+      "default": "./dist/types/index.js"
+    }
   },
   "dependencies": {},
   "repository": {
