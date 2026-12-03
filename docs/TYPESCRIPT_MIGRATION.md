@@ -120,7 +120,7 @@ commands and the session/admission layer still need migration. JS adapter files
 contain only the legacy wiring or explicitly unmigrated planning code; paired
 same-name JS bridges remain mechanically checked re-exports.
 
-Exact installed run `verify-u5jQA3` passes the unchanged 4,960 contracts / 129 roots
+Exact installed run `verify-Vt4UTc` passes the unchanged 4,960 contracts / 129 roots
 and 46 internal checks, including structural projection/oracle and independent
 Undo behavior. Workspace and installed-consumer compile contracts reject invalid
 leaf/container shapes, mixed selections, incomplete moves and public use of

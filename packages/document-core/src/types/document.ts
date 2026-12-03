@@ -32,23 +32,16 @@ export type DocumentTopologyNode =
       readonly text?: ReplicaId;
     })
   | (Leaf & { readonly type: "image"; readonly text?: never })
-  | (Container & {
-      readonly type: "doc";
-      readonly fields?: Readonly<Record<string, BlockId>>;
-    })
-  | (Container & { readonly type: "ordered_list"; readonly order?: number })
+  | (Container & { readonly type: "doc" })
+  | (Container & { readonly type: "ordered_list" })
   | (Container & { readonly type: "bullet_list" })
   | (Container & { readonly type: "list_item" })
-  | (Container & {
-      readonly type: "table";
-      readonly headerRow?: boolean | null;
-    })
-  | (Container & { readonly type: "row"; readonly minHeight?: number })
+  | (Container & { readonly type: "table" })
+  | (Container & { readonly type: "row" })
   | (Container & {
       readonly type: "cell";
       readonly colspan?: number;
       readonly rowspan?: number;
-      readonly colwidth?: readonly number[];
     });
 export type ContainerNode = Extract<
   DocumentTopologyNode,
