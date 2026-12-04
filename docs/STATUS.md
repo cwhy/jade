@@ -1,7 +1,7 @@
 # Current draft status — December 4, 2026
 
 Jade remains an experimental prototype toward the agreed behavior and architecture.
-Current draft package: `0.1.0-experiment.types.9`, document codec **65**, wire **71**.
+Current draft package: `0.1.0-experiment.types.10`, document codec **65**, wire **71**.
 This stage does not change the persisted representation, rewrite receipts, merge
 the draft PR or deploy a host application.
 
@@ -13,7 +13,10 @@ the draft PR or deploy a host application.
   transferable rich content and cell-style values, plus structural commands and
   text/grid/boundary/whole-block queries, lazy displayed-document reads and block-move/deletion planning, and shared table target/insertion/navigation/clear planning. Retained row/column
   insertion and their conditional Undo/Redo reducers are checked, with one shared
-  node/replica/anchor lifecycle. Column registry/order fields are paired by type. Display tokens distinguish retained characters from structural newlines. Typed topology/read capabilities and selection variants
+  node/replica/anchor lifecycle. Column registry/order fields are paired by type.
+  Table size witnesses, ownership validation and resize reducers are checked, as
+  are table/cell style admission, execution and contribution histories. Style
+  properties determine their value types; header and cell patches are disjoint. Display tokens distinguish retained characters from structural newlines. Typed topology/read capabilities and selection variants
   do not claim to describe the complete persisted schema or command union.
 - One canonical implementation per migrated module. Paired transitional JS bridges only
   re-export emitted code; build checks reject a second authored implementation.
@@ -22,15 +25,20 @@ the draft PR or deploy a host application.
 - A shallow-frozen root no longer permits stale ownership-index caching. Only
   Jade's transitive immutability certificate authorizes that cache. The preserved
   regression first failed and now passes.
-- Exact installed package run `verify-qZyXHg`: **4,960 contracts / 129 roots**, **46
+- Exact installed package run `verify-ZvDCMl`: **4,960 contracts / 129 roots**, **46
   internal checks**, strict workspace and installed-consumer type checks. The existing 500-round point-map oracle and 40,000-character interning check pass.
   A separate 500-schedule comparison retained byte-identical formatting JSON against types.2.
   Rich-grid JSON/HTML/text also match types.3 across 300 generated schedules.
-  All five static-demo checks pass after a fresh site build. The existing 113 focused table navigation/insertion/clear checks retain
-  destination, peer-change and independent Undo assertions. Table target lookup is
+  All five static-demo checks pass after a fresh site build. The existing 138 focused resize/presentation/style-paste checks pass, preserving
+  peer-change, ownership and independent Undo assertions. A one-time 300-schedule /
+  1,800-comparison probe retained byte-identical state and inverse JSON against
+  the preceding formatting/resize executors, including null/absent defaults and
+  reordered saved ledger keys. Table target lookup is
   shared, and logical column IDs cannot be interchanged with tree-node IDs. The
   retained-table compile contracts also forbid incomplete registries, mixed-axis
-  Undo and writes into the wrong state collection. Content-shape checks use the compiler,
+  Undo and writes into the wrong state collection. The appearance contracts also
+  reject mixed-axis witnesses, empty/mixed-scope patches and invalid property/value
+  pairs. Content-shape checks use the compiler,
   without adding runtime unit tests; behavioral and untrusted-input checks remain. CI evidence belongs to the exact PR head.
 
 See [TypeScript stages and boundaries](TYPESCRIPT_MIGRATION.md). Same-container

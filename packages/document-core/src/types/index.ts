@@ -60,3 +60,15 @@ export type {
   SelectionCommandPlan,
   CellNavigationPlan,
 } from "./table-commands.js";
+
+export type {
+  RowSizeWitness,
+  ColumnSizeValue,
+  ColumnSizeWitness,
+  ResizeRowCommand,
+  ResizeColumnCommand,
+  CellStylePatch,
+  HeaderStylePatch,
+  TableStylePatch,
+  FormatTableCommand,
+} from "./table-appearance.js";

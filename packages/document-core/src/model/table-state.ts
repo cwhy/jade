@@ -35,10 +35,13 @@ type Retained<N extends DocumentTopologyNode> = N & {
       ? {
           readonly rowOwnerTable?: BlockId;
           readonly rowLifecycle?: string;
+          readonly minHeight?: number;
+          readonly heightOwner?: string;
         }
       : N extends { type: "cell" }
         ? {
             readonly colwidth?: readonly number[];
+            readonly widthOwner?: string;
           }
         : {});
 type Distribute<N extends DocumentTopologyNode> = N extends DocumentTopologyNode

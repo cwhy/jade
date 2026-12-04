@@ -244,6 +244,35 @@ and Undo assertions remain. No runtime tests or behavioral assertions are remove
 Codec 65 / wire 71 are unchanged. Exact package and app qualification is recorded
 in STATUS.md and the application's TYPESCRIPT-MIGRATION.md after verification.
 
+## T2 — table sizing and formatting ownership (types.10)
+
+Row/column resize witnesses, admission, execution and retained-owner validation
+now have checked implementations in `table-size-model.ts`. The commands use
+separate row/column witnesses and inverse shapes. A row reset accepts null; a
+column width edit requires a number. Column snapshots retain a nonempty set of
+cells, each carrying exactly one width or the original absent width.
+
+`table-format-model.ts` checks the formatting executor, validators and contribution
+ledger. Header and cell patches are mutually exclusive and nonempty. Each history
+entry ties its property to its allowed value. Header/cell histories share the
+ledger projection and add/toggle implementation; node-specific materialization
+preserves absent versus explicit-null defaults and accepted property order.
+The grid reachability and structural language-normalization adapters remain JS;
+the algorithms underneath are checked. These are capabilities, not a claim that
+the complete persisted schema or session SDK is migrated.
+
+The app numeric-size view now derives its preview values from the exported engine
+witness types. Positive installed-consumer assignments check that actual engine
+witnesses satisfy that presentation port; the app does not redeclare width shapes.
+
+Ten new invalid-construction obligations are compile checks, with no new permanent
+runtime unit tests or deleted behavior assertions. The unchanged 138 focused
+resize/presentation/style-paste tests pass. A one-time differential probe ran 300
+schedules / 1,800 comparisons against the prior JS executors: state and inverse JSON
+match exactly, including absent/null defaults, reordered saved ledger keys,
+independent formatting Undo and size restoration. Codec 65 / wire 71 are unchanged.
+Exact package/app qualification is recorded in STATUS.md and the app migration log.
+
 ## Test responsibilities — December 4 decision
 
 Use types to make invalid internal constructions unrepresentable and reduce
