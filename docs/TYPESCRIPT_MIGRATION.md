@@ -221,6 +221,29 @@ tests or behavioral assertions were added or removed. The app ran its existing
 peer invalidation and narrow numeric entry. The migration remains partial.
 Codec 65 / wire 71 and accepted command formats are unchanged.
 
+## T2 — retained table identities and lifecycle (types.9)
+
+Row/column insertion and their private Undo/Redo reducers now have checked
+implementations in `table-row-lifecycle.ts` and `table-column-lifecycle.ts`.
+`table-state.ts` defines their narrow retained-state and copy-on-write capability.
+A table either has neither column registry field or both its order and registry;
+logical columns, document blocks and text replicas have distinct identities.
+Row and column commands/inverses are separate unions. This is not a declaration
+that the entire stored document schema or session SDK is already checked.
+
+The axes share one retirement/restoration implementation for nodes, replicas and
+retained anchors. Their dependency rules deliberately remain different: row Undo
+compares original text identities, whereas column Undo follows the current empty
+replicas behind its retained manifest. The existing style/language-normalization
+adapters remain explicit JS ports. Identity string formats, manifests, persistence,
+concurrent insertion and conditional Undo semantics are preserved.
+
+Eight invalid internal constructions are compile contracts, not new runtime unit
+tests. Existing malformed-input, concurrency, restored-replica, movement-dependency
+and Undo assertions remain. No runtime tests or behavioral assertions are removed.
+Codec 65 / wire 71 are unchanged. Exact package and app qualification is recorded
+in STATUS.md and the application's TYPESCRIPT-MIGRATION.md after verification.
+
 ## Test responsibilities — December 4 decision
 
 Use types to make invalid internal constructions unrepresentable and reduce
