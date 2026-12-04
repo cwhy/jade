@@ -129,6 +129,38 @@ were added; no behavioral assertions were removed. The app consumes the vocabula
 through a checked read-only restore algorithm, with its state adapter still JS.
 Codec 65 / wire 71 remain unchanged.
 
+## T2 — whole-block selection and movement planning (types.6)
+
+Whole-block capture and resolution now have checked implementations, including
+projected text selections that span several retained sources. A small
+`BlockSelectionView` exposes displayed membership without importing the full
+projection model or its storage ledgers. Endpoint membership and non-empty source
+checks guard the non-empty selection types; stale epochs/order/source sets remain
+runtime checks. The legacy public state entry point binds this view to the typed
+query rather than duplicating the algorithm.
+
+The move planner now consumes typed block selections and a narrow read/apply port.
+Its preview union distinguishes sibling roots/order/placement witnesses from
+converted-section commands. The result preserves a block selection and explicitly
+allows an unavailable move to produce no intent. Batches contain only structural
+placement commands; Up/Down is a closed vocabulary. The original intent/preview
+encodings and authority revalidation are preserved. Section-window validation and
+full model application remain explicit legacy dependencies, not declared checked
+by these ports.
+
+The host's typed block menu sees availability and returns the same controller
+lease. It cannot inspect the client/epoch internals through that interface.
+DOM IDs remain untrusted strings validated by the engine. Menu wording is separate
+from the typed block/item/list action keys. Runtime controller/session validation
+remains authoritative; this is not completion of the SDK migration.
+
+Exact artifact `verify-io5ZkU` passes all unchanged 4,960 contracts / 129 roots,
+46 internal checks, strict source and installed-consumer checks. All five demo
+checks pass. The existing 78 focused movement contracts pass. New shape checks
+are compile-only; no runtime tests or behavior assertions are added or removed.
+Full retained-document projection, remaining command planners, collaboration and
+host implementations still need migration. Codec 65 / wire 71 are unchanged.
+
 ## Test responsibilities — December 4 decision
 
 Use types to make invalid internal constructions unrepresentable and reduce

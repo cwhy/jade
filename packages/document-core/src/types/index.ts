@@ -7,6 +7,7 @@ export type {
   TextNode,
   DocumentTopology,
   DocumentReadView,
+  BlockSelectionView,
 } from "./document.js";
 export type {
   StableGap,
@@ -19,3 +20,10 @@ export type {
   EditorSelection,
 } from "./selection.js";
 export type { TreeCommand } from "./commands.js";
+export type {
+  MoveDirection,
+  MoveAvailability,
+  BlockMoveCommand,
+  BlockMovePreview,
+  BlockMovePlan,
+} from "./movement.js";

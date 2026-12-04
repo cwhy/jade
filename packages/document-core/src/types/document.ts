@@ -69,3 +69,14 @@ export interface DocumentReadView {
   gapAt(id: BlockId, offset: number, affinity?: "left" | "right"): StableGap;
   resolveGap(gap: StableGap): TextPoint;
 }
+
+// Displayed block membership can differ from retained storage after conversion.
+// Only the metadata needed to capture those identities is part of this port.
+export interface BlockSelectionView extends Pick<DocumentReadView, "parent"> {
+  node(
+    id: BlockId,
+  ):
+    | (DocumentTopologyNode & { readonly sourceContainer?: BlockId })
+    | undefined;
+  group(id: BlockId): { readonly blocks: readonly BlockId[] };
+}
