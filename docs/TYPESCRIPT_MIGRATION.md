@@ -161,6 +161,36 @@ are compile-only; no runtime tests or behavior assertions are added or removed.
 Full retained-document projection, remaining command planners, collaboration and
 host implementations still need migration. Codec 65 / wire 71 are unchanged.
 
+## T2 — displayed document and block-deletion planning (types.7)
+
+The lazy document reader is now a checked implementation. Its read port binds
+legacy conversion, stored-text/gap and language reducers without declaring those
+reducers migrated. Displayed nodes, source groups, parent membership, list markers
+and lazy text/cache metadata have explicit readonly types. A Body paragraph may
+still remember language metadata. The retained document schema remains unfinished.
+
+Displayed text now distinguishes owned character atoms from structural newline
+tokens. Converted paragraphs already use the latter at runtime; their boundary
+IDs are not CharacterIds. Selection slices preserve that distinction, so a future
+command cannot treat every displayed newline as a deletable stored character.
+No stored format, token representation, codec 65 or wire 71 changed.
+
+Whole-block deletion preview/planning now consumes a read/apply port and preserves
+the authority's witness type. A successful result contains either a caret or a
+block selection, never both. The retained-forest deletion/Undo reducer still owns
+validation and remains JS; the typed planner does not certify its witness schema.
+The app's language menu consumes presentation through a narrow read port and
+keeps entry, pending change and controller together in one open-popup state.
+
+Exact artifact `verify-aNpupJ` passes all unchanged 4,960 contracts / 129 roots,
+46 internal checks and strict source/installed-consumer types. All five demo
+checks pass after a fresh site build. The existing 181 focused block-deletion,
+conversion/selection and Cut contracts plus eight shared-text API checks pass;
+the latter retain lazy materialization and topology invalidation coverage.
+New token/result/port shape checks are compile-only. No runtime test functions or
+behavior assertions were added or removed. Full retained model, conversion
+reducers, remaining planners and session SDK still need migration.
+
 ## Test responsibilities — December 4 decision
 
 Use types to make invalid internal constructions unrepresentable and reduce

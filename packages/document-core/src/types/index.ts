@@ -27,3 +27,17 @@ export type {
   BlockMovePreview,
   BlockMovePlan,
 } from "./movement.js";
+
+export type {
+  DisplayToken,
+  DisplayBoundary,
+  ListMarker,
+  DocumentViewNode,
+  DisplayGroup,
+  LogicalDocumentView,
+} from "./read-view.js";
+export type {
+  BlockDeletePreview,
+  BlockDeleteCommand,
+  BlockDeletePlan,
+} from "./deletion.js";

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
-import type { Atom, BlockId, ReplicaId } from "./text.js";
+import type { BlockId, ReplicaId } from "./text.js";
+import type { DisplayToken } from "./read-view.js";
 import type { StableGap, TextPoint } from "./selection.js";
 // The topology capability shared by model operations and read-side queries.
 // Retained storage ledgers are intentionally not represented by a catch-all bag.
@@ -65,7 +66,7 @@ export interface DocumentReadView {
   isField(id: BlockId): boolean;
   changed(id: BlockId): boolean;
   length(id: BlockId): number;
-  text(id: BlockId): readonly Atom[];
+  text(id: BlockId): readonly DisplayToken[];
   gapAt(id: BlockId, offset: number, affinity?: "left" | "right"): StableGap;
   resolveGap(gap: StableGap): TextPoint;
 }

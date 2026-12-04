@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
-import type { Atom, BlockId, CharacterId, Piece, ReplicaId } from "./text.js";
+import type { BlockId, CharacterId, Piece, ReplicaId } from "./text.js";
+import type { DisplayToken } from "./read-view.js";
 import type { TextNodeKind } from "./document.js";
 import type { NonEmpty } from "./content.js";
 interface GapAffinity {
@@ -31,7 +32,7 @@ export interface RangeSlice {
   readonly parent: BlockId | undefined;
   readonly from: number;
   readonly to: number;
-  readonly atoms: readonly Atom[];
+  readonly atoms: readonly DisplayToken[];
 }
 export interface TextSelection {
   readonly kind?: never;
