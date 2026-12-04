@@ -191,6 +191,36 @@ New token/result/port shape checks are compile-only. No runtime test functions o
 behavior assertions were added or removed. Full retained model, conversion
 reducers, remaining planners and session SDK still need migration.
 
+## T2 — table command targets, results and size controls (types.8)
+
+Table text context, row/column insertion, cell navigation and clear-cell planning
+now have checked implementations. Row and column insertion share one validated
+text-or-rectangle target lookup instead of duplicating focus-row/cell dispatch.
+Logical column IDs are distinct from tree-node IDs; row and column sides and
+one-cell navigation directions are closed vocabularies. Runtime checks still
+validate unknown input, regular geometry, epoch and destination membership.
+
+These table commands explicitly return a caret or a selection, and navigation
+can either move the selection without a mutation or insert the last-cell row.
+The result types do not pretend that all other commands follow the same shape:
+code indentation, for example, still carries both a selection and fallback gap.
+Clear-cell witnesses are transported with their authority type; retained
+row/column/clear reducers and operation/session wiring remain JS.
+
+The app size dialog now keeps its row/column target and corresponding controller
+lease in a discriminated union. A column commit cannot consume a row lease, and
+only row reset accepts null. Numeric bounds remain supplied by the engine;
+input drafts, peer invalidation and Undo keep their existing behavior.
+
+Exact `verify-d4LXT8` passes all unchanged 4,960 contracts / 129 roots, 46 internal
+checks and strict source/installed-consumer types. The 113 focused table-navigation,
+row/column-insertion and cell-clear contracts pass. Five demo checks pass after a
+fresh build. New shape guarantees use compile contracts; no permanent runtime
+tests or behavioral assertions were added or removed. The app ran its existing
+26 live browser scenarios plus three temporary QA cases for row size lifecycle,
+peer invalidation and narrow numeric entry. The migration remains partial.
+Codec 65 / wire 71 and accepted command formats are unchanged.
+
 ## Test responsibilities — December 4 decision
 
 Use types to make invalid internal constructions unrepresentable and reduce

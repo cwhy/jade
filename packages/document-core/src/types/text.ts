@@ -4,6 +4,7 @@
 // admission own their validation, including historical representations.
 declare const identity: unique symbol;
 export type BlockId = string & { readonly [identity]: "block" };
+export type ColumnId = string & { readonly [identity]: "column" };
 export type ReplicaId = string & { readonly [identity]: "replica" };
 export type RunId = string & { readonly [identity]: "run" };
 export type CharacterId = string & { readonly [identity]: "character" };

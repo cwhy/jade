@@ -1,6 +1,12 @@
 // SPDX-License-Identifier: MPL-2.0
 // Public type vocabulary for migrated capabilities, not a complete storage or SDK declaration.
-export type { BlockId, ReplicaId, CharacterId, Atom } from "./text.js";
+export type {
+  BlockId,
+  ColumnId,
+  ReplicaId,
+  CharacterId,
+  Atom,
+} from "./text.js";
 export type {
   DocumentTopologyNode,
   ContainerNode,
@@ -41,3 +47,16 @@ export type {
   BlockDeleteCommand,
   BlockDeletePlan,
 } from "./deletion.js";
+
+export type {
+  TableEditSelection,
+  RowSide,
+  ColumnSide,
+  CellDirection,
+  InsertRowCommand,
+  InsertColumnCommand,
+  ClearCellsCommand,
+  CaretCommandPlan,
+  SelectionCommandPlan,
+  CellNavigationPlan,
+} from "./table-commands.js";

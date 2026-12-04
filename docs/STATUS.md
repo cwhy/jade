@@ -1,7 +1,7 @@
 # Current draft status — December 4, 2026
 
 Jade remains an experimental prototype toward the agreed behavior and architecture.
-Current draft package: `0.1.0-experiment.types.7`, document codec **65**, wire **71**.
+Current draft package: `0.1.0-experiment.types.8`, document codec **65**, wire **71**.
 This stage does not change the persisted representation, rewrite receipts, merge
 the draft PR or deploy a host application.
 
@@ -11,7 +11,7 @@ the draft PR or deploy a host application.
   backing text pieces, character identities/spans, ownership indexing and
   recursive immutability, formatting contributions, compact history intervals,
   transferable rich content and cell-style values, plus structural commands and
-  text/grid/boundary/whole-block queries, lazy displayed-document reads and block-move/deletion planning. Display tokens distinguish retained characters from structural newlines. Typed topology/read capabilities and selection variants
+  text/grid/boundary/whole-block queries, lazy displayed-document reads and block-move/deletion planning, and shared table target/insertion/navigation/clear planning. Display tokens distinguish retained characters from structural newlines. Typed topology/read capabilities and selection variants
   do not claim to describe the complete persisted schema or command union.
 - One canonical implementation per migrated module. Paired transitional JS bridges only
   re-export emitted code; build checks reject a second authored implementation.
@@ -19,13 +19,13 @@ the draft PR or deploy a host application.
 - A shallow-frozen root no longer permits stale ownership-index caching. Only
   Jade's transitive immutability certificate authorizes that cache. The preserved
   regression first failed and now passes.
-- Exact installed package run `verify-aNpupJ`: **4,960 contracts / 129 roots**, **46
+- Exact installed package run `verify-d4LXT8`: **4,960 contracts / 129 roots**, **46
   internal checks**, strict workspace and installed-consumer type checks. The existing 500-round point-map oracle and 40,000-character interning check pass.
   A separate 500-schedule comparison retained byte-identical formatting JSON against types.2.
   Rich-grid JSON/HTML/text also match types.3 across 300 generated schedules.
-  All five static-demo checks pass after a fresh site build. The existing 181 focused
-  deletion/conversion/selection/Cut checks and eight shared-text API checks retain
-  independent Undo, lazy materialization and topology-cache invalidation assertions. Content-shape checks use the compiler,
+  All five static-demo checks pass after a fresh site build. The existing 113 focused table navigation/insertion/clear checks retain
+  destination, peer-change and independent Undo assertions. Table target lookup is
+  shared, and logical column IDs cannot be interchanged with tree-node IDs. Content-shape checks use the compiler,
   without adding runtime unit tests; behavioral and untrusted-input checks remain. CI evidence belongs to the exact PR head.
 
 See [TypeScript stages and boundaries](TYPESCRIPT_MIGRATION.md). Same-container
