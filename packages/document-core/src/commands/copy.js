@@ -1,6 +1,7 @@
+import { listMarkers as storedListMarkers } from "../model/list-marker.js";
 // SPDX-License-Identifier: MPL-2.0
-import {documentView} from "../document/read.js";
-import {imageCopy} from "../model/image-size.js";
+import { documentView } from "../document/read.js";
+import { imageCopy } from "../model/image-size.js";
 import { text } from "../model/engine.js";
 import { resolveBlockRange } from "../selection/blocks.js";
 import { validateDestination, ReviewRequired } from "../selection/range.js";
@@ -92,7 +93,8 @@ export function copyRange(state, input) {
       const ids = [];
       function collect(x) {
         ids.push(positions.get(x.id));
-        for (const id of x.children || []) collect(documentView(state).node(id));
+        for (const id of x.children || [])
+          collect(documentView(state).node(id));
       }
       collect(n);
       if (ids.some((p) => p >= lo && p <= hi))
@@ -152,8 +154,7 @@ export function copyRange(state, input) {
     edges: {
       start: first.from === 0 ? "boundary" : "partial",
       end:
-        last.to === documentView(state).length(last.block) ||
-        last.to === 0
+        last.to === documentView(state).length(last.block) || last.to === 0
           ? "boundary"
           : "partial",
     },
@@ -227,23 +228,61 @@ function listGroups(state, list, visit) {
 export function copyBlocks(state, selection) {
   const range = resolveBlockRange(state, selection),
     selected = new Set(range.blocks);
+  if (range.version === 2) {
+    const view = documentView(state);
+    const fragment = validateRichSlice({
+      version: 1,
+      edges: { start: "boundary", end: "boundary" },
+      blocks: range.blocks.map((id) =>
+        leaf(state, { block: id, atoms: view.text(id) }),
+      ),
+    });
+    return {
+      mime: SLICE_MIME,
+      fragment,
+      plain: slicePlainText(fragment),
+      html: sliceHTML(fragment),
+    };
+  }
+  function groups(list, visit) {
+    const result = [];
+    for (const marker of storedListMarkers(state, list.id)) {
+      const item = visit(state.nodes[marker.id]);
+      if (!item) continue;
+      let g = result.at(-1);
+      if (
+        !g ||
+        g.type !== marker.type ||
+        (marker.type === "ordered_list" &&
+          marker.number !== g.order + g.children.length)
+      ) {
+        g = {
+          type: marker.type,
+          children: [],
+          ...(marker.type === "ordered_list" ? { order: marker.number } : {}),
+        };
+        result.push(g);
+      }
+      g.children.push(item);
+    }
+    return result;
+  }
   function block(n) {
     if (n.text) return leaf(state, { block: n.id, atoms: text(state, n.id) });
-    if (n.type === "image")
-      return imageCopy(n);
+    if (n.type === "image") return imageCopy(n);
     if (["ordered_list", "bullet_list"].includes(n.type))
-      return listGroups(state, n, block);
+      return groups(n, block);
     if (n.type === "list_item")
       return {
         type: n.type,
-        children: n.children.flatMap((id) => block(documentView(state).node(id))),
+        children: n.children.flatMap((id) => block(state.nodes[id])),
       };
     throw new ReviewRequired("Copy this structure using whole-cell selection");
   }
   const parent = state.nodes[range.parent];
   const blocks = ["ordered_list", "bullet_list"].includes(parent.type)
-    ? listGroups(state, parent, (n) => (selected.has(n.id) ? block(n) : null))
-    : range.blocks.flatMap((id) => block(documentView(state).node(id)));
+    ? groups(parent, (n) => (selected.has(n.id) ? block(n) : null))
+    : range.blocks.flatMap((id) => block(state.nodes[id]));
   const fragment = validateRichSlice({
     version: 1,
     edges: { start: "boundary", end: "boundary" },

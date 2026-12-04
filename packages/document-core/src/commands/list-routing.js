@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 // Isolated list feature routing. Existing prose/code commands remain separate.
+import {continuationItem} from "../model/list-continuation.js";
 import {
   planEnter as proseEnter,
   planDelete as proseDelete,
@@ -16,7 +17,6 @@ import { planProseJoin } from "./prose-join.js";
 import { publicPlan, planReplace } from "./replace.js";
 import { plainFragment } from "../fragment.js";
 import { insertionMarks } from "../selection/range.js";
-import { creationProseContainer } from "../model/creation-extent.js";
 import { orderedCreationPlacements } from "../model/creation-placement-projection.js";
 import { paragraphCreation } from "../model/paragraph-exit.js";
 import { paragraphForEnter } from "../model/list-boundary.js";
@@ -33,16 +33,18 @@ function context(state, range) {
 export function planEnter(state, range, op, options = {}) {
   if(range.logical)return publicPlan(proseEnter(state,range,op,options));
   const { node, parent } = context(state, range);
-  const continuation =
-    node.type === "paragraph" &&
-    parent?.type === "list_item" &&
-    parent.children[0] !== node.id &&
-    (creationProseContainer(state, node.id, parent) ||
-      paragraphCreation(state, node.id));
+  const continuation = node.type === "paragraph" && continuationItem(state,node.id,parent);
+  if (!options.soft && range.collapsed && continuation &&
+      continuation.children.at(-1)===node.id && state.replicas[node.text].length===0 &&
+      !paragraphCreation(state,node.id)) {
+    const intent={kind:"continuationExit",root:node.id},next=apply(state,{...op,intent});
+    return {intent,state:next,after:gapAt(next,node.id,0)};
+  }
   if (
     !options.soft &&
     range.collapsed &&
     continuation &&
+    paragraphCreation(state,node.id) &&
     parent.children.at(-1) === node.id &&
     state.replicas[node.text].length === 0
   ) {

@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
+import {holdDisplaySlot} from './display-slot.js';
+import {validateContainerEdge} from "./container-edge.js";
 import {validateSourceEdge, resolveSourceEdge, holdSourceEdge} from "./source-edge.js";
 import { treeParent } from "./tree.js";
 import { createReplica } from "../text/pieces.js";
@@ -49,14 +51,16 @@ export function executeAdjacentCode(state, intent, action, host) {
 function executeAdjacentLeaf(state, intent, action, host, type) {
   if(intent.sourceEdge!==undefined) validateSourceEdge(state,intent.sourceEdge,intent.block);
   const boundaryHold = intent.sourceEdge ? holdSourceEdge(state,intent.sourceEdge,action,host) : null;
+  const containerEdge = intent.containerEdge ? validateContainerEdge(state,intent) : null;
+  const displayHolds=holdDisplaySlot(state,containerEdge?.display,action,host);
   const target = intent.sourceEdge ? resolveSourceEdge(state,intent.sourceEdge,intent.side) : intent.block;
   reviveCreationBoundary(state, target, host);
-  const { node, parent } = adjacentParagraphTarget(
+  const physical = adjacentParagraphTarget(
       state,
       target,
       intent.side,
       host.fail,
-    ),
+    ), parent = containerEdge ? state.nodes[containerEdge.parent] : physical.parent,
     id = action + ":" + type,
     text = id + ":text";
   if (state.nodes[id] || state.replicas[text])
@@ -85,8 +89,9 @@ function executeAdjacentLeaf(state, intent, action, host, type) {
       holds: {},
       after: null,
       before: null,
-      boundary: { anchor: intent.block, side: intent.side, ...(intent.sourceEdge ? {sourceEdge:structuredClone(intent.sourceEdge)} : {}) },
+      boundary: { anchor: intent.block, side: intent.side, ...(containerEdge?{containerEdge:structuredClone(containerEdge)}:{}), ...(intent.sourceEdge ? {sourceEdge:structuredClone(intent.sourceEdge)} : {}) },
       ...(boundaryHold ? {boundaryHold} : {}),
+      ...(displayHolds ? {displayHolds} : {}),
       acceptedAt: state.revision + 1,
     },
     host,

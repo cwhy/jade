@@ -5,6 +5,7 @@ import { seed, gapAt, text } from "@cwhy/jade-core/model";
 import { apply, validate } from "@cwhy/jade-core/admission";
 import {
   planInsertBlock,
+  planDelete,
   previewTableDelete,
   planTableDelete,
   planClearCells,
@@ -13,6 +14,7 @@ import {
 import { captureRange } from "@cwhy/jade-core/selection";
 import { Room } from "@cwhy/jade-collaboration/room";
 import { replay } from "@cwhy/jade-collaboration/replay";
+import { captureBlockRange } from "@cwhy/jade-core/block-selection";
 const initial = () =>
   seed(
     {
@@ -324,3 +326,43 @@ test("legacy codec43 records without a media ledger accept their first slot", ()
   const n = apply(s, insert(s));
   assert.equal(n.pendingMedia["A:media:1:image"].generation, "A:media:1");
 });
+
+for (const order of ["complete-delete", "delete-complete"])
+  test("shared block deletion tolerates durable completion: " + order, () => {
+    const room = new Room(initial());
+    room.accept(insert(room.record.state));
+    const image = "A:media:1:image",
+      before = room.record.state;
+    const deletion = op(
+      "B",
+      1,
+      planDelete(
+        before,
+        captureBlockRange(before, image),
+        "forward",
+        op("B", 1),
+      ).intent,
+    );
+    const start = room.snapshot();
+    let replayed = start;
+    for (const o of order === "complete-delete"
+      ? [complete(), deletion]
+      : [deletion, complete()]) {
+      const receipt = room.accept(o);
+      assert.equal(
+        receipt.outcome,
+        o === deletion || order === "complete-delete" ? "accepted" : "rejected",
+      );
+      replayed = replay(replayed, { op: o, receipt });
+    }
+    assert.deepEqual(replayed, room.record);
+    assert.equal(room.record.state.nodes[image].live, false);
+    assert.equal(room.accept(undo("B", 2, deletion.id)).outcome, "accepted");
+    assert.equal(room.record.state.nodes[image].live, true);
+    assert.equal(
+      room.record.state.nodes[image].asset,
+      order === "complete-delete" ? "a".repeat(64) : undefined,
+    );
+    assert.equal(room.accept(undo("B", 3, "B:media:2")).outcome, "accepted");
+    assert.equal(room.record.state.nodes[image].live, false);
+  });

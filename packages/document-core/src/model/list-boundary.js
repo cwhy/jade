@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import {continuationItem} from "./list-continuation.js";
 import { retainedScopedBody } from "./text-conversion.js";
 import { isRetainedListSuffix } from "./list-suffix.js";
 import {
@@ -139,6 +140,7 @@ function projectListBoundary(state, intent, action, host) {
         ? !(
             ["doc", "cell"].includes(item?.type) ||
             creationProseContainer(state, p.id, item) ||
+            continuationItem(state,p.id,item) ||
             (scopedBody && item?.type === "list_item")
           )
         : item?.type !== "list_item" ||
@@ -237,6 +239,7 @@ function projectListBoundary(state, intent, action, host) {
       !(
         ["doc", "cell"].includes(list.type) ||
         creationProseContainer(state, family.source, list) ||
+        continuationItem(state,family.source,list) ||
         (list.type === "list_item" && retainedScopedBody(state,family.source))
       ) ||
       start < 0 ||

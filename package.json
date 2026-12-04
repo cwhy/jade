@@ -1,6 +1,6 @@
 {
   "name": "jade",
-  "version": "0.1.0-alpha.24",
+  "version": "0.1.0-experiment.types.10",
   "private": true,
   "type": "module",
   "license": "MPL-2.0",
@@ -16,7 +16,8 @@
     "pack:local": "node tools/pack.mjs",
     "site:build": "node tools/build-site.mjs",
     "site:serve": "node tools/serve-site.mjs",
-    "site:test": "node --test tools/test-site.mjs"
+    "site:test": "node --test tools/test-site.mjs",
+    "typecheck": "node tools/build-types.mjs"
   },
   "description": "jade (just-a-doc-engine): an experimental rich-document editing engine",
   "repository": {
@@ -26,5 +27,8 @@
   "homepage": "https://cwhy.github.io/jade/",
   "bugs": {
     "url": "https://github.com/cwhy/jade/issues"
+  },
+  "devDependencies": {
+    "typescript": "6.0.3"
   }
 }

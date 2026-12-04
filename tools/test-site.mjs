@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { LocalRoom } from '../site/local-room.js';
 import { sample } from '../site/sample.js';
 import { gapAt, text } from '@cwhy/jade-core/model';
@@ -12,10 +12,16 @@ const output = fileURLToPath(new URL('../artifacts/site/', import.meta.url));
 const files = directory => readdirSync(directory).flatMap(name => {
   const file = path.join(directory, name); return statSync(file).isDirectory() ? files(file) : [file];
 });
-test('Pages output resolves its imports and local links under a project subpath', () => {
+test('Pages output resolves its imports and local links under a project subpath', async () => {
   const index = readFileSync(path.join(output, 'index.html'), 'utf8');
   const map = JSON.parse(index.match(/<script type="importmap">(.*?)<\/script>/s)[1]).imports;
-  for (const target of Object.values(map)) assert.ok(existsSync(path.resolve(output, target)), target);
+  for (const target of Object.values(map)) {
+    assert.ok(target.endsWith('.js'), 'Import map must use executable JS, not declarations or TS source');
+    assert.ok(existsSync(path.resolve(output, target)), target);
+  }
+  const protocol = await import(pathToFileURL(path.resolve(output, map['@cwhy/jade-protocol'])).href);
+  assert.equal(typeof protocol.envelope, 'function');
+  protocol.requireWireVersion(protocol.WIRE_VERSION);
   for (const file of files(output)) {
     const source = readFileSync(file, 'utf8');
     if (file.endsWith('.js')) {

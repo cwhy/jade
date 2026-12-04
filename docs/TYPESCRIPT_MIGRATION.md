@@ -1,0 +1,331 @@
+# Strict TypeScript restoration
+
+Decision: December 3, 2026. Restore TypeScript in both the engine and its host
+application. JavaScript is transitional; runtime tests are not a substitute for
+static contracts. This does not declare a stable SDK or waive unfinished behavior.
+
+## T1 — first stage (December 3 history)
+
+`@cwhy/jade-protocol` now has one canonical TypeScript implementation. Build emits
+JavaScript, declaration files and maps into ignored `dist/`; package exports
+select the declarations for typed consumers and JavaScript for runtime imports.
+No runtime transpiler or TypeScript dependency is shipped to consumers. The
+compiler is pinned to 6.0.3 as a development dependency.
+
+Strict checking includes `noUncheckedIndexedAccess` and
+`exactOptionalPropertyTypes`. Public identity types distinguish actor, stream,
+operation, sequence and epoch. `envelope` checks the identity envelope and keeps
+the original object; its intent payload remains explicitly unvalidated. The
+core still owns semantic admission. Branded output is not an authentication
+mechanism: the host must supply the authenticated actor.
+
+Negative type contracts reject swapped identities, fabricated validated IDs,
+non-string actor arguments and unchecked payload use. Verification runs them
+against both workspace output and an installed tarball consumer. Packaging
+rebuilds TypeScript first, checks declared runtime/type targets and scans typed
+sources for the same package dependencies and platform restrictions as JS.
+
+Only the protocol package is strictly migrated at this stage. Core, collaboration,
+browser and testkit implementations remain JavaScript. Public declarations for
+one package do not complete the strict SDK requirement.
+
+## T2 — core text foundation (December 4, partial)
+
+Eight core TS modules now cover fragment normalization/rendering, shared mark
+vocabulary, character identity parsing, backing-run pieces, span validation,
+ownership lookup, recursive immutability and their storage capability types.
+The block, replica, run and character identity types are distinct. Unknown stored
+marks stay opaque in backing text; normalized clipboard marks have a discriminated
+union. Historical mark payloads are preserved rather than silently rewritten.
+
+This refactoring removes three repeated identity decoders. Formatting admission
+now depends on shared marks directly, without depending on clipboard rendering.
+JS bridges contain only runtime re-exports, checked structurally during packaging.
+All imports share the same compiled immutability authority. The new ownership
+cache regression proves that freezing only the root is not a valid certificate.
+
+Public fragment and immutable-value declarations are tested from installed
+artifacts; internal negative tests reject mixed identity kinds and mutable use of
+frozen views. These are checked implementations, not declarations over unchecked JS.
+The remaining document/node/read-view schema, selection variants and exhaustive
+command/result contracts are still open; T2 is not complete.
+
+Exact local package evidence: `verify-UWa32h` passes 4,960 contracts, 45 internal
+checks and both type-checking paths; the static site passes five checks. Codec 65
+and wire 71 are unchanged. A partial stage never qualifies an entire package.
+
+## T2 — formatting histories (December 4, partial)
+
+The formatting reducer and compact interval store now have canonical strict
+TypeScript implementations, backed by explicit history/layer/store types.
+Persisted marks remain separate from normalized clipboard marks so older highlight
+attributes are not rewritten. Unknown compact checkpoints are validated before
+use; a version tag alone is not a trusted-store assertion. The validator cache
+requires both a transitive immutability certificate and unchanged backing runs.
+
+Readers return optional histories, update inputs are read-only, and activation
+returns a new history type rather than falsely retaining literal active-state
+subtypes. Negative type contracts cover those boundaries. Existing point-map
+oracle and 40,000-character interning tests are preserved; additional validation
+checks cover backing-run replacement, malformed layers/spans, shallow freeze,
+legacy marks and independent author Undo. Neither formatting precedence nor the
+JSON layout, codec 65 or wire 71 changes.
+
+This adds three typed core modules (11 total); it still does not complete T2.
+The package candidate is `0.1.0-experiment.types.3`; exact qualification evidence
+is recorded in [current status](STATUS.md).
+
+## T2 — transferable rich content (December 4, partial)
+
+The rich-slice and grid-fragment implementations now consume one discriminated
+content vocabulary. Lists contain non-empty items; items begin with a paragraph;
+pending and uploaded images are mutually exclusive; pending images require both
+dimensions; code alone carries a language; version 2 grids require styles.
+Readonly non-empty tuples retain these guarantees in downstream code. Cell-style
+value checking is independent of table mutation/selection/history.
+
+Installed-consumer compile checks cover invalid constructions and exhaustive
+handling. The schema describes transferable content, not the complete stored
+DocumentState, selection or command union. Rectangularity, size limits, valid
+identities/URLs/colors and source ownership still require runtime validation.
+No document codec or wire change is implied by this package slice.
+
+## T2 — document topology, selections and structural commands (types.5)
+
+The structural executor is now checked TypeScript. Document topology separates
+text/image leaves from containers; leaves cannot receive child arrays and
+containers require them. Move/wrap/unwrap/prune commands have explicit required
+fields, and their private Undo results are a separate exhaustive union. Both
+command and Undo dispatch require exhaustive handling: adding a variant without
+implementing it fails compilation. Shared
+container checks replace untyped writes. This capability intentionally omits the
+retained text/conversion ledgers: it is not a complete persisted document schema.
+Unlike normalized clipboard paragraphs, stored/projected Body paragraphs may
+remember a code language. The topology capability leaves that presentation metadata
+outside its scope instead of incorrectly forbidding it; a positive compile
+contract preserves compatibility with this existing conversion behavior.
+
+Text-range and grid/boundary-selection algorithms now consume a lazy read view.
+The selection union distinguishes text, cells, a table boundary and whole blocks;
+projected block selections require source identities. Existing absent text-kind
+tags and snapshot encodings remain unchanged. Queries reuse their supplied read
+view instead of rebuilding the state-to-view wiring at every endpoint. The
+read-only types prevent consumers from mutating order or changing selection shape.
+
+`@cwhy/jade-core/types` exports this type vocabulary, with no runtime API added.
+The existing selection entry points still bind legacy state/projection code to
+checked query implementations; they do not pretend to be a fully typed public
+SDK. Whole-block capture, replacement planning, document projection, remaining
+commands and the session/admission layer still need migration. JS adapter files
+contain only the legacy wiring or explicitly unmigrated planning code; paired
+same-name JS bridges remain mechanically checked re-exports.
+
+Exact installed run `verify-Vt4UTc` passes the unchanged 4,960 contracts / 129 roots
+and 46 internal checks, including structural projection/oracle and independent
+Undo behavior. Workspace and installed-consumer compile contracts reject invalid
+leaf/container shapes, mixed selections, incomplete moves and public use of
+private restoration payloads. No new runtime test functions or per-shape units
+were added; no behavioral assertions were removed. The app consumes the vocabulary
+through a checked read-only restore algorithm, with its state adapter still JS.
+Codec 65 / wire 71 remain unchanged.
+
+## T2 — whole-block selection and movement planning (types.6)
+
+Whole-block capture and resolution now have checked implementations, including
+projected text selections that span several retained sources. A small
+`BlockSelectionView` exposes displayed membership without importing the full
+projection model or its storage ledgers. Endpoint membership and non-empty source
+checks guard the non-empty selection types; stale epochs/order/source sets remain
+runtime checks. The legacy public state entry point binds this view to the typed
+query rather than duplicating the algorithm.
+
+The move planner now consumes typed block selections and a narrow read/apply port.
+Its preview union distinguishes sibling roots/order/placement witnesses from
+converted-section commands. The result preserves a block selection and explicitly
+allows an unavailable move to produce no intent. Batches contain only structural
+placement commands; Up/Down is a closed vocabulary. The original intent/preview
+encodings and authority revalidation are preserved. Section-window validation and
+full model application remain explicit legacy dependencies, not declared checked
+by these ports.
+
+The host's typed block menu sees availability and returns the same controller
+lease. It cannot inspect the client/epoch internals through that interface.
+DOM IDs remain untrusted strings validated by the engine. Menu wording is separate
+from the typed block/item/list action keys. Runtime controller/session validation
+remains authoritative; this is not completion of the SDK migration.
+
+Exact artifact `verify-io5ZkU` passes all unchanged 4,960 contracts / 129 roots,
+46 internal checks, strict source and installed-consumer checks. All five demo
+checks pass. The existing 78 focused movement contracts pass. New shape checks
+are compile-only; no runtime tests or behavior assertions are added or removed.
+Full retained-document projection, remaining command planners, collaboration and
+host implementations still need migration. Codec 65 / wire 71 are unchanged.
+
+## T2 — displayed document and block-deletion planning (types.7)
+
+The lazy document reader is now a checked implementation. Its read port binds
+legacy conversion, stored-text/gap and language reducers without declaring those
+reducers migrated. Displayed nodes, source groups, parent membership, list markers
+and lazy text/cache metadata have explicit readonly types. A Body paragraph may
+still remember language metadata. The retained document schema remains unfinished.
+
+Displayed text now distinguishes owned character atoms from structural newline
+tokens. Converted paragraphs already use the latter at runtime; their boundary
+IDs are not CharacterIds. Selection slices preserve that distinction, so a future
+command cannot treat every displayed newline as a deletable stored character.
+No stored format, token representation, codec 65 or wire 71 changed.
+
+Whole-block deletion preview/planning now consumes a read/apply port and preserves
+the authority's witness type. A successful result contains either a caret or a
+block selection, never both. The retained-forest deletion/Undo reducer still owns
+validation and remains JS; the typed planner does not certify its witness schema.
+The app's language menu consumes presentation through a narrow read port and
+keeps entry, pending change and controller together in one open-popup state.
+
+Exact artifact `verify-aNpupJ` passes all unchanged 4,960 contracts / 129 roots,
+46 internal checks and strict source/installed-consumer types. All five demo
+checks pass after a fresh site build. The existing 181 focused block-deletion,
+conversion/selection and Cut contracts plus eight shared-text API checks pass;
+the latter retain lazy materialization and topology invalidation coverage.
+New token/result/port shape checks are compile-only. No runtime test functions or
+behavior assertions were added or removed. Full retained model, conversion
+reducers, remaining planners and session SDK still need migration.
+
+## T2 — table command targets, results and size controls (types.8)
+
+Table text context, row/column insertion, cell navigation and clear-cell planning
+now have checked implementations. Row and column insertion share one validated
+text-or-rectangle target lookup instead of duplicating focus-row/cell dispatch.
+Logical column IDs are distinct from tree-node IDs; row and column sides and
+one-cell navigation directions are closed vocabularies. Runtime checks still
+validate unknown input, regular geometry, epoch and destination membership.
+
+These table commands explicitly return a caret or a selection, and navigation
+can either move the selection without a mutation or insert the last-cell row.
+The result types do not pretend that all other commands follow the same shape:
+code indentation, for example, still carries both a selection and fallback gap.
+Clear-cell witnesses are transported with their authority type; retained
+row/column/clear reducers and operation/session wiring remain JS.
+
+The app size dialog now keeps its row/column target and corresponding controller
+lease in a discriminated union. A column commit cannot consume a row lease, and
+only row reset accepts null. Numeric bounds remain supplied by the engine;
+input drafts, peer invalidation and Undo keep their existing behavior.
+
+Exact `verify-d4LXT8` passes all unchanged 4,960 contracts / 129 roots, 46 internal
+checks and strict source/installed-consumer types. The 113 focused table-navigation,
+row/column-insertion and cell-clear contracts pass. Five demo checks pass after a
+fresh build. New shape guarantees use compile contracts; no permanent runtime
+tests or behavioral assertions were added or removed. The app ran its existing
+26 live browser scenarios plus three temporary QA cases for row size lifecycle,
+peer invalidation and narrow numeric entry. The migration remains partial.
+Codec 65 / wire 71 and accepted command formats are unchanged.
+
+## T2 — retained table identities and lifecycle (types.9)
+
+Row/column insertion and their private Undo/Redo reducers now have checked
+implementations in `table-row-lifecycle.ts` and `table-column-lifecycle.ts`.
+`table-state.ts` defines their narrow retained-state and copy-on-write capability.
+A table either has neither column registry field or both its order and registry;
+logical columns, document blocks and text replicas have distinct identities.
+Row and column commands/inverses are separate unions. This is not a declaration
+that the entire stored document schema or session SDK is already checked.
+
+The axes share one retirement/restoration implementation for nodes, replicas and
+retained anchors. Their dependency rules deliberately remain different: row Undo
+compares original text identities, whereas column Undo follows the current empty
+replicas behind its retained manifest. The existing style/language-normalization
+adapters remain explicit JS ports. Identity string formats, manifests, persistence,
+concurrent insertion and conditional Undo semantics are preserved.
+
+Eight invalid internal constructions are compile contracts, not new runtime unit
+tests. Existing malformed-input, concurrency, restored-replica, movement-dependency
+and Undo assertions remain. No runtime tests or behavioral assertions are removed.
+Codec 65 / wire 71 are unchanged. Exact package and app qualification is recorded
+in STATUS.md and the application's TYPESCRIPT-MIGRATION.md after verification.
+
+## T2 — table sizing and formatting ownership (types.10)
+
+Row/column resize witnesses, admission, execution and retained-owner validation
+now have checked implementations in `table-size-model.ts`. The commands use
+separate row/column witnesses and inverse shapes. A row reset accepts null; a
+column width edit requires a number. Column snapshots retain a nonempty set of
+cells, each carrying exactly one width or the original absent width.
+
+`table-format-model.ts` checks the formatting executor, validators and contribution
+ledger. Header and cell patches are mutually exclusive and nonempty. Each history
+entry ties its property to its allowed value. Header/cell histories share the
+ledger projection and add/toggle implementation; node-specific materialization
+preserves absent versus explicit-null defaults and accepted property order.
+The grid reachability and structural language-normalization adapters remain JS;
+the algorithms underneath are checked. These are capabilities, not a claim that
+the complete persisted schema or session SDK is migrated.
+
+The app numeric-size view now derives its preview values from the exported engine
+witness types. Positive installed-consumer assignments check that actual engine
+witnesses satisfy that presentation port; the app does not redeclare width shapes.
+
+Ten new invalid-construction obligations are compile checks, with no new permanent
+runtime unit tests or deleted behavior assertions. The unchanged 138 focused
+resize/presentation/style-paste tests pass. A one-time differential probe ran 300
+schedules / 1,800 comparisons against the prior JS executors: state and inverse JSON
+match exactly, including absent/null defaults, reordered saved ledger keys,
+independent formatting Undo and size restoration. Codec 65 / wire 71 are unchanged.
+Exact package/app qualification is recorded in STATUS.md and the app migration log.
+
+## Test responsibilities — December 4 decision
+
+Use types to make invalid internal constructions unrepresentable and reduce
+redundant unit assertions as their implementations and consumers are migrated.
+Do not add a runtime unit test for each statically forbidden field combination,
+nullability case or exhaustive variant branch. Prefer a small installed-consumer
+compile contract for the public guarantee and let ordinary source checking cover
+internal callers. No broad `any`, suppress-all directives or unchecked casts may
+stand in for that guarantee.
+
+Retain runtime evidence at JSON, clipboard, network and persistence boundaries:
+unknown data and JavaScript consumers do not obey TypeScript. Keep tests of text,
+ordering, ownership, Undo, concurrency, rollback, caching, escaping, recovery and
+performance. Finite enums cannot prove those behaviors. Regression witnesses and
+behavioral oracles must not be removed merely because their functions are typed.
+
+For each removal record the responsibility and its replacement. Do not shrink
+reported counts by merging test names while executing the same cases. In this
+slice no new runtime unit tests are added; the new content-shape obligations are
+compile contracts. The host replaces two repeated single-paragraph assertions
+with its readonly one-paragraph return type and a compile-time contract. Its
+content/order/privacy tests remain. Further reductions need a concrete duplicate
+or compiler-enforced obligation, not a numerical quota.
+
+## Remaining stages and exit gates
+
+All stages are implementation-owned and remain open until their evidence passes.
+The host's private audit register tracks the corresponding product obligations.
+
+| Stage | Work | Exit gate |
+| --- | --- | --- |
+| T1 | Compiler/build/package boundary and protocol | Strict source and installed-consumer type checks; unchanged runtime/replay tests; host consumes the exact artifacts |
+| T2 | Core identities, document/read views, intents/results and admission | Typed implementations with discriminated unions/exhaustiveness, no broad `any` facade; existing ownership/anchor/storage contracts pass |
+| T3 | Collaboration and deliberate public session ports | Typed receipt/outbox/recovery lifecycles; migrate host field reads to reviewed public operations; preserve uncertain delivery and revocation behavior |
+| T4 | Browser, testkit and host modules | Strict DOM/selection/composition/lifecycle types and typed application boundaries, without framework or document-model redesign |
+| T5 | Complete checking and retire temporary bridges | Every runtime source in the approved scope checked; no `ts-nocheck` escape; typed consumer tests, ordinary regression and relevant platform/performance qualification |
+
+Do not rename all files and suppress errors, handwrite declarations that hide an
+unchecked implementation, or weaken behavioral assertions to complete a stage.
+Maintain a visible list of remaining JS modules. Build and type checking are
+required before direct runtime tests that consume generated output. Use
+`npm run typecheck`, `npm test` and `npm run pack:local`; generated output is not
+a second hand-maintained source tree.
+
+The package version changes for the build/distribution boundary. Document codec 65
+and wire 71 remain unchanged; no retained document or retry payload is migrated by
+this work. A future type-driven semantic correction must be reviewed separately.
+
+First-stage local evidence: exact `verify-qUBdPY` passes 4,960 runtime contracts,
+40 internal checks and both workspace/installed-consumer strict type checks.
+These do not qualify unconverted modules.
+
+The static demo also builds the typed sources and resolves runtime export targets
+separately from declaration targets. PR CI builds and tests the Pages output,
+including a runtime import of the emitted protocol, so engine-only checks cannot
+miss a broken demo import map.

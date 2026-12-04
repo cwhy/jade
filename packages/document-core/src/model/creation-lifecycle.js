@@ -1,4 +1,7 @@
+import {syncDisplayHolds,validateDisplayHolds} from './display-slot.js';
 // SPDX-License-Identifier: MPL-2.0
+import {resolveContainerHome} from './container-home.js';
+import {validateContainerRecord} from "./container-edge.js";
 import {resolveSourceEdge,validateSourceEdgeHold,sameSourceBoundary,syncSourceEdgeHold} from "./source-edge.js";
 import { retainedParagraphParent } from "./paragraph-exit.js";
 import { creationExtent } from "./creation-extent.js";
@@ -131,7 +134,7 @@ export function attachCreation(state, r, host) {
   let parent = state.nodes[r.parent],
     children = [...parent.children];
   if (leafCreation(r)) {
-    let anchor = state.nodes[r.boundary.sourceEdge ? resolveSourceEdge(state,r.boundary.sourceEdge,r.boundary.side) : r.boundary.anchor];
+    let anchor = state.nodes[r.boundary.containerEdge ? r.boundary.containerEdge.scope : r.boundary.sourceEdge ? resolveSourceEdge(state,r.boundary.sourceEdge,r.boundary.side) : r.boundary.anchor];
     const prerequisite = state.creations[anchor?.creation];
     if (
       !anchor?.live &&
@@ -151,8 +154,15 @@ export function attachCreation(state, r, host) {
       parent = state.nodes[r.parent];
       children = [...parent.children];
     }
-    if (!anchor?.live || !children.includes(anchor.id))
-      throw host.fail("Paragraph boundary is unavailable");
+    if (!anchor?.live || !children.includes(anchor.id)) {
+      const edge=r.boundary.containerEdge,home=edge?.slot?.home;
+      const position=home&&resolveContainerHome(state,edge.scope,home);
+      if(!position||home.parent!==parent.id)throw host.fail("Paragraph boundary is unavailable");
+      // The source list has left this parent. The independent birth still
+      // belongs here; the shared projection supplies its stable visible gap.
+      const at=position.target?children.indexOf(position.target)+(position.side==='after'?1:0):position.gap==='start'?0:children.length;
+      children.splice(at,0,...roots);host.write("nodes")[parent.id]={...parent,children};return;
+    }
     const peers = Object.values(state.creations)
       .filter(
         (other) =>
@@ -230,6 +240,7 @@ export function reconcileCreationContent(state, id, host) {
   requireScope(state, r, host.fail);
   if (desired) {
     syncSourceEdgeHold(state,r,true,host);
+    syncDisplayHolds(state,state.creations[id],true,host);
     r=state.creations[id];
     for (const key of r.members) setVisibility(state, key, true, host);
     if (!leafCreation(r))
@@ -397,6 +408,7 @@ export function projectCreations(state, host) {
     if (keep.size) attachCreation(state, r, host);
     else detach(state, r, host);
     syncSourceEdgeHold(state,state.creations[r.id],keep.size>0,host);
+    syncDisplayHolds(state,state.creations[r.id],keep.size>0,host);
   }
 }
 export function validateCreations(state) {
@@ -428,6 +440,8 @@ export function validateCreations(state) {
     )
       throw Error("Invalid paragraph creation ownership");
     validateSourceEdgeHold(state,r);
+    validateDisplayHolds(state,r,validateSourceEdgeHold);
+    validateContainerRecord(state,r);
     if (
       r.members.some(
         (id) => state.nodes[id].creationHidden && state.nodes[id].live,

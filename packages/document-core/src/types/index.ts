@@ -1,0 +1,74 @@
+// SPDX-License-Identifier: MPL-2.0
+// Public type vocabulary for migrated capabilities, not a complete storage or SDK declaration.
+export type {
+  BlockId,
+  ColumnId,
+  ReplicaId,
+  CharacterId,
+  Atom,
+} from "./text.js";
+export type {
+  DocumentTopologyNode,
+  ContainerNode,
+  TextNode,
+  DocumentTopology,
+  DocumentReadView,
+  BlockSelectionView,
+} from "./document.js";
+export type {
+  StableGap,
+  TextPoint,
+  RangeSlice,
+  TextSelection,
+  CellSelection,
+  BoundarySelection,
+  BlockSelection,
+  EditorSelection,
+} from "./selection.js";
+export type { TreeCommand } from "./commands.js";
+export type {
+  MoveDirection,
+  MoveAvailability,
+  BlockMoveCommand,
+  BlockMovePreview,
+  BlockMovePlan,
+} from "./movement.js";
+
+export type {
+  DisplayToken,
+  DisplayBoundary,
+  ListMarker,
+  DocumentViewNode,
+  DisplayGroup,
+  LogicalDocumentView,
+} from "./read-view.js";
+export type {
+  BlockDeletePreview,
+  BlockDeleteCommand,
+  BlockDeletePlan,
+} from "./deletion.js";
+
+export type {
+  TableEditSelection,
+  RowSide,
+  ColumnSide,
+  CellDirection,
+  InsertRowCommand,
+  InsertColumnCommand,
+  ClearCellsCommand,
+  CaretCommandPlan,
+  SelectionCommandPlan,
+  CellNavigationPlan,
+} from "./table-commands.js";
+
+export type {
+  RowSizeWitness,
+  ColumnSizeValue,
+  ColumnSizeWitness,
+  ResizeRowCommand,
+  ResizeColumnCommand,
+  CellStylePatch,
+  HeaderStylePatch,
+  TableStylePatch,
+  FormatTableCommand,
+} from "./table-appearance.js";

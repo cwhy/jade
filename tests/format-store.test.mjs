@@ -62,3 +62,84 @@ test("identical histories coalesce despite distinct object identities", () => {
   assert.deepEqual(s.spans, [{ run: "run", from: 0, length: 40000, value: 0 }]);
   assert.ok(JSON.stringify(s).length < 300);
 });
+
+test("validation preserves legacy marks and invalidates certificates when backing runs change", async () => {
+  const { validateFormats } = await import(
+    "../packages/document-core/src/text/format-store.js"
+  );
+  const { contribute, activate, visible } = await import(
+    "../packages/document-core/src/text/formatting-contributions.js"
+  );
+  const legacyMark = {
+    type: "highlight",
+    color: "#ff0",
+    legacy: { source: "fixture" },
+  };
+  const baseline = { base: [legacyMark], layers: [] };
+  const yellow = contribute(baseline, [], "a:1", "highlight", {
+    type: "highlight",
+    attrs: { color: "#ffff00" },
+  });
+  const blue = contribute(yellow, [], "b:1", "highlight", {
+    type: "highlight",
+    attrs: { color: "#0000ff" },
+  });
+  assert.deepEqual(visible(activate(blue, "a:1", false)), [
+    blue.layers[1].value,
+  ]);
+  assert.deepEqual(
+    visible(activate(activate(blue, "a:1", false), "b:1", false)),
+    [legacyMark],
+  );
+  const store = immutable(
+    updateFormats(
+      {},
+      new Map([
+        ["run:0", blue],
+        ["run:1", blue],
+      ]),
+    ),
+  );
+  const run = immutable({ chars: ["a", "b"], formats: [] });
+  const before = JSON.stringify(store);
+  validateFormats({ formats: store, runs: { run } });
+  validateFormats({ formats: store, runs: { run } });
+  assert.throws(
+    () =>
+      validateFormats({
+        formats: store,
+        runs: { run: immutable({ chars: ["a"], formats: [] }) },
+      }),
+    /Invalid formatting span/,
+  );
+  assert.equal(JSON.stringify(store), before);
+  for (const mutate of [
+    (s) => {
+      s.values[0].layers.push({ ...s.values[0].layers[0] });
+    },
+    (s) => {
+      s.values[0].layers[0].active = "false";
+    },
+    (s) => {
+      s.values[0].base = [null];
+    },
+    (s) => {
+      s.spans[0].value = 1;
+    },
+    (s) => {
+      s.spans.push({ ...s.spans[0] });
+    },
+  ]) {
+    const invalid = structuredClone(store);
+    mutate(invalid);
+    assert.throws(() => validateFormats({ formats: invalid, runs: { run } }));
+  }
+  // The immutable root alone must not authorize caching mutable nested history.
+  const shallow = Object.freeze(structuredClone(store));
+  validateFormats({ formats: shallow, runs: { run } });
+  shallow.values[0].layers[0].active = "false";
+  assert.throws(
+    () => validateFormats({ formats: shallow, runs: { run } }),
+    /Invalid formatting contribution/,
+  );
+});

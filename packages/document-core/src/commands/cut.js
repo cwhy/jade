@@ -1,3 +1,5 @@
+import { previewBlockDelete, planDeleteBlocks } from "./block-deletion.js";
+import { copyBlocks } from "./copy.js";
 // SPDX-License-Identifier: MPL-2.0
 import { selectionStructure } from "../selection/structure.js";
 import { resolveCellRange } from "../selection/grid.js";
@@ -14,6 +16,11 @@ import { planReplace } from "./replace.js";
 // A Cut lease is local command state, never a durable operation. Capture the
 // transferable content before the clipboard write; revalidate before removal.
 export function previewCut(state, selection) {
+  if (selection?.kind === "blocks")
+    return {
+      ...previewBlockDelete(state, selection),
+      ...copyBlocks(state, selection),
+    };
   if (selection?.kind === "cells") {
     const range = resolveCellRange(state, selection);
     return {
@@ -54,6 +61,8 @@ export function previewCut(state, selection) {
 export function planCut(state, preview, op) {
   if (preview?.version !== 1)
     throw new ReviewRequired("Cut selection is unavailable");
+  if (preview.kind === "blocks")
+    return planDeleteBlocks(state, preview.range, op, { preview });
   if (preview.kind === "cells") {
     validateClearRequest(state, preview);
     return planClearCells(state, preview.range, op);
