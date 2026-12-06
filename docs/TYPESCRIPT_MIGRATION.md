@@ -297,6 +297,32 @@ with its readonly one-paragraph return type and a compile-time contract. Its
 content/order/privacy tests remain. Further reductions need a concrete duplicate
 or compiler-enforced obligation, not a numerical quota.
 
+## T2 — cell replacement and rich paste (December 6, partial)
+
+Types.11 moves cell content witnesses, retained snapshots, clear/paste admission,
+retirement/restoration and rich-cell construction into four checked modules.
+Snapshots and review witnesses have separate types; a restore command requires
+both, plus its retirement owner. A style/content Undo batch must end in content
+restoration. The writable host restricts collection names and values. Normalized
+clipboard nodes use an exhaustive variant switch; retained nodes preserve their
+extra metadata and remembered language rather than being cast to clipboard shapes.
+
+Cell replacement shares one lifecycle for Clear, Paste, Undo and Redo. Image
+completion, presentation provenance and table-style ownership enter through narrow
+ports. The full-command hidden-content guard/cache and legacy media/source adapters
+remain JS. These capability types do not claim to be the complete stored schema.
+The paired JS module bridges only re-export the emitted implementation.
+
+Ten invalid constructions now fail compilation: wrong selection/witness/fragment,
+invalid normalized Body language, witness-as-snapshot, incomplete restoration batch,
+mutable retained snapshots and writes into the wrong collection. No permanent
+runtime tests were added or removed. The 135 existing focused clear/paste/style/
+expansion/media checks pass. A one-time 120-schedule / 720-comparison probe retained
+byte-identical state, inverse and witness JSON against the previous JS lifecycle,
+including pending-image completion before Undo, nested lists/code, v1/v2 styles,
+repeated Undo/Redo and retained metadata. Full package evidence is in STATUS.md.
+Codec 65 and wire 71 remain unchanged. Complete command/session contracts remain open.
+
 ## Remaining stages and exit gates
 
 All stages are implementation-owned and remain open until their evidence passes.

@@ -45,3 +45,10 @@ export interface SelectionCommandPlan<S, I, R> {
 export type CellNavigationPlan<S> =
   | CaretCommandPlan<S, InsertRowCommand>
   | SelectionCommandPlan<S, null, TextSelection | BoundarySelection>;
+
+export interface PasteCellsCommand<W> {
+  readonly kind: "pasteCells";
+  readonly range: CellSelection;
+  readonly witness: W;
+  readonly fragment: import("./content.js").GridFragment;
+}

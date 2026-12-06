@@ -56,6 +56,7 @@ export type {
   InsertRowCommand,
   InsertColumnCommand,
   ClearCellsCommand,
+  PasteCellsCommand,
   CaretCommandPlan,
   SelectionCommandPlan,
   CellNavigationPlan,
