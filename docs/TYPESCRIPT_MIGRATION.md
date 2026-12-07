@@ -678,6 +678,27 @@ The 288 focused checks pass; probes match 432 exact whole-item/list plans and re
 states, including prefixed retained-cut holds, plus the unchanged 1,512 paragraph-exit
 comparisons. Codec 65 and wire 71 are unchanged.
 
+## T2 continued — retained placement paths and projection
+
+Accepted creation placements now have checked record, override and projection
+contracts. Every record identifies exactly one creation; whole-item moves and
+paragraph exits have different metadata. Only paragraph exits require a retained
+destination and boundary inverse. Cached structural inverses remain recursive so
+nested retained batches are preserved rather than narrowed to current flat output.
+
+Ordering, subject identity, required predecessor paths, suspension, resumption and
+boundary-path selection now use checked implementations. Projection execution can
+only apply structural plans/inverses and update the placement registry. Inactive
+predecessors remain dependencies when required by a later active move. The generic
+command filter stays a small JS adapter until the complete intent union is migrated;
+creation registration and full lifecycle admission remain open.
+
+Five shape/port/readonly obligations use compile checks; no runtime cases were
+added or removed. The existing import regression covers twenty-three entry points.
+The 160 focused checks pass. One-time probes match 1,432 exact outcomes for predecessor ordering, overrides,
+boundary queries and suspension/resumption, including nested inverse caches. Codec 65
+and wire 71 are unchanged.
+
 ## Remaining stages and exit gates
 
 All stages are implementation-owned and remain open until their evidence passes.

@@ -48,7 +48,7 @@ export interface CreationQueryState {
       {
         readonly creations: readonly string[];
         readonly intent: { readonly kind: string };
-        readonly destination: BlockId;
+        readonly destination?: BlockId;
       }
     >
   >;

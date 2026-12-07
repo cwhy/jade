@@ -23,6 +23,8 @@ test("retained-content adapters initialize from model, grid and placement entry 
     "model/structural-plan.js",
     "model/item-placement.js",
     "model/commands.js",
+    "model/creation-placement-model.js",
+    "model/creation-placement-projection.js",
     "model/container-slot.js",
     "model/container-extent.js",
     "model/retained-source-spans.js",

@@ -1,0 +1,80 @@
+// SPDX-License-Identifier: MPL-2.0
+import type { BlockId } from "../types/text.js";
+import type { StructuralCommandBatch, TreeInverse } from "../types/commands.js";
+import type { StableGap, TextPoint } from "../types/selection.js";
+import type {
+  CreatedParagraphExit,
+  ParagraphExitState,
+} from "./paragraph-exit-state.js";
+import type { CreatedItemMove } from "./item-placement.js";
+import type {
+  BoundaryActive,
+  HoldBoundary,
+  BoundaryHoldActive,
+} from "./boundary-retention-state.js";
+export type PlacementInverse =
+  | TreeInverse
+  | {
+      readonly kind: "batch";
+      readonly intents: readonly PlacementInverse[];
+    };
+interface PlacementRecordBase {
+  readonly id: string;
+  readonly creations: readonly [string];
+  readonly acceptedAt: number;
+  readonly active: boolean;
+  readonly projected: boolean;
+  readonly predecessor: string | null;
+  readonly inverse: PlacementInverse;
+}
+export type CreationPlacementRecord = PlacementRecordBase &
+  (
+    | {
+        readonly intent: CreatedParagraphExit;
+        readonly destination: BlockId;
+        readonly boundaryInverse: BoundaryHoldActive | null;
+      }
+    | {
+        readonly intent: CreatedItemMove;
+        readonly destination?: never;
+        readonly boundaryInverse?: never;
+      }
+  );
+export interface CreationPlacementRegistry {
+  readonly creationPlacements: Readonly<
+    Record<string, CreationPlacementRecord>
+  >;
+}
+export interface CreationProjectionState
+  extends ParagraphExitState,
+    CreationPlacementRegistry {
+  readonly creationPlacements: CreationPlacementRegistry["creationPlacements"];
+}
+export interface PlacementSubject {
+  readonly creations: readonly [string];
+  readonly intent?:
+    | { readonly kind: "creationParagraphExit"; readonly root: BlockId }
+    | { readonly kind: "creationItemMove" };
+}
+export type PlacementOverride = { readonly basis: string | null } & (
+  | { readonly subject: string; readonly creation?: string }
+  | { readonly subject?: never; readonly creation: string }
+);
+export interface CreationProjectionHost {
+  fail(message: string): Error;
+  execute(
+    intent: StructuralCommandBatch | PlacementInverse,
+    action: string,
+  ): PlacementInverse;
+  write(key: "creationPlacements"): Record<string, CreationPlacementRecord>;
+}
+export type PlacementBoundaryIntent =
+  | {
+      readonly kind: "listEnter";
+      readonly at: StableGap;
+      readonly family?: never;
+    }
+  | ((BoundaryActive | HoldBoundary | BoundaryHoldActive) & {
+      readonly at?: never;
+    });
+export type ResolvePlacementGap = (gap: StableGap) => TextPoint;
