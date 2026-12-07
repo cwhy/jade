@@ -53,8 +53,8 @@ export interface CreationQueryState {
     >
   >;
 }
-export interface CreationExtent {
-  readonly f: CreationFamily | null;
+export interface CreationExtent<Family extends CreationFamily = CreationFamily> {
+  readonly f: Family | null;
   readonly roots: readonly BlockId[];
   readonly members: readonly BlockId[];
   readonly children: readonly BlockId[];

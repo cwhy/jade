@@ -1,24 +1,26 @@
 # Current draft status — December 8, 2026
 
 Jade remains an experimental prototype toward the agreed behavior and architecture.
-Current draft package: `0.1.0-experiment.types.132`, document codec **65**, wire **71**.
+Current draft package: `0.1.0-experiment.types.133`, document codec **65**, wire **71**.
 This stage does not change the persisted representation, rewrite receipts, merge
 the draft PR or deploy a host application.
 
 ## Latest verified checkpoint
 
-Exact installed artifact `verify-LUBC3w` passes 4,952 contracts / 129 roots,
-48 internal checks, strict workspace/installed-consumer types, 125 import
-initialization paths and five demo checks. All 277 focused checks pass. Attached-paste
-publication/shared registration preserve 378 direct comparison schedules; 147 paste
-and six adjacent Undo/Redo schedules preserve 846 validated checkpoints. The publisher
-removes unused manifest allocation and retains pending upload, source/content
-ownership and nested-registration sequencing. Source preparation remains an explicit
-JS boundary; these types do not certify every saved creation or tombstone schema.
-Stored-record and flow-family mutation remain compile-checked; readonly projection
-preserves branded IDs. The preceding admission repair adds one corruption matrix for
-untrusted checkpoints; all its assertions remain. Package versions are experimental
-checkpoints, not deployed application upgrades.
+Exact installed artifact `verify-zxpZQo` passes 4,952 contracts / 129 roots,
+48 internal checks, strict workspace/installed-consumer types, 127 import
+initialization paths and five demo checks. The retained creation projector and
+shared changed-key query now have checked implementations. A 53-schedule direct
+comparison preserves serialized state, ordered writes and identity behavior,
+including immutable cache shortcuts, mutable fallback, legacy boundary metadata,
+reverse dependencies and current-record changes during replay. Three malformed
+fixtures retain failure with explicit conflicts instead of incidental TypeErrors.
+
+The projector reuses typed restoration/geometry/hold helpers, creates its content
+adapter lazily and removes redundant intermediate arrays. Readonly input and
+opaque replay pairing are compile-checked; no runtime shape test was added.
+Preflight/source preparation and full saved-state typing remain explicit gaps.
+These experimental package checkpoints are not deployed application upgrades.
 
 Conversion capture, admission, retained ownership queries, display planning,
 numbering and owned effects now have checked implementations. Legacy graph readers
@@ -33,6 +35,11 @@ are historical evidence, not the current checkpoint; the migration log records
 the subsequent slices in order.
 
 ## Qualified local scope
+
+- Retained creation projection is typed, including affected-record selection,
+  immutable-only dependency caching and contribution-preserving visibility.
+  Predecessor ownership remains with the draft adapter. Generic extent queries
+  preserve the supplied family's cut types; readonly inputs stay readonly.
 
 - Attached-paste publication and birth registration are typed. Adjacent and pasted
   births share actual ownership writes, pending registration precedes nested text

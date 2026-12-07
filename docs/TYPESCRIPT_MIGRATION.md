@@ -2742,3 +2742,38 @@ strict workspace/installed-consumer types, 125 initialization paths and five dem
 checks. All 277 focused checks pass. New grammar/write obligations are compile-only,
 with no added runtime shape tests. Codec 65 / wire 71 unchanged. Source cutting,
 remaining projection and broader migration are still unfinished.
+
+
+## types.133 — retained creation projection
+
+The actual projector, affected-creation query and immutable dependency cache now
+live in checked TypeScript. The shared changed-key helper has one typed body.
+Draft predecessor ownership remains in the legacy adapter. Restoration, geometry,
+visibility and hold helpers are reused, and the content host is created lazily.
+The extent query preserves the supplied family's cut type rather than widening
+it; this does not promise deep readonly for an explicitly mutable caller input.
+
+The extraction removes a redundant array copy before reversing a fresh private
+result and avoids intermediate deduplication/filter arrays. It retains the
+transitively immutable cache certificate, three table-identity shortcut gates,
+old/new replica owners, old container boundary metadata, child-first processing,
+text/language/cut/dependent retention and destructive/scope guards. Current records
+are read again after reconciliation and each hold stage; COW acquisition order is
+unchanged. Inactive generated-list tombstones remain distinct from birth hiding.
+
+Direct comparison against `3a13123` passes 53 schedules, with five sealed
+shortcuts, 16 mutable fallbacks, three legacy boundary dependencies, nine nested
+record-change schedules and six COW acquisition replacements. State, ordered
+writes and identity behavior match. Sealed map enumeration is [1, 0] across two
+reads; mutable maps remain [2, 2] and observe changed dependencies. Three malformed
+fixtures preserve state/write failure while replacing incidental TypeErrors with
+explicit conflicts. Projection still requires existing root children; reconstruction
+belongs to content restoration, not a silent repair in this path.
+
+Exact artifact `verify-zxpZQo` passes 4,952 contracts / 129 roots, 48 internal checks,
+strict workspace/installed-consumer types, 127 initialization paths and five demo
+checks. The focused contract subset was not rerun separately after the full suite.
+Readonly node/layout/cut and incompatible replay obligations are compile checks;
+no runtime shape cases were added or removed. Codec 65 / wire 71 unchanged.
+Preflight, source preparation, full persisted schemas and wider migration remain
+open. The preceding types.132 engine CI `47898997284` passed.

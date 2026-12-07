@@ -15,11 +15,13 @@ import type {
   CreationProseOwner,
   WrapperRestoration,
 } from "./creation-query-state.js";
-export function creationExtent(
-  state: Pick<CreationQueryState, "nodes" | "listFamilies">,
+export function creationExtent<Family extends CreationFamily>(
+  state: Pick<CreationQueryState, "nodes"> & {
+    readonly listFamilies: Readonly<Record<string, Family>>;
+  },
   r: CreationExtentRecord,
   fail: (message: string) => Error,
-): CreationExtent {
+): CreationExtent<Family> {
   const fs = Object.values(state.listFamilies).filter((f) =>
     r.members.includes(f.source),
   );

@@ -6,38 +6,31 @@ import { executeCreationActivity } from "./creation-activity.js";
 import { boundaryHoldHost } from "./boundary-hold-host.js";
 import { reconcileCreationContent as reconcileContent } from "./creation-content.js";
 import { reconcileCreationSource } from "./creation-source.js";
+import { projectCreations as project } from "./creation-projector.js";
 import {
   attachCreation,
-  detachCreation as detach,
   isLeafCreation as leafCreation,
 } from "./creation-geometry.js";
 import {
   heldCreation, reviewCreationScope as requireScope, reviewRetainedCreationPlacement,
 } from "./creation-queries.js";
 import { setCreationVisibility as setVisibility } from "./creation-visibility.js";
-import { contentRetirement } from "./retained-access.js";
-import {syncDisplayHolds,validateDisplayHolds} from './display-slot.js';
+import { validateDisplayHolds } from "./display-slot.js";
 // SPDX-License-Identifier: MPL-2.0
 import {validateContainerRecord} from "./container-edge.js";
-import {validateSourceEdgeHold,syncSourceEdgeHold} from "./source-edge.js";
+import { validateSourceEdgeHold } from "./source-edge.js";
 import { creationExtent } from "./creation-extent.js";
 // Isolated creation-ownership experiment. A birth can be inactive while text
 // from an independent operation still needs a minimal grammatical container.
 import { predecessor } from "./draft.js";
-import { changedKeys } from "./changed-keys.js";
 import { isImmutable } from "./immutable.js";
 const checkedCreations = new WeakMap();
-const dependencyCache = new WeakMap();
-const sameIds = (a, b) =>
-  a.length === b.length && a.every((id, i) => id === b[i]);
-const blocked = (n) =>
-  !n || contentRetirement(n);
 const topology = creationExtent;
 export { attachCreation, reviveCreationBoundary } from "./creation-geometry.js";
 // Canonical activation is distinct from materialized source and content state.
 export { heldCreation } from "./creation-queries.js";
-export function reconcileCreationContent(state, id, host) {
-  reconcileContent(state, id, {
+function contentHost(state, host) {
+  return {
     get action() {
       return host.action;
     },
@@ -45,7 +38,10 @@ export function reconcileCreationContent(state, id, host) {
     write: (field) => host.write(field),
     holdHost: () => boundaryHoldHost(state, host),
     replayContent: (inverse, action) => host.execute(inverse, action),
-  });
+  };
+}
+export function reconcileCreationContent(state, id, host) {
+  reconcileContent(state, id, contentHost(state, host));
 }
 export function executeCreationActive(state, intent, action, host) {
   return executeCreationActivity(state, intent, action, {
@@ -90,96 +86,8 @@ export function prepareCreationTarget(state, intent, host) {
     host.write("nodes")[r.root] = { ...state.nodes[r.root], children };
   attachCreation(state, r, host);
 }
-function affectedCreations(state) {
-  const base = predecessor(state);
-  // With unchanged topology and birth/cut ownership, only a replica whose text
-  // changed can alter dependent visibility. Immutable identities prove this;
-  // decoded/mutable states or any structural change use the complete fallback.
-  if (
-    base &&
-    isImmutable(base) &&
-    state.nodes === base.nodes &&
-    state.creations === base.creations &&
-    state.listFamilies === base.listFamilies
-  ) {
-    const ids = new Set();
-    for (const key of changedKeys(base.replicas, state.replicas)) {
-      for (const replica of [base.replicas[key], state.replicas[key]]) {
-        const id = state.nodes[replica?.owner]?.creation;
-        if (id) ids.add(id);
-      }
-    }
-    return [...ids].map((id) => state.creations[id]).filter(Boolean);
-  }
-  return Object.values(state.creations || {});
-}
-function boundaryDependencies(creations) {
-  const cached = dependencyCache.get(creations);
-  if (cached) return cached;
-  const dependents = new Map();
-  for (const dependent of Object.values(creations)) {
-    const anchor = dependent.boundary?.anchor;
-    if (!anchor) continue;
-    if (!dependents.has(anchor)) dependents.set(anchor, []);
-    dependents.get(anchor).push(dependent.root);
-  }
-  if (isImmutable(creations)) dependencyCache.set(creations, dependents);
-  return dependents;
-}
 export function projectCreations(state, host) {
-  const dependents = boundaryDependencies(state.creations);
-  // Boundary dependencies point only to earlier births. Resolve children first
-  // so Undo of the last dependent hides its now-unneeded anchor in this pass.
-  for (let r of affectedCreations(state).slice().reverse()) {
-    if (r.contentApplied !== (r.active || heldCreation(r)))
-      reconcileCreationContent(state, r.id, host);
-    r = state.creations[r.id];
-    if (r.active || heldCreation(r)) continue;
-    // Destructive operations own their retirement; this projector never revives
-    // their contents or rewrites their cell/row ownership tokens.
-    if (
-      !state.nodes[r.scope]?.live ||
-      (state.nodes[r.scope].clearOwner ?? null) !== r.clearOwner ||
-      r.members.some((id) => blocked(state.nodes[id]))
-    )
-      continue;
-    requireScope(state, r, host.fail);
-    const { f, members, children, cutMembers } = topology(state, r, host.fail);
-    const keep = new Set(
-      members.filter((id) => {
-        const n = state.nodes[id];
-        return (
-          (n.text && state.replicas[n.text].length > 0) ||
-          (n.type === "code" &&
-            n.codeLanguages?.layers.some((layer) => layer.active)) ||
-          (dependents.get(id) || []).some((root) => state.nodes[root]?.live)
-        );
-      }),
-    );
-    const cuts = f && Object.values(f.cuts).some((c) => c.active);
-    if (cuts) for (const id of cutMembers) keep.add(id);
-    if (keep.size) {
-      keep.add(r.root);
-      if (children[0]) keep.add(children[0]);
-    }
-    for (const id of members) {
-      const n = state.nodes[id];
-      if (n.creation !== r.id)
-        host.write("nodes")[id] = { ...n, creation: r.id };
-      // Inactive generated child lists are ordinary family tombstones, not birth
-      // nodes. Do not give them a different retirement/activation lifecycle.
-      if (id === f?.childList && !n.live && !keep.has(id)) continue;
-      setVisibility(state, id, keep.has(id), host);
-    }
-    const visibleChildren = children.filter((id) => keep.has(id)),
-      root = state.nodes[r.root];
-    if (!leafCreation(r) && !sameIds(root.children, visibleChildren))
-      host.write("nodes")[r.root] = { ...root, children: visibleChildren };
-    if (keep.size) attachCreation(state, r, host);
-    else detach(state, r, host);
-    syncSourceEdgeHold(state,state.creations[r.id],keep.size>0,host);
-    syncDisplayHolds(state,state.creations[r.id],keep.size>0,host);
-  }
+  project(state, predecessor(state), host, contentHost);
 }
 const creationOwnershipReview = {
   sourceEdge: validateSourceEdgeHold,

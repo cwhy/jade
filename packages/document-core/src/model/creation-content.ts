@@ -61,7 +61,7 @@ export type CreationContentHost<Inverse extends NonNullable<unknown>> =
     write(field: "creations"): Record<string, CreationContentRecord<Inverse>>;
   };
 
-function currentCreation<Inverse extends NonNullable<unknown>>(
+export function currentCreation<Inverse extends NonNullable<unknown>>(
   state: Pick<CreationContentState<Inverse>, "creations">,
   id: string,
   fail: CreationGeometryHost["fail"],
