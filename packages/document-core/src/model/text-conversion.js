@@ -156,18 +156,19 @@ export function captureConversion(
   }
   if (origins) {
     origins = subsetOrigins(origins, windows);
-    if (Array.isArray(basis))
+    if (Array.isArray(basis) && basis.length) {
+      const scopes = new Set(originScopes({ origins })),
+        stored = ledger(state);
       basis = basis.filter((id) =>
-        originScopes({ origins }).includes(
-          ledger(state).find((e) => e.id === id)?.scope,
-        ),
+        scopes.has(stored.find((entry) => entry.id === id)?.scope),
       );
+    }
     if (Array.isArray(basis) && !basis.length) basis = null;
   }
   const intent = {
     kind: "textConvert",
     ...(scope ? { scope } : {}),
-    ...(origins ? { origins: subsetOrigins(origins, windows) } : {}),
+    ...(origins ? { origins } : {}),
     ...(basis ? (Array.isArray(basis) ? { bases: basis } : { basis }) : {}),
     parent,
     target,

@@ -1106,3 +1106,21 @@ missing-target, cycle and identity outcomes match the previous implementation.
 Three compile obligations reject unchecked reference access, scalar owners and
 failure callbacks that return. Runtime case counts, codec 65 and wire 71 remain
 unchanged. Retained conversion/write and session migration remain open.
+
+## T2 continued — conversion source membership
+
+Conversion origin reads, subset selection and admission now share a checked
+implementation. Admitted origins have nonempty block-identity sources; unknown
+saved origins remain unknown until membership, uniqueness and exact window
+coverage pass. Projection capabilities reuse the existing retained source/window
+vocabulary and expose readonly mappings. Scoped/direct tree reads stay in the JS
+adapter. Capture filters origins once and reuses one scope set and retained
+ledger read across selected bases, removing repeated projection/filter work.
+
+Exact artifact `verify-wSCWu6` passes 4,960 contracts / 129 roots, 48 internal checks,
+strict workspace/installed-consumer types and five demo checks. The focused run
+passes 330 checks (import regression: 61 paths); 816 exact projection, filtering,
+admission and failure outcomes match. Four compile obligations cover empty claims,
+unvalidated saved data, readonly ownership and identity/offset confusion. Runtime
+cases are unchanged. Complete conversion/reducer/session migration remains open;
+codec 65 / wire 71 unchanged, draft only.
