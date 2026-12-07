@@ -1471,3 +1471,21 @@ ledger reads fall 4,232 to 2,184. Four compile obligations cover unknown semanti
 fields, explicit lifecycle state, readonly envelopes and required lifecycle review.
 Runtime case counts and codec 65 / wire 71 are unchanged. Full effects/session/app
 migration remains open; no merge, deployment or publication.
+
+## T2 continued — typed conversion effects and inverses
+
+The conversion reducer now separates adding a reviewed contribution from toggling
+an existing contribution. The toggle branch requires a found retained entry before
+reading its active state; the adding branch retains current-content review before
+any child effect. Child effects distinguish exterior boundary holds from formatting
+clears. A batch inverse must begin with the conversion's own activation inverse.
+The legacy adapter supplies storage and conflict construction explicitly.
+
+Exact artifact `verify-S9gUBi` passes 4,960 contracts / 129 roots, 48 internal checks,
+strict workspace/installed-consumer types and five demo checks. Focused checks: 199;
+import initialization: 78 paths. A temporary probe matches 1,664 exact effect,
+inverse-order, serialized-ledger, cloning and rejection outcomes. Four compile
+obligations cover explicit activation, first inverse, clear-only formatting and
+readonly retained entries. Runtime case counts and codec 65 / wire 71 unchanged.
+This types one reducer, not the complete command/session/persistence grammar.
+The prototype remains unmerged, undeployed and unpublished.

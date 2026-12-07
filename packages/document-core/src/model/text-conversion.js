@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import {executeConversionEffect} from "./conversion-effects.js";
 import {reviewConversionLedger} from "./conversion-ledger-review.js";
 import {validateConversionLanguages} from "./conversion-language-review.js";
 import {conversionBasisIds as basisIds, conversionHasBasis as hasBasis, lookupConversionBases, validateConversionOwners} from "./conversion-bases.js";
@@ -195,82 +196,19 @@ export function executeConversion(
   action,
   { write, execute, listGroup, numbering, fail: reject = fail },
 ) {
-  const entries = state.nodes[state.root].textConversions || [],
-    adding = intent.kind === "textConvert";
-  if (adding && hasBasis(intent))
-    listGroup = intent.bases
-      ? action
-      : entries.find((e) => e.id === intent.basis)?.listGroup;
-  if (adding) validateConversionReview(state, intent);
-  const previous = entries.find(
-    (e) => e.id === (adding ? action : intent.target),
-  );
-  if (adding ? previous : !previous) fail("contribution missing or reused");
-  if (!adding && sourceRecordRetired(state, previous))
-    throw reject(
-      "Restore retired source content before changing its presentation",
-    );
-  const inverses = [];
-  if (adding) {
-    // The conversion depends on exactly these exterior cuts. Reuse the engine's
-    // existing ownership/retention invariant instead of forbidding peer Undo.
-    const fences = new Map();
-    for (const w of intent.windows) {
-      const f = sourceFamily(state, w.source);
-      for (const boundary of [w.left, w.right])
-        if (boundary !== null) fences.set(boundary, f.id);
-    }
-    for (const [boundary, family] of fences)
-      inverses.push(
-        execute(
-          { kind: "listHold", family, boundary },
-          `${action}:hold:${inverses.length}`,
-        ),
-      );
-  }
-  if (adding) {
-    for (const [index, loss] of (intent.loss || []).entries())
-      inverses.push(
-        execute(
-          {
-            kind: "format",
-            ids: loss.ids || [...identities(loss.idSpans)],
-            property: loss.property,
-            value: null,
-          },
-          `${action}:clear:${index}`,
-        ),
-      );
-  }
-  // The receipt/effect retains the review and format Undo. Presentation metadata
-  // needs only source identities, not another duplicate of every marked ID.
-  const { loss, ...structure } = intent;
-  const next = adding
-    ? [
-        ...entries,
-        {
-          ...structuredClone(structure),
-          ...(listGroup ? { listGroup } : {}),
-          ...(numbering ? { numbering: structuredClone(numbering) } : {}),
-          id: action,
-          active: true,
-        },
-      ]
-    : entries.map((e) =>
-        e.id === intent.target ? { ...e, active: intent.active } : e,
-      );
-  write("nodes")[state.root] = {
-    ...state.nodes[state.root],
-    textConversions: next,
-  };
-  const inverse = {
-    kind: "textConversionActive",
-    target: adding ? action : intent.target,
-    active: adding ? false : previous.active,
-  };
-  return inverses.length
-    ? { kind: "batch", intents: [inverse, ...inverses.reverse()] }
-    : inverse;
+  return executeConversionEffect(state, intent, action, {
+    entries(state) { return state.nodes[state.root].textConversions || []; },
+    review: validateConversionReview,
+    retired: sourceRecordRetired,
+    family: sourceFamily,
+    execute,
+    store(entries) {
+      write("nodes")[state.root] = {
+        ...state.nodes[state.root], textConversions: entries,
+      };
+    },
+    listGroup, numbering, fail, retiredConflict: reject,
+  });
 }
 const conversionLedgerPort = {
   display: validateDisplayLedger,
