@@ -5,6 +5,7 @@ import { isRetainedListSuffix } from "./list-suffix.js";
 import { creationProseContainer } from "./creation-extent.js";
 import { validateFlowFamily } from "./flow-placement.js";
 import { isImmutable } from "./immutable.js";
+import {reviewListCutLedger} from "./list-cut-review.js";
 const checked = new WeakMap();
 export function validateListFamilies(state) {
   const families = state.listFamilies;
@@ -42,11 +43,7 @@ export function validateListFamilies(state) {
           )
         : typeof f.homeItem !== "string" ||
           typeof f.list !== "string" ||
-          !Array.isArray(f.rest)) ||
-      !f.cuts ||
-      !Array.isArray(f.order) ||
-      f.order.filter((x) => x === "home").length !== 1 ||
-      new Set(f.order).size !== f.order.length
+          !Array.isArray(f.rest))
     )
       throw Error("Invalid logical list family");
     if (
@@ -75,66 +72,7 @@ export function validateListFamilies(state) {
       )
         throw Error("Invalid generated attachment child list");
     }
-    const order = f.order.filter((x) => x !== "home");
-    if (
-      order.length !== Object.keys(f.cuts).length ||
-      order.some((x) => !Object.hasOwn(f.cuts, x))
-    )
-      throw Error("Invalid list cut order");
-    const active = order.filter((x) => f.cuts[x].active),
-      home = f.order
-        .slice(0, f.order.indexOf("home"))
-        .filter((x) => f.cuts[x].active).length;
-    if (
-      !f.layout ||
-      !Array.isArray(f.layout.blocks) ||
-      f.layout.home !== home ||
-      JSON.stringify(f.layout.blocks) !==
-        JSON.stringify([f.source, ...active.map((x) => f.cuts[x].block)]) ||
-      (["prose", "flow"].includes(f.kind)
-        ? home !== 0
-        : !Array.isArray(f.layout.parentItems) ||
-          !Array.isArray(f.layout.childItems) ||
-          !f.placements)
-    )
-      throw Error("Invalid list partition layout");
-    for (const [cutId, c] of Object.entries(f.cuts)) {
-      if (c.ownerActive !== undefined || c.holds !== undefined) {
-        if (
-          typeof c.ownerActive !== "boolean" ||
-          !Array.isArray(c.holds) ||
-          !c.holds.length ||
-          c.holds.some(
-            (h) =>
-              typeof h.id !== "string" ||
-              !h.id ||
-              typeof h.active !== "boolean",
-          ) ||
-          new Set(c.holds.map((h) => h.id)).size !== c.holds.length ||
-          c.active !== (c.ownerActive || c.holds.some((h) => h.active))
-        )
-          throw Error("Invalid list structural holds");
-      }
-
-      if (
-        c.id !== cutId ||
-        typeof c.active !== "boolean" ||
-        typeof c.block !== "string" ||
-        (!["prose", "flow"].includes(f.kind) &&
-          typeof c.wrapper !== "string") ||
-        typeof c.marker !== "string" ||
-        !state.boundaries[c.marker] ||
-        !state.nodes[c.block] ||
-        (!["prose", "flow"].includes(f.kind) && !state.nodes[c.wrapper]) ||
-        blocks.has(c.block) ||
-        (!["prose", "flow"].includes(f.kind) && wrappers.has(c.wrapper)) ||
-        markers.has(c.marker)
-      )
-        throw Error("Invalid or reused list boundary identity");
-      blocks.add(c.block);
-      if (!["prose", "flow"].includes(f.kind)) wrappers.add(c.wrapper);
-      markers.add(c.marker);
-    }
+    reviewListCutLedger(state,f,{blocks,wrappers,markers});
   }
   if (
     isImmutable(families) &&

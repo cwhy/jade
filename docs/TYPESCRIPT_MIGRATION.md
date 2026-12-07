@@ -1904,3 +1904,27 @@ any need for new runtime shape tests. Existing behavior assertions are unchanged
 Exact installed artifact `verify-Gb5IWp` passes 4,956 contracts / 129 roots,
 48 internal checks, strict workspace/installed-consumer types and five demo checks.
 Codec 65 / wire 71 and behavior assertions are unchanged.
+
+## T2 continued — retained cut ledger review
+
+Cut identity, order, materialized blocks and structural retention holds now have a
+strict validator whose input starts unknown. It checks only this ledger's contract;
+flow regions and generated attachment grammar remain explicit legacy review stages.
+One pass derives active blocks and home position, one pass reviews hold identities
+and activity, and scalar comparison replaces serialized-array equality. List command
+planning reuses the existing HoldBoundary contract instead of declaring it twice.
+
+The existing corruption matrix now also rejects an array used as a cut map. This
+assertion fails against the previous validator and passes with the repair; all four
+original malformed cases remain. Test case count is unchanged. The temporary
+comparison preserves 1,088 outcomes across Enter arrival orders, Undo, reload and
+missing fields. Four compile obligations protect readonly state and avoid treating
+partial review as complete family admission. Focused verification passes 291 checks
+and all 90 initialization paths. Exact artifact `verify-DPNLfr` passes 4,956
+contracts / 129 roots, 48 internal checks, strict workspace/installed-consumer types
+and five demo checks. Codec 65 / wire 71 and valid stored representation are unchanged.
+
+The first full types.92 verification (`verify-tRoxpd`) was deliberately interrupted
+while running alongside app checks under severe local resource pressure. It is not
+a passing artifact. Verification now limits concurrent test-file workers to two;
+contract assertions and simulated peer schedules are unchanged.

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import type { HoldBoundary } from "./boundary-retention-state.js";
 import { structuralPlan } from "./structural-plan.js";
 import { appendItemPlacement } from "./item-placement.js";
 import { treeParent } from "./tree.js";
@@ -50,19 +51,13 @@ export interface ListEnterCommand {
   readonly at: StableGap;
   readonly marker?: ListKind;
 }
-export interface ListBoundaryHold {
-  readonly kind: "listHold";
-  readonly family: string;
-  readonly boundary: string;
-}
 // Selection token IDs remain read-side witnesses; applying the command owns
 // their admission. This is not a certificate for physical character identity.
 type RangeDeletion = {
   readonly kind: "delete";
   readonly ids: NonEmpty<string>;
 };
-type ListStep =
-  TreeCommand | ListBoundaryHold | ListEnterCommand | RangeDeletion;
+type ListStep = TreeCommand | HoldBoundary | ListEnterCommand | RangeDeletion;
 export type ListPlanIntent =
   | CreatedItemMove
   | ListEnterCommand
@@ -105,7 +100,7 @@ const list = (node: DocumentTopologyNode | undefined): node is ListNode =>
 function builder<S extends ListCommandState, O extends ListOperation>(
   state: S,
   op: O,
-  initial: readonly ListBoundaryHold[],
+  initial: readonly HoldBoundary[],
   host: ListCommandPort<S, O>,
 ) {
   const current = isNonEmpty(initial)
@@ -209,7 +204,7 @@ export function planListIndent<
     const next = host.apply(state, { ...op, intent });
     return { intent, state: next, after: range.start };
   }
-  const holds: ListBoundaryHold[] = [];
+  const holds: HoldBoundary[] = [];
   for (const f of Object.values(state.listFamilies))
     for (const c of Object.values(f.cuts))
       if (c.wrapper !== undefined && ids.includes(c.wrapper))

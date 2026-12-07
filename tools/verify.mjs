@@ -37,10 +37,13 @@ function run(command, args, cwd, label) {
 }
 buildTypes(root);
 const boundary = checkBoundaries(root);
+// Bound test-file workers on developer machines; peer schedules inside each
+// contract still exercise the same concurrency and assertions.
+const testArgs = ["--test", "--test-concurrency=2"];
 const internal = run(
   process.execPath,
   [
-    "--test",
+    ...testArgs,
     ...readdirSync(path.join(root, "tests"))
       .filter((x) => x.endsWith(".test.mjs"))
       .map((x) => "tests/" + x),
@@ -112,7 +115,7 @@ for (const name of scope.included_test_roots) {
 }
 const contracts = run(
   process.execPath,
-  ["--test", ...scope.included_test_roots.map((x) => "contracts/" + x)],
+  [...testArgs, ...scope.included_test_roots.map((x) => "contracts/" + x)],
   consumer,
   "contracts",
 );
