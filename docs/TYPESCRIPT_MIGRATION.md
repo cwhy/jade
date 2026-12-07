@@ -925,3 +925,24 @@ table, matching, generator-yield and rejection outcomes. Four public compile
 obligations cover raw/prepared confusion, mutation, yielded/completed confusion and
 unawaited results. No runtime cases were added or removed. Replacement planning and
 complete retained/session migration remain open; codec 65 / wire 71 unchanged.
+
+## T2 continued — replacement review admission and preparation
+
+Replacement envelope admission leaves target witnesses unknown until a fresh read
+matches them. Replace One requires exactly one target; code witnesses require a
+language (including absent-as-null), while prose/field witnesses exclude that field.
+Prepared commands insert against live reviewed identities then finish with one
+nonempty deletion claim. Origin endpoints remain attached to their insertion parts.
+The mark-property helper is shared with formatting; witness lookup occurs once per
+target, inserted code-point length once per replacement, and nonempty proofs avoid
+copying character arrays. JS supplies traversal and model reads only.
+
+Exact artifact `verify-FZXydn` passes 4,960 contracts / 129 roots, 48 internal checks,
+strict workspace/installed-consumer types and five demo checks. The focused run
+passes 51 checks (import regression: 44 paths). A probe matches 2,460 exact matches,
+witnesses, commands, origin records and rejections. Five compile obligations cover
+single-target cardinality, witness language variants, deletion ordering and untrusted
+target access. No runtime cases were added or removed. An intermediate typecheck
+caught a missing assertion helper; final probes and verification were rerun after
+that correction. Full public review/text reducers and retained/session migration
+remain open; codec 65 / wire 71 unchanged, draft only.
