@@ -1,4 +1,6 @@
+import {validateSectionMove} from "./section-placement.js";
 // SPDX-License-Identifier: MPL-2.0
+import {validateContainerEdge} from "./container-edge.js";
 import {treeParent} from "./tree.js";
 import {validateSourceEdge} from "./source-edge.js";
 import { validateDisplayJoin } from "./display-boundary.js";
@@ -260,6 +262,9 @@ export function validatePublicIntent(
         fail: (m) => new engine.Conflict("Admission: " + m),
       });
       return;
+    case "continuationExit":
+      if(inBatch || Object.keys(intent).some(k=>!["kind","root"].includes(k)))fail("invalid continuation exit");
+      fields("root");return;
     case "creationParagraphExit":
       if(inBatch || Object.keys(intent).some(k=>!["kind","root","creation","basis"].includes(k)) || !(intent.basis===null || typeof intent.basis==="string"))fail("invalid paragraph exit");
       fields("root","creation");return;
@@ -269,6 +274,9 @@ export function validatePublicIntent(
     case "listCodeConvert":
       if(inBatch)fail("List conversion must be a complete operation");
       validateListConversion(state,intent);return;
+    case "sectionMove":
+      if(inBatch)fail("Section move must be a complete operation");
+      validateSectionMove(state,intent);return;
     case "displayJoin":
       if(inBatch)fail("Display join must be a complete operation");
       try {validateDisplayJoin(state,intent);} catch(error) {fail(error.message);}return;
@@ -280,8 +288,9 @@ export function validatePublicIntent(
       if(inBatch || Object.keys(intent).some(k=>!["kind","block"].includes(k)))fail("invalid code insertion boundary");
       fields("block");return;
     case "insertAdjacentParagraph":
-      if(inBatch || Object.keys(intent).some(k=>!["kind","block","side","sourceEdge"].includes(k)) || !["before","after"].includes(intent.side))fail("invalid paragraph boundary");
+      if(inBatch || Object.keys(intent).some(k=>!["kind","block","side","sourceEdge","containerEdge"].includes(k)) || !["before","after"].includes(intent.side))fail("invalid paragraph boundary");
       fields("block");
+      if(intent.containerEdge!==undefined)try {validateContainerEdge(state,intent);} catch(error) {fail(error.message);}
       if(intent.sourceEdge!==undefined)try {validateSourceEdge(state,intent.sourceEdge,intent.block);} catch(error) {fail(error.message);}
       else {
         const parent=treeParent(state,intent.block);
@@ -409,6 +418,7 @@ export function validatePublicIntent(
       )
         fail("invalid cell paste");
       return;
+    case "deleteBlocks":
     case "clearCells":
       if (
         inBatch ||

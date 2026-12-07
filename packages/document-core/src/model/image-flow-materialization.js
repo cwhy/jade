@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 import { treeParent } from "./tree.js";
-import { deriveFlowRegions } from "./flow-placement.js";
+import { promoteFlowFamily } from "./flow-promotion.js";
 
 // Rich insertion needs real prose/list containers, not a display-only wrapper.
 // Promote the affected layout to the existing mixed-flow model once; text cuts
@@ -23,26 +23,7 @@ export function materializeImageFlowForRichInsert(state, intent, host) {
   host.projectList(list.id);
   state.imageFlowProjection = null;
   for (const original of families) {
-    const family = structuredClone(original);
-    if (family.kind !== "flow") {
-      family.homePins = [
-        {
-          item: family.homeItem,
-          before: family.order.slice(0, family.order.indexOf("home")),
-          after: family.order.slice(family.order.indexOf("home") + 1),
-          wrappers: Object.fromEntries(
-            Object.values(family.cuts).map((c) => [c.id, c.wrapper]),
-          ),
-        },
-      ];
-      family.order = ["home", ...family.order.filter((id) => id !== "home")];
-      family.layout = { blocks: family.layout.blocks, home: 0 };
-      family.parent = record.scope;
-    }
-    deriveFlowRegions(state, family, {
-      parent: (id) => treeParent(state, id),
-      fail: host.fail,
-    });
+    const family = promoteFlowFamily(state, original, () => record.scope, host);
     host.write("listFamilies")[family.id] = family;
   }
   for (const r of Object.values(state.imageFlows))

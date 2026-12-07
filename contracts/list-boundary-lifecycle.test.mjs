@@ -260,6 +260,12 @@ test("decoded missing registry, duplicate cuts and missing markers fail validati
       (Object.values(Object.values(s.listFamilies)[0].cuts)[0].marker =
         "missing"),
     (s) => (Object.values(s.listFamilies)[0].layout.home = 99),
+    (s) => {
+      const f = Object.values(s.listFamilies)[0];
+      f.cuts = [];
+      f.order = ["home"];
+      f.layout = { ...f.layout, home: 0, blocks: [f.source] };
+    },
   ]) {
     const bad = structuredClone(base);
     mutate(bad);

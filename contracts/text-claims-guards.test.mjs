@@ -31,18 +31,63 @@ const removed = () => {
     }),
   );
 };
-for (const change of [
-  (s) => delete s.textClaims,
-  (s) => (s.textClaims["A:s:1"].active = false),
-  (s) => s.textClaims["A:s:1"].ids.push(s.textClaims["A:s:1"].ids[0]),
-  (s) => Object.values(s.textMasks)[0].ids.reverse(),
-  (s) => (Object.values(s.textMasks)[0].inverse.intents[0].restore = "forged"),
-])
-  test(`Reject invalid deletion ledger: ${change}`, () => {
-    const s = removed();
-    change(s);
-    assert.throws(() => validate(s));
-  });
+test("Reject malformed deletion ledgers and restoration payloads", () => {
+  const cases = [
+    ["missing ledger", removed, (s) => delete s.textClaims],
+    [
+      "inactive owner of a live mask",
+      removed,
+      (s) => {
+        s.textClaims["A:s:1"].active = false;
+      },
+    ],
+    [
+      "duplicate claim identities",
+      removed,
+      (s) => s.textClaims["A:s:1"].ids.push(s.textClaims["A:s:1"].ids[0]),
+    ],
+    [
+      "reordered mask identities",
+      removed,
+      (s) => Object.values(s.textMasks)[0].ids.reverse(),
+    ],
+    [
+      "forged restoration owner",
+      removed,
+      (s) => {
+        Object.values(s.textMasks)[0].inverse.intents[0].restore = "forged";
+      },
+    ],
+    [
+      "array instead of claim map",
+      fixture,
+      (s) => {
+        s.textClaims = [];
+      },
+    ],
+    [
+      "array instead of mask map",
+      fixture,
+      (s) => {
+        s.textMasks = [];
+      },
+    ],
+    ...["from", "length"].map((field) => [
+      `coerced piece ${field}`,
+      removed,
+      (s) => {
+        const piece = Object.values(s.textMasks)[0].inverse.intents[0]
+          .pieces[0];
+        piece[field] = String(piece[field]);
+      },
+    ]),
+  ];
+  for (const [label, prepare, change] of cases) {
+    const state = prepare();
+    change(state);
+    assert.throws(() => validate(state), label);
+  }
+});
 test("Public activation cannot impersonate owned Undo", () => {
   const s = removed(),
     before = structuredClone(s);

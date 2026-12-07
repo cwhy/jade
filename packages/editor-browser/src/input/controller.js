@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MPL-2.0
 import { SLICE_MIME, validateRichSlice } from "@cwhy/jade-core/rich-slice";
-import { copyRange } from "@cwhy/jade-core/commands";
+import {captureBlockRange} from "@cwhy/jade-core/block-selection";
+import {planDeleteBlocks} from "@cwhy/jade-core/commands";
+import { copyRange, copyBlocks } from "@cwhy/jade-core/commands";
 import { TypingStyle } from "./typing-style.js";
 import {
   GRID_MIME,
@@ -78,7 +80,11 @@ export function bindSelectionController({
         "richInsert",
         "insertBlock",
         "codeLanguage",
+        "previewBlockMove",
+        "blockMove",
         "previewConversion",
+        "previewListSelectionConversion",
+        "listConversion",
         "conversion",
         "codePaste",
         "adjacentParagraph",
@@ -141,7 +147,7 @@ export function bindSelectionController({
   const cancelCut = () => {
     if (pendingCut) pendingCut.cancelled = true;
   };
-  async function cutToClipboard(event) {
+  async function cutToClipboard(event, selectedRange = null) {
     event.preventDefault();
     if (pendingCut) {
       notice(
@@ -156,7 +162,7 @@ export function bindSelectionController({
       if (!writeClipboard || !planners.previewCut || !planners.cut)
         throw new ReviewRequired("Cut is unavailable on this surface");
       const c = client(),
-        preview = planners.previewCut(c.state, capture(c.state));
+        preview = planners.previewCut(c.state, selectedRange || capture(c.state));
       if (!preview) return;
       job = { client: c, preview, cancelled: false };
       pendingCut = job;
@@ -164,10 +170,10 @@ export function bindSelectionController({
         fragment = preview.fragment;
       notice("Copying selection…");
       const written = await writeClipboard({
-        mime: cells ? GRID_MIME : MIME,
+        mime: preview.mime || (cells ? GRID_MIME : MIME),
         fragment,
-        plain: cells ? gridPlainText(fragment) : plainText(fragment),
-        html: cells ? gridHTML(fragment) : htmlText(fragment),
+        plain: preview.plain ?? (cells ? gridPlainText(fragment) : plainText(fragment)),
+        html: preview.html ?? (cells ? gridHTML(fragment) : htmlText(fragment)),
       });
       if (disposed) return;
       if (written !== true)
@@ -181,11 +187,13 @@ export function bindSelectionController({
       execute(
         (state, r, op) => planners.cut(state, preview, op),
         preview.range,
-        cells ? "cells" : null,
+        cells ? "cells" : preview.kind === "blocks" ? "blocks" : null,
       );
       notice("Cut; source removal can be undone");
+      return true;
     } catch (error) {
       if (!disposed) notice("Cut not applied: " + error.message);
+      return false;
     } finally {
       if (pendingCut === job) pendingCut = null;
     }
@@ -626,7 +634,13 @@ export function bindSelectionController({
     const ids = redo ? [c.redoStack.at(-1)] : c.undoStack.at(-1)?.ids;
     const first = ids && selectionHistory.get(ids[0]),
       last = ids && selectionHistory.get(ids.at(-1));
-    const changed = redo ? c.redo() : c.undo();
+    let changed;
+    try { changed = redo ? c.redo() : c.undo(); }
+    catch(error){
+      if(/structurally deleted|was cleared/.test(error.message))
+        throw new ReviewRequired("This content is deleted. Restore it before retrying " + (redo ? "Redo." : "Undo."));
+      throw error;
+    }
     if (changed) {
       const id = `${c.actor}:${c.stream}:${c.seq}`;
       if (first && last)
@@ -636,7 +650,16 @@ export function bindSelectionController({
       render();
       if (first) {
         root.focus();
-        install(c.state, first.before);
+        try {
+          install(c.state, first.before);
+        } catch (error) {
+          // A peer's placement can retain an item outside its original wrapper.
+          // Restore the operation's text bookmark instead of selecting unrelated
+          // content or reporting a failed edit after Undo already committed.
+          if (error.message !== "Selection is not rendered" ||
+              first.before.kind !== "blocks" || first.after.kind) throw error;
+          install(c.state, first.after);
+        }
       }
     }
     notice("");
@@ -791,6 +814,7 @@ export function bindSelectionController({
       }
       if (["Backspace", "Delete"].includes(event.key)) {
         const range = capture(client().state);
+        if(range.kind==="blocks"){event.preventDefault();execute(planDeleteBlocks,range,"blocks");return;}
         if (range.kind === "cells") {
           event.preventDefault();
           clearCells(range);
@@ -947,6 +971,7 @@ export function bindSelectionController({
           clearCells(range);
           return;
         }
+        if(range.kind==="blocks" && ["deleteContentBackward","deleteContentForward"].includes(event.inputType)){execute(planDeleteBlocks,range,"blocks");return;}
         if (range.kind)
           throw new ReviewRequired(
             "Choose a text caret first; this structural selection input is not qualified yet",
@@ -1127,9 +1152,9 @@ export function bindSelectionController({
         notice("Cells copied");
         return;
       }
-      if (range.kind) throw new ReviewRequired("Choose text or cells to copy");
+      if (range.kind && range.kind!=="blocks") throw new ReviewRequired("Choose text, blocks or cells to copy");
       if (range.collapsed) return;
-      const copied = copyRange(client().state, range);
+      const copied = range.kind==="blocks"?copyBlocks(client().state,range):copyRange(client().state, range);
       if (!event.clipboardData)
         throw new ReviewRequired("Clipboard unavailable");
       const encoded = encodeClipboardHTML(
@@ -1159,6 +1184,31 @@ export function bindSelectionController({
   for (const [name, handler] of Object.entries(handlers))
     root.addEventListener(name, handler);
   return {
+    beginBlockMove(anchor,focus=anchor){
+      if(disposed||composing||!planners.previewBlockMove||!planners.blockMove)throw new ReviewRequired("Finish composition before moving blocks");
+      const c=client(),range=captureBlockRange(c.state,anchor,focus);
+      return {client:c,epoch:c.state.epoch,range,preview:planners.previewBlockMove(c.state,range)};
+    },
+    commitBlockMove(lease,direction){
+      try{
+        if(disposed||composing||!lease||lease.client!==client()||lease.epoch!==client().state.epoch)throw new ReviewRequired("Editing session changed; reopen move controls");
+        cancelCut();execute((state,range,op)=>planners.blockMove(state,range,op,{preview:lease.preview,direction}),lease.range,"blocks");return true;
+      }catch(error){notice(error.message);return false;}
+    },
+    deleteBlocks(anchor,focus=anchor){
+      try {
+        if(composing)throw new ReviewRequired("Finish composition before deleting blocks");
+        cancelCut();execute(planDeleteBlocks,captureBlockRange(client().state,anchor,focus),"blocks");return true;
+      } catch(error){notice(error.message);return false;}
+    },
+    async cutBlocks(anchor,focus=anchor){
+      try {return await cutToClipboard({preventDefault(){}},captureBlockRange(client().state,anchor,focus));}
+      catch(error){notice(error.message);return false;}
+    },
+    selectBlocks(anchor,focus=anchor){
+      if(composing)throw new ReviewRequired("Finish composition before selecting blocks");
+      cancelCut();const range=captureBlockRange(client().state,anchor,focus);root.focus();install(client().state,range);return range;
+    },
     isPlainPaste: () => plainPaste,
     capturePaste() {
       try { return !composing ? {client: client(), range: capture(client().state)} : null; }
@@ -1744,6 +1794,12 @@ export function bindSelectionController({
         if (disposed || composing || !planners.previewConversion || !planners.conversion)
           throw new ReviewRequired("Finish composition before changing text style");
         const c = client(), range = capture(c.state), view = documentView(c.state);
+        const list = target === "code" && planners.previewListSelectionConversion?.(c.state,range);
+        if(list) {
+          if(!planners.listConversion)throw new ReviewRequired("List conversion is unavailable on this surface");
+          return {client:c,epoch:c.state.epoch,range,preview:list.preview,
+            afterRange:list.selection, list:true,itemCount:list.itemCount};
+        }
         if (range.kind || range.slices.some(s => view.isField(s.block)))
           throw new ReviewRequired("Choose ordinary text blocks in one container");
         const slices = range.slices.filter((s,i) => i === 0 || i < range.slices.length-1 || s.to > 0);
@@ -1768,8 +1824,10 @@ export function bindSelectionController({
         const c=client();
         if(disposed || composing || !lease || lease.client!==c || lease.epoch!==c.state.epoch)
           throw new ReviewRequired("Editing session changed; review conversion again");
-        execute((state,r,op)=>({...planners.conversion(state,lease.preview,op,{confirmLoss}),
-          selection:{epoch:r.epoch,anchor:r.anchor,focus:r.focus}}),lease.range);
+        const planner=lease.list?planners.listConversion:planners.conversion;
+        const after=lease.afterRange||lease.range;
+        execute((state,r,op)=>({...planner(state,lease.preview,op,{confirmLoss}),
+          selection:{epoch:after.epoch,anchor:after.anchor,focus:after.focus}}),lease.range,lease.list ? "blocks" : null);
         return true;
       } catch(error) {notice(error.message);return false;}
     },

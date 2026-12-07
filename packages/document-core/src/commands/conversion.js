@@ -112,3 +112,16 @@ export function planListConversion(
     state: apply(state, { ...op, intent: preview.intent }),
   };
 }
+import { listConversionSelection } from "./list-conversion-selection.js";
+export function previewListSelectionConversion(state, range) {
+  const chosen = listConversionSelection(state, range);
+  return (
+    chosen && {
+      preview: previewListConversion(state, chosen.parent, chosen.scope, {
+        items: chosen.items,
+      }),
+      selection: chosen.selection,
+      itemCount: chosen.itemCount,
+    }
+  );
+}

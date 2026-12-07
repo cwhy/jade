@@ -5,6 +5,7 @@ import { immutable } from "@cwhy/jade-core/immutability";
 import { text, gapAt, anchorAt, resolveAnchor } from "@cwhy/jade-core/model";
 import { planListIndent } from "@cwhy/jade-core/commands";
 import { validate, apply } from "@cwhy/jade-core/admission";
+import { upgradeStorage } from "@cwhy/jade-core/storage";
 import {
   fixture,
   paste,
@@ -166,6 +167,24 @@ for (const field of ["predecessor", "projected", "intent", "hold"])
     if (field === "hold") s.creations["A:s:1"].holds[b.id] = false;
     assert.throws(() => validate(s));
   });
+
+test("Loading a checkpoint requires its placement id to match the string key", () => {
+  const initial = immutable(fixture());
+  const pasted = run(initial, paste(initial, "image", 4));
+  const command = { ...op("B", 1), id: "101" };
+  command.intent = planListIndent(pasted, point(pasted, para, 0), command).intent;
+  const placed = run(pasted, command);
+  const checkpoint = JSON.parse(JSON.stringify(placed));
+  assert.equal(checkpoint.creationPlacements[command.id].id, command.id);
+  assert.deepEqual(upgradeStorage(checkpoint), checkpoint);
+
+  checkpoint.creationPlacements[command.id].id = Number(command.id);
+  const bytes = JSON.stringify(checkpoint);
+  assert.throws(
+    () => upgradeStorage(JSON.parse(bytes)),
+    /Invalid placement acceptance order/,
+  );
+});
 
 for (const type of ["image", "code"])
   for (const offset of [2, 4])

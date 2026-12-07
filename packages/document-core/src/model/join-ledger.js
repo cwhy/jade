@@ -3,6 +3,7 @@
 // text/tree joins are reversible projections. Never expose projection inverses
 // as public operations or mix these checkpoints with earlier codecs.
 import { conversionJoinCompatible, bodyConversionFor } from "./text-conversion.js";
+import { boundaryJoinIntent as joinIntent, executeJoinContribution as executeContribution } from "./join-contributions.js";
 import { treeParent } from "./tree.js";
 import { creationProseParent } from "./creation-extent.js";
 const list = (n) => ["ordered_list", "bullet_list"].includes(n?.type);
@@ -15,80 +16,15 @@ export function supportedJoinLeft(state, item, firstChild) {
         .every((id) => ["code", "image"].includes(state.nodes[id]?.type))
     : item.children.length === 1;
 }
-export function joinTarget(state, right) {
-  for (const f of Object.values(state.listFamilies))
-    for (const c of Object.values(f.cuts))
-      if (c.block === right)
-        return { id: c.id, right, creator: { family: f.id, cut: c.id } };
-  return { id: `seed:${right}`, right, creator: null };
-}
-// Boundary identity chooses its retained structural grammar; presentation style
-// does not authorize a different join or a new neighbouring source.
+export { joinTarget } from "./join-contributions.js";
 export function boundaryJoinIntent(state, target) {
-  const existing = state.listJoins[target.id],
-    parent = treeParent(state, target.right);
-  const mode = existing
-    ? existing.mode || "list"
-    : parent?.type === "list_item"
-      ? "list"
-      : ["doc", "cell"].includes(parent?.type)
-        ? "prose"
-        : null;
-  if (!mode) throw Error("Boundary source context is unavailable");
-  return { kind: mode === "list" ? "listJoin" : "proseJoin", target };
+  return joinIntent(state, target, id => treeParent(state, id));
 }
-export function executeJoinContribution(
-  state,
-  intent,
-  action,
-  { write, fail },
-) {
-  const joins = write("listJoins");
-  if (intent.kind === "listJoinActive") {
-    const old = joins[intent.boundary],
-      contribution = old?.contributions[intent.contribution];
-    if (!contribution || contribution.active === intent.active)
-      throw fail("Join contribution changed");
-    joins[old.id] = {
-      ...old,
-      contributions: {
-        ...old.contributions,
-        [intent.contribution]: { active: intent.active },
-      },
-    };
-    return { ...intent, active: !intent.active };
-  }
-  const target = intent.target,
-    old = joins[target.id];
-  if (
-    old &&
-    (old.right !== target.right ||
-      JSON.stringify(old.creator) !== JSON.stringify(target.creator))
-  )
-    throw fail("Boundary identity changed");
-  if (!old && !state.nodes[target.right]?.live)
-    throw fail("Join target is unavailable");
-  const mode = intent.kind === "proseJoin" ? "prose" : "list";
-  if (old && (old.mode || "list") !== mode) throw fail("Join grammar changed");
-  if (
-    mode === "prose" &&
-    !old &&
-    !["doc", "cell"].includes(treeParent(state, target.right)?.type)
-  )
-    throw fail("Prose join context changed");
-  joins[target.id] = {
-    ...target,
-    ...(mode === "prose"
-      ? { mode, parent: old?.parent ?? treeParent(state, target.right).id }
-      : {}),
-    contributions: { ...old?.contributions, [action]: { active: true } },
-  };
-  return {
-    kind: "listJoinActive",
-    boundary: target.id,
-    contribution: action,
-    active: false,
-  };
+export function executeJoinContribution(state, intent, action, host) {
+  return executeContribution(state, intent, action, {
+    ...host,
+    parent: id => treeParent(state, id),
+  });
 }
 export function expandJoins(state, action, host) {
   for (const [i, entry] of [...state.joinProjection].reverse().entries())

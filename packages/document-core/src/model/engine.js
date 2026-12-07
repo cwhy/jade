@@ -1,8 +1,11 @@
+import {executeSectionMove,validateSectionMoves} from "./section-placement.js";
+import {executeBlockDelete,validateBlockDelete,prepareBlockDeleteIntent} from "./block-deletion.js";
 // SPDX-License-Identifier: MPL-2.0
+import {validateContainerLayouts} from "./container-layout.js";
 import { executeDisplayJoin } from "./display-boundary.js";
 import {executeTextSections} from "./conversion-sections.js";
 import {executeListConversion,executeConversion,validateConversions,validateLogicalEnter} from "./text-conversion.js";
-import {paragraphExitSteps} from "./paragraph-exit.js";
+import { executeContinuationExit } from "./paragraph-exit.js";
 import {executeAdjacentParagraph,executeAdjacentCode} from "./adjacent-paragraph.js";
 import {executeCodeLanguage,validateCodeLanguage,validateCodeLanguages} from "./code-language.js";
 import {insertionContext} from './insertion-context.js';
@@ -25,7 +28,7 @@ import {
   suspendCreationPlacements,
   resumeCreationPlacements,
 } from "./creation-placement-projection.js";
-import { creationItemSteps } from "./item-placement.js";
+import { creationPlacementSteps } from "./creation-placement-model.js";
 import {
   beginCreationPlacement,
   finishCreationPlacement,
@@ -790,6 +793,7 @@ function formatActive(state, intent) {
 }
 function execute(state, intent, action, materialization = null) {
   intent = expandUndo(intent);
+  if (["sectionMove", "sectionMoveActive"].includes(intent.kind)) return executeSectionMove(state,intent,action,{write:f=>writable(state,f),execute:(i,id)=>execute(state,i,id,materialization),fail:m=>new Conflict(m)});
   if (["displayJoin", "displayJoinActive"].includes(intent.kind)) return executeDisplayJoin(state,intent,action,{write:f=>writable(state,f),execute:(i,id)=>execute(state,i,id,materialization),fail:m=>new Conflict(m)});
   if(intent.kind==='textSectionsConvert')return executeTextSections(state,intent,action,{write:f=>writable(state,f),execute:(i,id)=>execute(state,i,id,materialization)});
   if(intent.kind==='listCodeConvert')return executeListConversion(state,intent,action,{write:f=>writable(state,f),execute:(i,id)=>execute(state,i,id,materialization)});
@@ -829,6 +833,7 @@ function execute(state, intent, action, materialization = null) {
   };
   if(intent.kind === "insertCodeBlock")return executeAdjacentCode(state,intent,action,{...creationHost,remember:(key,block,offset)=>rememberBoundary(state,key,block,offset)});
   if(intent.kind === "insertAdjacentParagraph")return executeAdjacentParagraph(state,intent,action,{...creationHost,remember:(key,block,offset)=>rememberBoundary(state,key,block,offset)});
+  if(intent.kind === "continuationExit")return executeContinuationExit(state,intent,action,creationHost);
   prepareCreationTarget(state, intent, creationHost);
   const boundaryPath = placementBoundaryPath(state, intent, (at) =>
     resolveGap(state, at),
@@ -844,11 +849,12 @@ function execute(state, intent, action, materialization = null) {
   if(['imageInsert','imageComplete','imageDelete','imagePresence','mediaNoop'].includes(intent.kind))return executeMedia(state,intent,action,{write:field=>writable(state,field),resolve:gap=>resolveGap(state,gap),presenceBoundary:(image,parent)=>imageFlowPresenceBoundary(state,image,parent),fail:m=>new Conflict(m)});
   if (["tableCreate","tableCreationActive"].includes(intent.kind))
     return executeTableCreate(state,intent,action,{write:field=>writable(state,field),remember:(id,block,offset)=>rememberBoundary(state,id,block,offset),resolve:gap=>resolveGap(state,gap),fail:m=>new Conflict(m)});
-  if(intent.kind === "creationParagraphExit")return execute(state,paragraphExitSteps(state,intent,action,creationHost.fail),action,materialization);
-  if (intent.kind === "creationItemMove")
+  if (
+    intent.kind === "creationParagraphExit" || intent.kind === "creationItemMove"
+  )
     return execute(
       state,
-      creationItemSteps(state, intent, action, creationHost.fail),
+      creationPlacementSteps(state, intent, action, creationHost.fail),
       action,
       materialization,
     );
@@ -892,6 +898,8 @@ function execute(state, intent, action, materialization = null) {
     return executeExpandingPaste(state, intent, action, (i, id) =>
       execute(state, i, id, materialization),
     );
+  if (["deleteBlocks", "blockDeletionActive"].includes(intent.kind))
+    return executeBlockDelete(state,intent,action,{write:field=>writable(state,field),remember:(id,block,offset)=>rememberBoundary(state,id,block,offset),fail:m=>new Conflict(m)});
   if (["tableDelete", "tableDeletionActive"].includes(intent.kind))
     return executeTableDelete(state, intent, action, {
       write: (field) => writable(state, field),
@@ -1062,7 +1070,6 @@ function execute(state, intent, action, materialization = null) {
       fail: (m) => new Conflict(m),
       execute: (i, id) => execute(state, i, id),
       remove: (i, id) => remove(state, i, id),
-      identities: (p) => identities(p),
     });
   if (["split", "listSplit"].includes(intent.kind))
     return split(state, intent, action, materialization);
@@ -1117,12 +1124,14 @@ export function apply(state, op, validateFinalShape = null) {
         "codeLanguageActive",
         "textConversionActive",
         "displayJoinActive",
+        "sectionMoveActive",
         "tableFormatActive",
         "restoreDistributedWidths",
         "restoreRowHeight",
         "restoreTableOrder",
         "restoreColumnWidth",
         "tableDeletionActive",
+        "blockDeletionActive",
         "tableCreationActive",
         "imagePresence",
         "restoreImageSize",
@@ -1156,6 +1165,8 @@ export function apply(state, op, validateFinalShape = null) {
     } catch (error) {
       throw new Conflict(error.message);
     }
+  if (op.intent.kind === "deleteBlocks")
+    try {validateBlockDelete(state,op.intent);} catch(error){throw new Conflict(error.message);}
   if (op.intent.kind === "tableDelete")
     try {
       validateTableDelete(state, op.intent);
@@ -1231,6 +1242,7 @@ export function apply(state, op, validateFinalShape = null) {
         ? inverses[0]
         : { kind: "batch", intents: inverses };
   }
+  intent = prepareBlockDeleteIntent(state,intent);
   const projectionHost = {
     action: op.id,
     resolve: (at) => resolveGap(next, at),
@@ -1250,14 +1262,7 @@ export function apply(state, op, validateFinalShape = null) {
   let inverse = execute(next, intent, op.id);
   for(const {part,...entry} of replacement?.origins||[])writable(next,"replacementOrigins")[`${op.id}:part:${part}:char`]=entry;
   if (held)
-    inverse = finishCreationPlacement(
-      next,
-      op.id,
-      held,
-      intent,
-      inverse,
-      projectionHost,
-    );
+    inverse = finishCreationPlacement(next, held, inverse, projectionHost);
   projectCreations(next, projectionHost);
   if (rebuildProjection) projectJoins(next, op.id, projectionHost);
   if (!reuseImageFlow) projectImageFlow(next,imageFlowHost);
@@ -1291,6 +1296,7 @@ export function validate(state, incremental = false) {
   validateFormats(state);
   validateUndoStorage(state);
   validateConversions(state);
+  validateSectionMoves(state);
   validateReplacementOrigins(state);
   validateTextFields(state,text);
   validateNeighborStorage(state);
@@ -1310,6 +1316,7 @@ export function validate(state, incremental = false) {
   validateTableColumns(state);
   validateBoundaryParagraphs(state);
   validateListFamilies(state);
+  validateContainerLayouts(state);
   validateJoins(state);
   if (state.storageCodec !== STORAGE_CODEC)
     throw new Conflict("Incompatible storage codec");

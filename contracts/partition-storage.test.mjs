@@ -82,4 +82,11 @@ test('packed Undo identities preserve a peer insertion and cannot be submitted a
  s=apply(s,op(3,{kind:'undo',target:'a:s:2'}));assert.equal(value(s,'p'),'fir'+'X'.repeat(497)+'PEER'+'X'.repeat(503)+'st second third');
  assert.equal(JSON.stringify(fixture()),before);
  const malformed=structuredClone(s);malformed.effects[insert.id].inverse.idSpans[0].length=10000000;assert.throws(()=>upgradeStorage(malformed),/Undo identity span/);
+ // Unknown stored batches must reject explicitly, not fail via incidental forEach access.
+ for (const intents of [undefined,null,{},'delete']) {
+  const malformedBatch=structuredClone(s);
+  malformedBatch.effects[insert.id].inverse={kind:'batch',intents:[{kind:'batch',intents}]};
+  assert.throws(()=>upgradeStorage(malformedBatch),/Invalid stored Undo batch/);
+ }
+
 });

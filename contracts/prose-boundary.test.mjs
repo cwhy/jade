@@ -249,3 +249,100 @@ test("Prose boundary family and active join survive whole-cell clear/Undo withou
   assert.deepEqual(logical(n), logical(s));
   validate(n);
 });
+
+test("Decoded boundary ledgers reject malformed maps, ordinals and erasure chains", () => {
+  const initial = fixture();
+  initial.boundaryOrder.push("check");
+  initial.boundaries.check = { block: "p", offset: 0, ordinal: 0 };
+  validate(initial);
+  const cases = [
+    [
+      "boundary array",
+      (s) => {
+        s.boundaries = [];
+        s.boundaryOrder = [];
+      },
+      /Invalid shared cut index/,
+    ],
+    [
+      "erasure array",
+      (s) => {
+        s.erasures = [];
+      },
+      /Invalid shared cut index/,
+    ],
+    [
+      "ordinal map",
+      (s) => {
+        s.boundaryOrder = {};
+      },
+      /Invalid shared cut index/,
+    ],
+    [
+      "link map",
+      (s) => {
+        s.cutLinks = {};
+      },
+      /Invalid shared cut index/,
+    ],
+    [
+      "wrong ordinal",
+      (s) => {
+        s.boundaries.check.ordinal = 1;
+      },
+      /Invalid structural boundary/,
+    ],
+    [
+      "outside text",
+      (s) => {
+        s.boundaries.check.offset = 5;
+      },
+      /Invalid structural boundary/,
+    ],
+    [
+      "obsolete erasure field",
+      (s) => {
+        s.boundaries.check.erased = {};
+      },
+      /Invalid structural boundary/,
+    ],
+    [
+      "self link",
+      (s) => {
+        s.cutLinks = [{ previous: 0, ordinal: 0, at: 0 }];
+      },
+      /Invalid cut membership link/,
+    ],
+    [
+      "repeated ordinal",
+      (s) => {
+        s.cutLinks = [
+          { previous: null, ordinal: 0, at: 0 },
+          { previous: 0, ordinal: 0, at: 0 },
+        ];
+      },
+      /Cut membership order must increase/,
+    ],
+    [
+      "outside erasure",
+      (s) => {
+        s.cutLinks = [{ previous: null, ordinal: 0, at: 2 }];
+        s.erasures.check = { head: 0, length: 1 };
+      },
+      /Invalid erasure head\/offset/,
+    ],
+    [
+      "missing start",
+      (s) => {
+        s.cutLinks = [{ previous: null, ordinal: 0, at: 0 }];
+        s.erasures.absent = { head: 0, length: 1 };
+      },
+      /Missing erasure start/,
+    ],
+  ];
+  for (const [name, mutate, pattern] of cases) {
+    const state = JSON.parse(JSON.stringify(initial));
+    mutate(state);
+    assert.throws(() => validate(state), pattern, name);
+  }
+});
