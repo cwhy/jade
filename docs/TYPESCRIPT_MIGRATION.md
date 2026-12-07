@@ -1453,3 +1453,21 @@ in that workload. Four compile obligations protect unreviewed windows, required
 recursive admission, nonempty sections and the read-only input. Runtime case counts
 and codec 65 / wire 71 are unchanged. Full effects/session/app migration remains
 open; this remains a draft prototype without merge, deployment or publication.
+
+## T2 continued — checked retained conversion envelopes
+
+Stored-ledger review distinguishes validated identity/lifecycle envelopes from
+unreviewed semantic fields. Active, nonretired entries still require full command
+admission; inactive/retired entries retain their existing lifecycle rules. The
+numbering phase groups source windows once, including inactive group members,
+rather than rescanning the ledger for each witness. Layout checks and rejection
+order are preserved. These envelopes do not certify complete stored commands.
+
+Exact artifact `verify-3UYk5J` passes 4,960 contracts / 129 roots, 48 internal checks,
+strict workspace/installed-consumer types and five demo checks. Focused checks: 199;
+import initialization: 77 paths. A temporary probe matches 2,184 exact lifecycle,
+numbering, malformed-envelope and failure-order outcomes without changing input;
+ledger reads fall 4,232 to 2,184. Four compile obligations cover unknown semantic
+fields, explicit lifecycle state, readonly envelopes and required lifecycle review.
+Runtime case counts and codec 65 / wire 71 are unchanged. Full effects/session/app
+migration remains open; no merge, deployment or publication.

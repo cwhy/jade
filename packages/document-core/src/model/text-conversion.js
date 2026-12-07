@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import {reviewConversionLedger} from "./conversion-ledger-review.js";
 import {validateConversionLanguages} from "./conversion-language-review.js";
 import {conversionBasisIds as basisIds, conversionHasBasis as hasBasis, lookupConversionBases, validateConversionOwners} from "./conversion-bases.js";
 import {assertTextConversionShape} from "./conversion-command-shape.js";
@@ -271,72 +272,19 @@ export function executeConversion(
     ? { kind: "batch", intents: [inverse, ...inverses.reverse()] }
     : inverse;
 }
+const conversionLedgerPort = {
+  display: validateDisplayLedger,
+  ledger(state) { return ledger(state); },
+  retired: sourceRecordRetired,
+  retainsList(state, entry) { return retainsListStructure(state, entry); },
+  review: validateConversion,
+  scopes: originScopes,
+  numbering: validateConversionNumbering,
+  layout: conversionLayout,
+  fail,
+};
 export function validateConversions(state) {
-  validateDisplayLedger(state);
-  const ids = new Set();
-  for (const e of ledger(state)) {
-    if (
-      !keys(e, [
-        "kind",
-        "parent",
-        "target",
-        "windows",
-        "edges",
-        "id",
-        "active",
-        "codeLanguages",
-        "language",
-        "scope",
-        "origins",
-        "listGroup",
-        "numbering",
-        "basis",
-        "bases",
-        "languageSource",
-        "languageOrigins",
-      ]) ||
-      typeof e.id !== "string" ||
-      ids.has(e.id) ||
-      typeof e.active !== "boolean"
-    )
-      fail("invalid stored contribution");
-    ids.add(e.id);
-    const {
-      id,
-      active,
-      codeLanguages,
-      language,
-      listGroup,
-      numbering,
-      ...intent
-    } = e;
-    if (e.scope && typeof listGroup !== "string")
-      fail("Missing list conversion group");
-    // Validate shape and retained source for inactive records too. Active shape
-    // conflicts intentionally reject atomically in this feasibility candidate.
-    if (active && !sourceRecordRetired(state, e))
-      validateConversion(state, intent);
-  }
-  for (const e of ledger(state).filter(
-    (e) =>
-      e.numbering &&
-      (!sourceRecordRetired(state, e) || retainsListStructure(state, e)),
-  )) {
-    const windows = ledger(state)
-      .filter((p) => p.listGroup === e.listGroup)
-      .flatMap((p) => p.windows);
-    validateConversionNumbering(state, e.scope, e.numbering, windows);
-  }
-  for (const parent of new Set(
-    ledger(state)
-      .filter(
-        (e) =>
-          (e.active && !sourceRecordRetired(state, e) && originScopes(e).length) ||
-          retainsListStructure(state, e),
-      )
-      .map((e) => e.parent),
-  ))
-    conversionLayout(state, parent);
+  reviewConversionLedger(state, conversionLedgerPort);
 }
 export function conversionLayout(state, parent) {
   let rawChildren = state.nodes[parent]?.children;
