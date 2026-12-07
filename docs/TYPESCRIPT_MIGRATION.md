@@ -779,6 +779,24 @@ port obligations use compile checks; no runtime cases were added or removed. The
 focused run passes 312 behavioral checks plus the import regression (33 paths).
 A probe matches 218 exact paragraph/code birth, Undo/Redo and rejection outcomes.
 
+## T2 continued — named document text fields
+
+Field lookup, content/structure admission and field creation now have checked
+implementations. Stored field metadata enters as unknown; validation produces
+readonly name/block pairs. Payload validation certifies field content separately
+from the dispatch kind. Creation writes only nodes/replicas, initializes plain text
+and returns a setup result rather than a personal Undo command.
+
+Shared name, single-line and length checks replace repeated rules. Validation still
+counts UTF-16 code units, enforces unique identities and immutable field structure,
+and caches only transitively immutable replica/format pairs. Root field maps are
+rebuilt from validated entries without changing serialized order.
+
+Five shape/identity/readonly obligations use compile checks. No runtime cases were
+added or removed; malformed retained/input values still have runtime coverage. The
+71 focused field/history/session/incremental/import checks pass, and a probe matches
+172 exact setup/admission/content/Undo outcomes. The import regression covers 34 paths.
+
 ## Remaining stages and exit gates
 
 All stages are implementation-owned and remain open until their evidence passes.

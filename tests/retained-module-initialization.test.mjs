@@ -34,6 +34,7 @@ test("retained-content adapters initialize from model, grid and placement entry 
     "commands/adjacent-plan.js",
     "model/adjacent-creation.js",
     "model/adjacent-paragraph.js",
+    "model/text-fields.js",
     "model/creation-placement-projection.js",
     "model/container-slot.js",
     "model/container-extent.js",
