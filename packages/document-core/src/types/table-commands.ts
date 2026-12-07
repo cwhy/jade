@@ -10,6 +10,12 @@ export type TableEditSelection = TextSelection | CellSelection;
 export type RowSide = "above" | "below";
 export type ColumnSide = "left" | "right";
 export type CellDirection = 1 | -1;
+export interface CreateTableCommand {
+  readonly kind: "tableCreate";
+  readonly at: StableGap;
+  readonly rows: number;
+  readonly columns: number;
+}
 export interface InsertRowCommand {
   readonly kind: "tableInsertRow";
   readonly table: BlockId;

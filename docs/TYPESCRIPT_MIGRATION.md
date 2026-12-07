@@ -493,6 +493,21 @@ compile obligations; existing behavior/concurrency tests remain unchanged. A one
 probe matches 440 byte-identical plan, preparation, state and inverse results across
 40 ordinary/converted document/cell schedules, including legacy retained forms.
 
+## T2 continued — table creation lifecycle
+
+Table creation/admission and owned Undo/Redo are checked implementations. The
+public command requires a durable gap and numeric dimensions; numeric limits,
+untrusted extra fields and live topology still require runtime checks. Retained
+creation manifests preserve node kinds and text-replica identities. Creation
+ownership exists only on tables; row/column ordering ownership stays separate.
+
+Whole-table insertion now uses the same node/replica/anchor activation helper as
+row and column insertion, removing three repeated restoration loops. The creation
+reducer keeps its existing structural, placement and peer-content checks. Eighty-
+seven focused creation/row/column checks and 168 byte-identical state/inverse/error
+comparisons across 72 schedules pass. Four new shape obligations use compile checks;
+no runtime tests were added or removed. Codec 65 / wire 71 are unchanged.
+
 ## Remaining stages and exit gates
 
 All stages are implementation-owned and remain open until their evidence passes.

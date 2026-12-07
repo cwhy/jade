@@ -1,11 +1,17 @@
 # Current draft status — December 7, 2026
 
 Jade remains an experimental prototype toward the agreed behavior and architecture.
-Current draft package: `0.1.0-experiment.types.18`, document codec **65**, wire **71**.
+Current draft package: `0.1.0-experiment.types.19`, document codec **65**, wire **71**.
 This stage does not change the persisted representation, rewrite receipts, merge
 the draft PR or deploy a host application.
 
 ## Qualified local scope
+
+- Table creation/admission and retained insertion Undo/Redo are checked. Durable
+  positions, numeric dimensions, node-kind manifests and replica identities have
+  explicit contracts. Creation ownership is table-specific. Creation and row/column
+  insertion share node/text/anchor activation, removing repeated restoration loops.
+  Topology, untrusted input and peer-content protection remain runtime checks.
 
 - Whole-block deletion planning, preparation, retained snapshots and restoration
   are checked. Public delete requests cannot substitute for engine preparation;
@@ -81,16 +87,16 @@ the draft PR or deploy a host application.
 - A shallow-frozen root no longer permits stale ownership-index caching. Only
   Jade's transitive immutability certificate authorizes that cache. The preserved
   regression first failed and now passes.
-- Exact installed package run `verify-gHbVgg`: **4,960 contracts / 129 roots**, **47
+- Exact installed package run `verify-7XkdtC`: **4,960 contracts / 129 roots**, **47
   internal checks**, strict workspace and installed-consumer type checks. The existing 500-round point-map oracle and 40,000-character interning check pass.
   A separate 500-schedule comparison retained byte-identical formatting JSON against types.2.
   Rich-grid JSON/HTML/text also match types.3 across 300 generated schedules.
-  All five static-demo checks pass after a fresh site build. The 117 focused
-  block deletion/movement and fresh-import checks pass. A one-time 40-schedule
-  probe matches 440 byte-identical plan/preparation/state/inverse results, including
-  legacy retained records. Six shape obligations use compile checks; no runtime
-  test cases were added or removed. The report derives its checked-core inventory
-  from source files rather than another hand-maintained module list.
+  All five static-demo checks pass after a fresh site build. The 87 focused
+  table creation/row/column insertion checks pass. A one-time 72-schedule probe
+  matches 168 byte-identical creation/state/inverse/error outcomes. Four new
+  shape obligations use compile checks; no runtime test cases were added or
+  removed. The report derives the checked-core inventory from installed package
+  sources, so later workspace changes cannot overstate the tested artifact.
   CI evidence belongs to exact PR heads.
 
 See [TypeScript stages and boundaries](TYPESCRIPT_MIGRATION.md). Same-container
