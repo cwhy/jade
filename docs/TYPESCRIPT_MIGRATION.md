@@ -907,3 +907,21 @@ barriers. Four compile obligations cover wrong selection/direction, invalid sour
 edge and activity-vs-join confusion. No runtime cases were added or removed.
 Full projection, replacement and retained/session migration remain open; codec 65 /
 wire 71 unchanged, draft only.
+
+## T2 continued — shared literal search pipeline
+
+Literal preparation/scanning and synchronous/cooperative draining are checked.
+Generator yield checkpoints are distinct from completed prepared data/results;
+prepared boundary maps are readonly to consumers. One boundary-map lookup replaces
+separate has/get reads. Runtime query admission still accepts unknown and validates
+single-line strings. The Unicode 17 table is unchanged, now typed as a readonly
+mapping with its original Unicode License V3 notice preserved. Its public search
+subpath exports generated declarations and runtime from the same implementation.
+
+Exact artifact `verify-H85hc2` passes 4,960 contracts / 129 roots, 48 internal checks,
+strict workspace/installed-consumer types and five demo checks. The focused run
+passes 47 checks (import regression: 42 paths). A probe matches 8,023 exact Unicode
+table, matching, generator-yield and rejection outcomes. Four public compile
+obligations cover raw/prepared confusion, mutation, yielded/completed confusion and
+unawaited results. No runtime cases were added or removed. Replacement planning and
+complete retained/session migration remain open; codec 65 / wire 71 unchanged.
