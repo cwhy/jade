@@ -14,3 +14,5 @@ export interface DeleteCharacters {
   readonly kind: "delete";
   readonly ids: NonEmpty<CharacterId>;
 }
+
+export type TextDeleteDirection = "backward" | "forward";

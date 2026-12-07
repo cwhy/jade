@@ -128,4 +128,4 @@ export type {
 
 export type {TableDeletionAxis, TableGeometry, TableDeletionScope, TableDeletionPlan, TableDeleteCommand} from "./table-deletion.js";
 
-export type { PlainTextInsert, DeleteCharacters } from "./text-commands.js";
+export type { PlainTextInsert, DeleteCharacters, TextDeleteDirection } from "./text-commands.js";

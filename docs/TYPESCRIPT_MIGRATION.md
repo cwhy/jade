@@ -887,3 +887,23 @@ language, selection, state, Undo and rejection outcomes. Four new compile obliga
 reject unsupported language, reversed batch order, nonliteral settings and no-op
 batch payloads. No runtime cases were added or removed. Full replacement and
 retained/session migration remain open; codec 65 / wire 71 unchanged, draft only.
+
+## T2 continued — displayed paragraph join planning
+
+Paragraph-join planning uses one checked read view for destination validation,
+adjacency and source capture. Canonical retained joins and displayed-source joins
+have separate command shapes. Displayed joins retain left/right source windows
+whose interior edge is null; the ownership/projection adapters still validate them
+at runtime. Only text selections and forward/backward directions reach this planner.
+It preserves the caret and verifies both anchors resolve into the resulting joined
+paragraph. Missing projected sources require review rather than passing undefined
+identities into model commands.
+
+Exact artifact `verify-F6p3vW` passes 4,960 contracts / 129 roots, 48 internal checks,
+strict workspace/installed-consumer types and five demo checks. The focused run
+passes 179 checks (import regression: 41 paths). A probe matches 288 exact plans,
+anchors, states, Undo and rejection results across body/cell paragraphs and code
+barriers. Four compile obligations cover wrong selection/direction, invalid source
+edge and activity-vs-join confusion. No runtime cases were added or removed.
+Full projection, replacement and retained/session migration remain open; codec 65 /
+wire 71 unchanged, draft only.

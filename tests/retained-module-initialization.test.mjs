@@ -40,6 +40,8 @@ test("retained-content adapters initialize from model, grid and placement entry 
     "model/join-contributions.js",
     "commands/code-paste-plan.js",
     "commands/code-paste.js",
+    "commands/prose-join-plan.js",
+    "commands/prose-join.js",
     "model/creation-placement-projection.js",
     "model/container-slot.js",
     "model/container-extent.js",
