@@ -2,7 +2,10 @@
 import { creationProseContainer } from "./creation-queries.js";
 import { continuationItem } from "./list-continuation.js";
 import { isRetainedListSuffix } from "./list-suffix.js";
-import type { CreationQueryState } from "./creation-query-state.js";
+import type {
+  CreationQueryState,
+  CreationProseOwner,
+} from "./creation-query-state.js";
 import type { ContainerNode, DocumentTopologyNode } from "../types/document.js";
 import type { BlockId } from "../types/text.js";
 import type { PartitionCommand } from "./flow-family-query.js";
@@ -14,7 +17,7 @@ type StartContext =
   | {
       readonly kind: "prose";
       readonly source: Paragraph;
-      readonly owner: ContainerNode;
+      readonly owner: CreationProseOwner;
     }
   | {
       readonly kind: "list";
@@ -50,7 +53,10 @@ export function reviewPartitionStart(
     throw fail("Paragraph Enter context changed");
   if (prose) {
     if (
-      !owner?.children ||
+      !owner ||
+      (owner.type !== "doc" &&
+        owner.type !== "cell" &&
+        owner.type !== "list_item") ||
       !(
         owner.type === "doc" ||
         owner.type === "cell" ||

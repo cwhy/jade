@@ -2550,3 +2550,23 @@ consumer types, 118 initialization paths and five demo checks. The temporary
 baseline extraction initially had a duplicate local name; that harness syntax
 error was corrected before the comparison ran. Codec 65 / wire 71 unchanged.
 Routing, activation orchestration and some retained lifecycle mutation remain JS.
+
+
+## types.125 — retained creation scope and placement review
+
+Creation scope, retained placement and independent-hold queries now live in the
+existing typed creation-query module. The lifecycle delegates those checks rather
+than maintaining separate unchecked implementations. Readonly member/hold fields
+and block identities are compile-checked; a scope witness cannot stand in for a
+complete extent. These remain read capabilities, not the full birth ledger.
+Initial prose contexts are also narrowed to doc/cell/list-item owners, using an
+explicit grammar check rather than an assertion.
+
+The comparison preserves 1,536 scope and 384 placement outcomes (1,830 rejected),
+with unchanged inputs. Clear/delete protection, hidden content, independent holds
+and retained relocation remain intact. The 4,320 initial-family comparisons still
+pass after narrowing prose owners. All 276 focused checks pass. Exact artifact
+`verify-iAoGIs` passes 4,951 contracts / 129 roots, 48 internal checks, strict
+workspace/installed types, 118 initialization paths and five demo checks.
+No runtime cases added or removed. Codec 65 / wire 71 unchanged; creation mutation
+and inverse orchestration remain partially JavaScript.

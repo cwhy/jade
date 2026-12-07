@@ -1,3 +1,6 @@
+import {
+  heldCreation, reviewCreationScope as requireScope, reviewRetainedCreationPlacement,
+} from "./creation-queries.js";
 import { setCreationVisibility as setVisibility } from "./creation-visibility.js";
 import { contentRetirement } from "./retained-access.js";
 import {syncDisplayHolds,validateDisplayHolds} from './display-slot.js';
@@ -30,51 +33,7 @@ export function registerCreation(state, record, { write }) {
   for (const id of record.members)
     write("nodes")[id] = { ...state.nodes[id], creation: record.id };
 }
-function requireScope(state, r, fail) {
-  const scope = state.nodes[r.scope],
-    parent = state.nodes[r.parent];
-  if (
-    blocked(scope) ||
-    !scope.live ||
-    blocked(parent) ||
-    (!parent.live && !heldCreation(r)) ||
-    (scope.clearOwner ?? null) !== r.clearOwner
-  )
-    throw fail("Created content scope was cleared or deleted");
-  for (const id of r.members)
-    if (blocked(state.nodes[id]))
-      throw fail("Created content was explicitly cleared or deleted");
-}
 const topology = creationExtent;
-function requireRetainedPlacement(state, r, host) {
-  const root = state.nodes[r.root],
-    owner = treeParent(state, r.root);
-  if (
-    !state.nodes[r.parent]?.live ||
-    (!root.live && !root.creationHidden) ||
-    (owner &&
-      owner.id !== r.parent &&
-      !retainedParagraphParent(state, r, owner))
-  )
-    throw host.fail(
-      "Pasted item placement changed; Undo needs structural review",
-    );
-  const { roots, children } = topology(state, r, host.fail);
-  if (
-    roots.some((id) => {
-      const p = treeParent(state, id);
-      return p && p.id !== r.parent && !retainedParagraphParent(state, r, p);
-    })
-  )
-    throw host.fail(
-      "Pasted item placement changed; Undo needs structural review",
-    );
-  const expected = children.filter((id) => state.nodes[id]?.live);
-  if (!leafCreation(r) && root.live && !sameIds(root.children, expected))
-    throw host.fail(
-      "Pasted item children changed; Undo needs structural review",
-    );
-}
 // A delayed boundary operation may refer to an independently undone leaf.
 // Only its certified creation can revive it; explicit deletion/clear still wins.
 export function reviveCreationBoundary(state, block, host) {
@@ -196,9 +155,7 @@ function detach(state, r, host) {
   }
 }
 // Canonical activation is distinct from materialized source and content state.
-export function heldCreation(r) {
-  return Object.values(r.holds).some(Boolean);
-}
+export { heldCreation } from "./creation-queries.js";
 export function reconcileCreationContent(state, id, host) {
   let r = state.creations[id],
     desired = r.active || heldCreation(r);
@@ -258,7 +215,7 @@ export function executeCreationActive(state, intent, action, host) {
   const r = state.creations[intent.creation];
   if (!r || r.active === intent.active)
     throw host.fail("Creation ownership changed");
-  if (!heldCreation(r)) requireRetainedPlacement(state, r, host);
+  if (!heldCreation(r)) reviewRetainedCreationPlacement(state, r, host.fail);
   requireScope(state, r, host.fail);
   host.write("creations")[r.id] = { ...r, active: intent.active };
   // Text identity restoration and source-cut ownership are separate transitions.

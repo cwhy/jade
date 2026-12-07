@@ -11,6 +11,8 @@ if (context.kind === "list") {
   const item: "list_item" = context.owner.type;
   void [list, item];
 } else {
+  const owner: "doc" | "cell" | "list_item" = context.owner.type;
+  void owner;
   // @ts-expect-error Prose context does not invent a list owner.
   context.list;
 }

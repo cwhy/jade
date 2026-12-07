@@ -66,3 +66,23 @@ export type CreationProseOwner = Extract<
   { type: "doc" | "cell" | "list_item" }
 >;
 export type WrapperRestoration = Extract<TreeInverse, { mode: "wrap" }>;
+
+// Read capabilities for retained creation checks, not the complete birth ledger.
+export interface CreationScopeRecord extends Pick<
+  CreationExtentRecord,
+  "scope" | "parent" | "members"
+> {
+  readonly clearOwner: string | null;
+  readonly holds: Readonly<Record<string, boolean>>;
+}
+export interface CreationPlacementRead extends CreationQueryState {
+  readonly nodes: Readonly<
+    Record<
+      string,
+      CreationQueryState["nodes"][string] & {
+        readonly clearOwner?: string;
+        readonly creationHidden?: string;
+      }
+    >
+  >;
+}

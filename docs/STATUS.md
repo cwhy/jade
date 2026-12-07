@@ -1,16 +1,16 @@
 # Current draft status — December 8, 2026
 
 Jade remains an experimental prototype toward the agreed behavior and architecture.
-Current draft package: `0.1.0-experiment.types.124`, document codec **65**, wire **71**.
+Current draft package: `0.1.0-experiment.types.125`, document codec **65**, wire **71**.
 This stage does not change the persisted representation, rewrite receipts, merge
 the draft PR or deploy a host application.
 
 ## Latest verified checkpoint
 
-Exact installed artifact `verify-nZGIY4` passes 4,951 contracts / 129 roots,
+Exact installed artifact `verify-iAoGIs` passes 4,951 contracts / 129 roots,
 48 internal checks, strict workspace/installed-consumer types, 118 import
-initialization paths and five demo checks. Initial family construction preserves 4,320 state/result/write comparisons; all
-276 focused checks pass. The preceding placement review preserves 3,594 outcomes.
+initialization paths and five demo checks. Creation scope/placement review preserves 1,920 outcomes; all 276 focused checks
+pass. The 4,320 initial-family comparisons also pass with narrower prose owners.
 Stored-record and flow-family mutation remain compile-checked; readonly projection
 preserves branded IDs. The preceding admission repair adds one corruption matrix for
 untrusted checkpoints; all its assertions remain. Package versions are experimental
@@ -29,6 +29,10 @@ are historical evidence, not the current checkpoint; the migration log records
 the subsequent slices in order.
 
 ## Qualified local scope
+
+- Creation scope/placement review and hold queries use readonly retained
+  capabilities in the existing query module. Lifecycle mutation remains an
+  explicit adapter; the partial read shapes do not certify the complete ledger.
 
 - Initial partition construction has distinct prose/list contexts and complete
   fresh-family ownership. Logical Enter is included in the command union with

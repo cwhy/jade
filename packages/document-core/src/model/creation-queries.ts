@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { contentRetirement } from "./retained-access.js";
 import { treeParent } from "./tree.js";
 import type { StableGap } from "../types/selection.js";
 import type { BlockId } from "../types/text.js";
@@ -6,6 +7,8 @@ import type { DocumentTopologyNode } from "../types/document.js";
 import type { Placement } from "../types/commands.js";
 import type {
   CreationQueryState,
+  CreationScopeRecord,
+  CreationPlacementRead,
   CreationExtentRecord,
   CreationExtent,
   CreationFamily,
@@ -277,4 +280,72 @@ export function creationGapAfterStart(
     gap.offset > 0 &&
     creation.members.includes(node.id)
   );
+}
+
+export function heldCreation(
+  record: Pick<CreationScopeRecord, "holds">,
+): boolean {
+  return Object.values(record.holds).some(Boolean);
+}
+export function reviewCreationScope(
+  state: Pick<CreationPlacementRead, "nodes">,
+  record: CreationScopeRecord,
+  fail: (message: string) => Error,
+): void {
+  const scope = state.nodes[record.scope],
+    parent = state.nodes[record.parent];
+  if (
+    !scope ||
+    contentRetirement(scope) ||
+    !scope.live ||
+    !parent ||
+    contentRetirement(parent) ||
+    (!parent.live && !heldCreation(record)) ||
+    (scope.clearOwner ?? null) !== record.clearOwner
+  )
+    throw fail("Created content scope was cleared or deleted");
+  for (const id of record.members) {
+    const node = state.nodes[id];
+    if (!node || contentRetirement(node))
+      throw fail("Created content was explicitly cleared or deleted");
+  }
+}
+export function reviewRetainedCreationPlacement(
+  state: CreationPlacementRead,
+  record: CreationExtentRecord,
+  fail: (message: string) => Error,
+): void {
+  const root = state.nodes[record.root],
+    owner = treeParent(state, record.root);
+  if (
+    !state.nodes[record.parent]?.live ||
+    !root ||
+    (!root.live && !root.creationHidden) ||
+    (owner &&
+      owner.id !== record.parent &&
+      !retainedParagraphParent(state, record, owner))
+  )
+    throw fail("Pasted item placement changed; Undo needs structural review");
+  const { roots, children } = creationExtent(state, record, fail);
+  if (
+    roots.some((id) => {
+      const parent = treeParent(state, id);
+      return (
+        parent &&
+        parent.id !== record.parent &&
+        !retainedParagraphParent(state, record, parent)
+      );
+    })
+  )
+    throw fail("Pasted item placement changed; Undo needs structural review");
+  const expected = children.filter((id) => state.nodes[id]?.live);
+  if (
+    record.kind !== "paragraph" &&
+    record.kind !== "code" &&
+    root.live &&
+    (!root.children ||
+      root.children.length !== expected.length ||
+      root.children.some((id, i) => id !== expected[i]))
+  )
+    throw fail("Pasted item children changed; Undo needs structural review");
 }
