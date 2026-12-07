@@ -2,6 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { seed } from "@cwhy/jade-core/model";
+import { immutable } from "@cwhy/jade-core/immutability";
 import { apply, validate } from "@cwhy/jade-core/admission";
 import { documentView } from "@cwhy/jade-core/document-read";
 import { captureRange } from "@cwhy/jade-core/selection";
@@ -289,36 +290,39 @@ for (const cell of [false, true])
     assert.deepEqual(strip(captureBodyContent(copy)), strip(body));
     assert.deepEqual(leaves(copy), ["Example", "image", "Notes", "Details"]);
   });
+function birthWithDisplayHold(cell) {
+  let n = fixture(cell);
+  const point = { block: "a", offset: 3 };
+  n = planConversion(
+    n,
+    previewConversion(n, parent(cell), ["a"], "paragraph"),
+    op("body"),
+  ).state;
+  n = planEnter(n, captureRange(n, point, point), op("splitter")).state;
+  const view = documentView(n),
+    part = view.order.find(
+      (id) =>
+        view
+          .text(id)
+          .map((a) => a.char)
+          .join("") === "mple",
+    );
+  assert.ok(part);
+  n = planConversion(
+    n,
+    previewConversion(n, parent(cell), [part], "code"),
+    op("code"),
+  ).state;
+  n = planSectionMove(
+    n,
+    previewSectionMove(n, parent(cell), part, "down"),
+    op("mover"),
+  ).state;
+  return planAdjacentParagraph(n, part, op("peer"), { side: "before" }).state;
+}
 for (const cell of [false, true])
   test(`${parent(cell)} neighbor fences survive split Undo and release on birth Undo`, () => {
-    let n = fixture(cell),
-      point = { block: "a", offset: 3 };
-    n = planConversion(
-      n,
-      previewConversion(n, parent(cell), ["a"], "paragraph"),
-      op("body"),
-    ).state;
-    n = planEnter(n, captureRange(n, point, point), op("splitter")).state;
-    const view = documentView(n),
-      part = view.order.find(
-        (id) =>
-          view
-            .text(id)
-            .map((a) => a.char)
-            .join("") === "mple",
-      );
-    assert.ok(part);
-    n = planConversion(
-      n,
-      previewConversion(n, parent(cell), [part], "code"),
-      op("code"),
-    ).state;
-    n = planSectionMove(
-      n,
-      previewSectionMove(n, parent(cell), part, "down"),
-      op("mover"),
-    ).state;
-    n = planAdjacentParagraph(n, part, op("peer"), { side: "before" }).state;
+    let n = birthWithDisplayHold(cell);
     assert.ok(n.creations["peer:gate:1"].displayHolds?.next);
     n = undo(n, "code");
     n = undo(n, "mover");
@@ -332,6 +336,32 @@ for (const cell of [false, true])
     validate(n);
     assert.ok(leaves(n).includes("mple"));
   });
+
+test("Creation validation rechecks changed display fence dependencies", () => {
+  const state = immutable(birthWithDisplayHold(false));
+  const hold = state.creations["peer:gate:1"].displayHolds?.next;
+  assert.ok(hold);
+  const { family, boundary, target } = hold.inverse;
+  validate(state);
+
+  for (const sealed of [true, false]) {
+    const listFamilies = structuredClone(state.listFamilies);
+    const replacement = { ...state, listFamilies };
+    if (!sealed) validate(replacement);
+    const owner = listFamilies[family].cuts[boundary].holds.find(
+      ({ id }) => id === target,
+    );
+    assert.ok(owner);
+    owner.id = "unrelated-display-hold";
+    assert.throws(
+      () => validate(sealed ? immutable(replacement) : replacement),
+      /Source boundary: inconsistent fence ownership/,
+      sealed ? "replaced sealed family table" : "mutated unsealed family table",
+    );
+  }
+
+  validate(state);
+});
 
 for (const cell of [false, true])
   for (const side of ["before", "after"])

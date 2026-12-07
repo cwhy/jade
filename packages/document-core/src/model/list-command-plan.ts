@@ -94,7 +94,8 @@ export interface ListCommandPort<S, O extends ListOperation> {
   fail(message: string): Error;
 }
 // Internal constructor for the block created by this command's accepted Enter.
-const tailOf = (action: string): BlockId => `${action}:list-tail` as BlockId;
+export const tailOf = (action: string): BlockId =>
+  `${action}:list-tail` as BlockId;
 const list = (node: DocumentTopologyNode | undefined): node is ListNode =>
   node?.type === "bullet_list" || node?.type === "ordered_list";
 function builder<S extends ListCommandState, O extends ListOperation>(

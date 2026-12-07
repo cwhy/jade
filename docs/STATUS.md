@@ -1,25 +1,28 @@
 # Current draft status — December 8, 2026
 
 Jade remains an experimental prototype toward the agreed behavior and architecture.
-Current draft package: `0.1.0-experiment.types.135`, document codec **65**, wire **71**.
+Current draft package: `0.1.0-experiment.types.136`, document codec **65**, wire **71**.
 This stage does not change the persisted representation, rewrite receipts, merge
 the draft PR or deploy a host application.
 
 ## Latest verified checkpoint
 
-Exact installed artifact `verify-3WpnPI` passes 4,952 contracts / 129 roots,
-48 internal checks, strict workspace/installed-consumer types, 129 import
-initialization paths and five demo checks. Hidden creation-target revival and the
-join-expansion query now have checked implementations. Raw retained gap lookup,
-scope/extent checks, revival order and latest-root COW reads remain intact. A
-240-target / 175-query comparison and ten public engine schedules (58 identical
-validated checkpoints) preserve delayed edits, List Enter and independent Undo.
+Exact installed artifact `verify-HAbBC8` passes 4,953 contracts / 129 roots,
+48 internal checks, strict workspace/installed-consumer types, 130 import
+initialization paths and five demo checks. Attached source preparation is now
+checked TypeScript. Its normalized slice and captured destination travel together;
+current suffix reads, nested inverse order and public numbering validation remain
+unchanged. Comparison preserves 152 traced and 48 public schedules, including
+252 identical validated checkpoints.
 
-The existing shared insertion promotion and retained projector remain qualified.
-The new command capability covers kind and address only; the adapter does not claim
-to validate every incoming command or saved-state field. Direct physical restoration
-still follows the old kind-based route, while batched restore insertion keeps its
-separate path. Full source preparation, saved-state schemas and broader migration
+The ownership cache now includes retained family holds and the root-selected
+ledgers in its dependency key. One regression proves public validation rechecks
+sealed replacements and mutable updates. Root-only behavior is covered separately
+by the diagnostic. The initial packaged regression used an unavailable private
+source import; the corrected public-only test passes from installed packages.
+
+These are partial working capabilities, not complete saved-state schemas.
+Placement validation, remaining command/reducer boundaries and wider migration
 remain open. Experimental checkpoints are not deployed application upgrades.
 
 Conversion capture, admission, retained ownership queries, display planning,
@@ -35,6 +38,11 @@ are historical evidence, not the current checkpoint; the migration log records
 the subsequent slices in order.
 
 ## Qualified local scope
+
+- Attached source preparation is typed, reusing family promotion/publication and
+  preserving captured scope plus current post-cut placement reads. Runtime cache
+  validation rechecks every semantic dependency instead of trusting creation and
+  node identity alone.
 
 - Hidden creation-target revival and the join-expansion gate are typed. Retained
   codec-2/3 addresses are read before visible gap resolution; retired roots can

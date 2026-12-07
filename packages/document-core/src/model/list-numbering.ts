@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 import { changeLayers } from "./contribution-layers.js";
 import type {
-  ListNumberingIntent,
   ListNumberingActive,
   ListNumberingCommand,
   RunStartIntent,
@@ -88,10 +87,14 @@ function materialize(
   else delete n.order;
   return n;
 }
+// Derived marker numbers enter through the same validation as authored starts.
+export type ListNumberingCandidate = Omit<ListNumberingCommand, "start"> & {
+  readonly start: unknown;
+};
 export function validateListNumbering(
   state: ListPresentationState,
-  intent: ListNumberingCommand,
-) {
+  intent: ListNumberingCandidate,
+): asserts intent is ListNumberingCommand {
   if (
     !intent ||
     Object.keys(intent).some((k) => !["kind", "list", "start"].includes(k)) ||
@@ -104,7 +107,7 @@ export function validateListNumbering(
 }
 export function executeListNumbering(
   state: ListPresentationState,
-  intent: ListNumberingIntent,
+  intent: ListNumberingCandidate | ListNumberingActive,
   action: string,
   { write, fail }: ListPresentationHost,
 ): ListNumberingActive {

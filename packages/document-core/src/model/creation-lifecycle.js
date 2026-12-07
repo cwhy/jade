@@ -76,10 +76,23 @@ const creationOwnershipReview = {
 };
 export function validateCreations(state) {
   const records = creationRecords(state.creations);
-  const stable = isImmutable(records) && isImmutable(state.nodes);
-  if (stable && checkedCreations.get(records) === state.nodes) return;
+  const { nodes, listFamilies, root } = state;
+  // Boundary reviews follow retained family holds and root-selected ledgers.
+  const stable =
+    typeof root === "string" &&
+    isImmutable(records) &&
+    isImmutable(nodes) &&
+    isImmutable(listFamilies);
+  const cached = stable ? checkedCreations.get(records) : undefined;
+  if (
+    cached &&
+    cached.nodes === nodes &&
+    cached.listFamilies === listFamilies &&
+    cached.root === root
+  )
+    return;
   reviewCreationOwnership(state, records, creationOwnershipReview);
-  if (stable) checkedCreations.set(records, state.nodes);
+  if (stable) checkedCreations.set(records, { nodes, listFamilies, root });
 }
 
 export {

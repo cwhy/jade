@@ -2843,3 +2843,41 @@ strict workspace/installed-consumer types, 129 initialization paths and five dem
 checks. No duplicate runtime shape tests or separate repeat of the focused subset.
 Codec 65 / wire 71 unchanged. Source-cut preparation, complete saved schemas and
 wider engine/session/app migration remain unfinished.
+
+
+## types.136 — attached source preparation and ownership-cache dependencies
+
+Attached source paste now has a canonical checked implementation. The private
+matcher returns the normalized slice and captured destination/list/scope together;
+its callers consume that witness immediately on the same draft. This structural
+capability is not a complete state or point certification. Current suffix owners
+and placements are still read after nested Enter, while pre-cut scope and inverse
+ordering remain unchanged. Shared promotion and publication avoid duplicate code.
+The internal numbering candidate preserves a bullet follower's undefined start
+for the existing validator; the public admitted command still requires a number.
+
+The old/new comparison passes 152 traced schedules and 48 public schedules with
+252 identical validated checkpoints, including 12 nested numbering rejections,
+eight post-cut scope replacements and four public atomic rejections. Type checks
+carry internal shape obligations; no runtime shape matrix was added.
+
+The ownership validator's immutable cache had omitted retained family holds and
+the root used to select display ledgers. A valid creation table could therefore
+skip review after those dependencies changed. Cache hits now require matching
+nodes, listFamilies and root, with all three dictionary tables transitively
+immutable. One regression reuses the existing observed-display fixture: it fails
+on the old code, then passes for sealed replacement and mutable in-place changes.
+A separate diagnostic also verifies root-only review. This runtime case checks cache semantics that static types cannot
+prove. The 70 focused contracts passed before full packaging.
+
+The first packaged run, `verify-Qr46i0`, failed because the new regression imported
+a private checkout-relative module absent in installed consumers. That import and
+its private-only root assertion were removed. The permanent contract keeps the
+public cache checks; the independent root diagnostic remains recorded evidence.
+No production API was added for test access.
+
+Exact artifact `verify-HAbBC8` passes 4,953 contracts / 129 roots, 48 internal checks,
+strict workspace/installed-consumer types, 130 initialization paths and five demo
+checks. The earlier types.135 engine and app CI both passed.
+Codec 65 / wire 71 remain unchanged. Complete saved schemas, placement validation,
+remaining reducers and wider engine/session/app migration remain open.

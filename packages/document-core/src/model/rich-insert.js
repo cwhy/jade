@@ -311,8 +311,9 @@ export function executeRichInsert(state, intent, action, host) {
       ? state.nodes[destination.children[1]] ||
         state.nodes[state.nodes[intent.parent]?.children?.[1]]
       : null;
-  if (attachedSourcePaste(state, slice, destination))
-    return executeAttachedSourcePaste(state, slice, at, action, host);
+  const attached = attachedSourcePaste(state, slice, destination);
+  if (attached)
+    return executeAttachedSourcePaste(state, attached, at, action, host);
   const attachmentFlat = flatAttachmentPaste(
     state,
     slice,
