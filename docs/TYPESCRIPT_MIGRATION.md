@@ -2065,3 +2065,22 @@ contracts / 129 roots, 48 internal checks, strict workspace/installed-consumer
 types, all 98 initialization paths and five demo checks. Codec 65 / wire 71 and
 valid stored representation remain unchanged. Repartition execution and the
 remaining publication steps still need migration.
+
+
+## types.100 — typed text repartition plan
+
+The flow executor now obtains resulting blocks, piece segments and marker
+associations from a single typed plan. Source membership is nonempty; each
+segment requires a BlockId and pieces. The same cut/block association drives
+marker output and marker updates, replacing a repeated active-array search.
+Source-family/cut and cardinality types are reused rather than duplicating a
+complete retained family schema. Four negative compile obligations cover empty
+plans, replica-vs-block identity, immutable association maps and missing targets.
+
+A temporary comparison matches 2,520 exact plans/errors for empty text, inactive
+cuts, coincident offsets and invalid offset ordering. The 118 focused checks
+pass. Exact installed artifact `verify-ZFHM53` passes 4,950 contracts / 129 roots,
+48 internal checks, strict workspace and installed-consumer types, all 99
+initialization paths and five demo checks. Codec 65 / wire 71 and valid stored
+representation remain unchanged. Structural publication and separation/restore
+branches are still legacy execution boundaries.

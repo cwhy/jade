@@ -6,7 +6,8 @@ import { deriveFlowRegions } from "./flow-placement.js";
 import { reviewFlowPlacement } from "./flow-placement-review.js";
 // Historical text partition order is independent of current paragraph/list
 // placement. Public commands still enter through semantic admission.
-import { concatPieces, slicePieces } from "../text/pieces.js";
+import { concatPieces } from "../text/pieces.js";
+import { planFlowRepartition } from "./flow-repartition-plan.js";
 import { compareErasedBoundaries } from "./boundaries.js";
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const isList = (n) => ["ordered_list", "bullet_list"].includes(n?.type);
@@ -315,39 +316,20 @@ export function executeFlowBoundary(state, intent, action, host, ordinary) {
   function absolutePoint(at) {
     return base.get(at.block) + at.offset;
   }
-  const active = family.order.filter(
-      (id) => id !== "home" && family.cuts[id].active,
-    ),
-    blocks = [family.source, ...active.map((id) => family.cuts[id].block)],
-    offsets = active.map((id) => absolute(family.cuts[id].marker)),
-    pieces = concatPieces(
-      ...sourceNodes.map((n) => state.replicas[n.text].pieces),
-    ),
-    cuts = [0, ...offsets, total];
-  if (offsets.some((n, i) => n < 0 || n > total || (i && n < offsets[i - 1])))
-    throw fail("Flow cut order changed");
+  const pieces = concatPieces(...sourceNodes.map((n) => state.replicas[n.text].pieces)),
+    plan = planFlowRepartition(family, pieces, total, absolute, fail),
+    { blocks } = plan;
   for (const id of blocks)
     if (!state.nodes[id])
       write("nodes")[id] = { id, type: "paragraph", live: false };
-  repartition(
-    oldLayout.blocks,
-    blocks.map((block, i) => ({
-      block,
-      pieces: slicePieces(pieces, cuts[i], cuts[i + 1]),
-    })),
-    action,
-    active.map((id, i) => ({
-      marker: family.cuts[id].marker,
-      right: blocks[i + 1],
-    })),
-  );
+  repartition(oldLayout.blocks, plan.segments, action, plan.markers);
   for (const c of Object.values(family.cuts)) {
     const { edge, ...marker } = state.boundaries[c.marker],
-      i = active.indexOf(c.id);
+      activeBlock = plan.activeBlocks.get(c.id);
     write("boundaries")[c.marker] =
-      i < 0
+      activeBlock === undefined
         ? marker
-        : { ...marker, block: blocks[i + 1], offset: 0, edge: "start" };
+        : { ...marker, block: activeBlock, offset: 0, edge: "start" };
   }
   for (const id of oldLayout.blocks)
     if (!blocks.includes(id)) set(id, { live: false });
