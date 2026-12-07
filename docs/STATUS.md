@@ -1,11 +1,16 @@
 # Current draft status — December 7, 2026
 
 Jade remains an experimental prototype toward the agreed behavior and architecture.
-Current draft package: `0.1.0-experiment.types.40`, document codec **65**, wire **71**.
+Current draft package: `0.1.0-experiment.types.41`, document codec **65**, wire **71**.
 This stage does not change the persisted representation, rewrite receipts, merge
 the draft PR or deploy a host application.
 
 ## Qualified local scope
+
+- Replacement review commands distinguish One/All options and guarantee nonempty
+  previews. Preview construction counts changed matches in the same pass and uses
+  a directly constructed tuple. Existing no-op, identity and rejection behavior is
+  preserved; model reads/traversal stay in the explicit legacy adapter.
 
 - Replacement review admission and preparation are checked. Incoming witnesses
   remain unknown until fresh matching; prepared batches end in one nonempty deletion
@@ -196,15 +201,15 @@ the draft PR or deploy a host application.
 - A shallow-frozen root no longer permits stale ownership-index caching. Only
   Jade's transitive immutability certificate authorizes that cache. The preserved
   regression first failed and now passes.
-- Exact installed package run `verify-FZXydn`: **4,960 contracts / 129 roots**, **48
+- Exact installed package run `verify-NovHG2`: **4,960 contracts / 129 roots**, **48
   internal checks**, strict workspace and installed-consumer type checks. The existing 500-round point-map oracle and 40,000-character interning check pass.
   A separate 500-schedule comparison retained byte-identical formatting JSON against types.2.
   Rich-grid JSON/HTML/text also match types.3 across 300 generated schedules.
   All five static-demo checks pass after a fresh site build. The 51 focused
-  replacement/field/import checks pass; import regression covers 44 paths. A probe
-  matches 2,460 exact match/witness/command/origin/rejection results. Five new obligations
-  use compile checks; no runtime cases were added or removed. Full public review,
-  projection and text/restoration remain unfinished.
+  replacement/field/import checks pass; import regression covers 46 paths. A probe
+  matches 1,680 exact review/preview/no-op/rejection results. Four new obligations
+  use compile checks; no runtime cases were added or removed. Full projection and
+  text/restoration remain unfinished.
   The report derives checked-core inventory from installed package sources.
   CI evidence belongs to exact PR heads.
 

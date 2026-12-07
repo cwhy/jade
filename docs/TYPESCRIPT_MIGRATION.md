@@ -942,7 +942,22 @@ strict workspace/installed-consumer types and five demo checks. The focused run
 passes 51 checks (import regression: 44 paths). A probe matches 2,460 exact matches,
 witnesses, commands, origin records and rejections. Five compile obligations cover
 single-target cardinality, witness language variants, deletion ordering and untrusted
-target access. No runtime cases were added or removed. An intermediate typecheck
-caught a missing assertion helper; final probes and verification were rerun after
-that correction. Full public review/text reducers and retained/session migration
-remain open; codec 65 / wire 71 unchanged, draft only.
+target access. No runtime cases were added or removed. Full public review/text reducers and
+retained/session migration remain open; codec 65 / wire 71 unchanged, draft only.
+
+## T2 continued — replacement review command
+
+The review command uses checked options and results: Replace One requires a stable
+block/first-character target, Replace All excludes a single-target selector, and a
+non-null review guarantees a nonempty preview. The preview and changed-count are
+built in one pass; the nonempty tuple is constructed directly without an unchecked
+cast or extra sliced arrays. Model reads/traversal remain an explicit JS adapter;
+review admission and replacement preparation share the checked implementation.
+
+Exact artifact `verify-NovHG2` passes 4,960 contracts / 129 roots, 48 internal checks,
+strict workspace/installed-consumer types and five demo checks. The focused run
+passes 51 checks (import regression: 46 paths). A probe matches 1,680 exact One/All
+review, preview, no-op and rejection results. Four compile obligations cover missing
+or extraneous target, mixed identities and empty previews. No runtime cases were
+added or removed. Full text reducers, retained projection/conversion and session
+migration remain open; codec 65 / wire 71 unchanged, draft only.
