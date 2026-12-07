@@ -233,6 +233,13 @@ test("Decoded flow validation rejects malformed regions, pins, placement and wra
       },
       /flow|Flow|separated/,
     ],
+    [
+      "array-wrapper-registry",
+      (f) => {
+        f.homePins[0].wrappers = [];
+      },
+      /flow wrapper pin/,
+    ],
     ...["p", "missing"].map((replacement) => [
       `wrapper assignment ${replacement}`,
       (f) => {

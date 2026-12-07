@@ -1989,3 +1989,23 @@ suite passes 65 checks. Exact installed artifact `verify-Fm6Fg4` passes 4,950
 contracts / 129 roots, 48 internal checks, strict workspace/installed-consumer
 types, 94 initialization paths and five demo checks. Codec 65 / wire 71 stay
 unchanged. General flow-region validation and mutation are still JS boundaries.
+
+
+## types.96 — flow-family admission
+
+Flow pin/order/region validation now has a canonical strict implementation,
+separate from the unchanged region mutation code. Unknown fields are reviewed
+locally; the void return deliberately cannot be used as a complete family or
+document certificate. It reuses separated-placement review. Order uniqueness
+checks and active-cut/home-position calculation each use a single pass; direct
+array comparisons replace JSON serialization, and wrapper assignment reuses the
+active cut list. Two negative compile obligations protect partial admission.
+
+A temporary comparison preserves 2,520 exact outcomes through split arrival
+orders, independent Undo/Redo and malformed family mutations. An empty array
+previously passed as a home-pin wrapper map; the tightened record guard rejects
+it. The existing corruption matrix adds that assertion without adding a case.
+The 49 focused checks pass. Exact installed artifact `verify-O600UO` passes
+4,950 contracts / 129 roots, 48 internal checks, strict workspace and installed
+consumer types, all 95 initialization paths and five demo checks.
+Codec 65 / wire 71 and valid stored representation remain unchanged.
