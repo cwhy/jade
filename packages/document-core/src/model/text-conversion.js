@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
-import {planConversionDisplay} from "./conversion-display-plan.js";
+import {planConversionDisplay, projectConversionEffects} from "./conversion-display-plan.js";
 import {executeConversionEffect} from "./conversion-effects.js";
 import {reviewConversionLedger} from "./conversion-ledger-review.js";
 import {validateConversionLanguages} from "./conversion-language-review.js";
@@ -47,7 +47,6 @@ import {
   validateOrigins,
 } from "./conversion-origins.js";
 import { text, resolveGap } from "./engine.js";
-import { identities } from "../text/pieces.js";
 import { proseProjectionSources } from "./join-ledger.js";
 const keys = (o, allowed) =>
   o &&
@@ -249,13 +248,8 @@ export function conversionLayout(state, parent) {
   for (const scope of scopes)
     for (const [id, owner] of scopeProjection(state, parent, scope).owner)
       projected.owner.set(id, owner);
-  const effects = active.map((e) => ({
-    ...e,
-    rawMembers: new Set(contributionMembers(state, e)),
-    members: new Set(
-      contributionMembers(state, e).map((id) => projected.owner.get(id)),
-    ),
-  }));
+  const effects = projectConversionEffects(active, projected.owner,
+    entry => contributionMembers(state, entry));
   const virtual = new Map();
   let children = rawChildren.flatMap((id) => {
     if (displaced.has(id)) return [];

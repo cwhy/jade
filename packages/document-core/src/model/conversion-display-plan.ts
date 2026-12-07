@@ -85,3 +85,25 @@ export function planConversionDisplay(
   }
   return result;
 }
+
+// Projection reads are reused within one call only. No membership cache survives
+// a state change or becomes authoritative retained state.
+export function projectConversionEffects<
+  C extends Omit<DisplayConversionEffect, "members">,
+>(
+  entries: readonly C[],
+  owner: ReadonlyMap<BlockId, BlockId>,
+  members: (entry: C) => readonly BlockId[],
+): readonly (C & {
+  readonly rawMembers: ReadonlySet<BlockId>;
+  readonly members: ReadonlySet<BlockId | undefined>;
+})[] {
+  return entries.map((entry) => {
+    const ids = members(entry);
+    return {
+      ...entry,
+      rawMembers: new Set(ids),
+      members: new Set(ids.map((id) => owner.get(id))),
+    };
+  });
+}

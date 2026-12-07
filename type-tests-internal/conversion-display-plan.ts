@@ -13,3 +13,9 @@ result[0]!.blocks.push(block);
 // @ts-expect-error Native source families are identities, not booleans.
 const invalid:ConversionDisplayPort={...port,nativeCodeFamily:()=>true};
 void [image,invalid];
+import {projectConversionEffects} from '../packages/document-core/src/model/conversion-display-plan.js';
+// @ts-expect-error Membership queries return source blocks, not replica identities.
+projectConversionEffects([effect],new Map(),()=>[replica]);
+const projected=projectConversionEffects([effect],new Map<BlockId,BlockId>(),()=>[block]);
+// @ts-expect-error Projected membership is a readonly view, not mutable retained state.
+projected[0]!.rawMembers.add(block);

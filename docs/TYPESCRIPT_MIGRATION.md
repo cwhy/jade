@@ -1508,3 +1508,20 @@ readonly membership and family identity results. A synthetic 2,000-block/100-eff
 assembly measurement was about 10.21 ms before and 0.24 ms after; this is not an
 end-to-end performance qualification. Runtime case counts and codec 65 / wire 71
 are unchanged. Wider engine/session/app migration remains open; no deployment.
+
+## T2 continued — reuse conversion source membership
+
+Display effects now compute source membership once and derive both raw and
+projected sets from that result. The checked helper lives beside display assembly,
+preserves retained metadata and permits unresolved owner lookups without falsely
+certifying them as block identities. Its result is readonly; no cache survives a
+projection call. An unused legacy identity import was removed.
+
+Exact artifact `verify-qiog97` passes 4,960 contracts / 129 roots, 48 internal checks,
+strict workspace/installed-consumer types and five demo checks. Focused checks: 199;
+import initialization remains 79 paths. A temporary probe matches 800 exact effects,
+including duplicate members, missing owners and retained metadata. Membership reads
+fall 4,500 to 2,250. Two additional compile obligations reject replica membership
+and mutation of projected sets. No new runtime test family or module was added.
+Codec 65 / wire 71 and runtime case counts are unchanged. Full scope/effect/session
+and app migration remains open; this is an unmerged, undeployed prototype.
