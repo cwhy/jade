@@ -1928,3 +1928,23 @@ The first full types.92 verification (`verify-tRoxpd`) was deliberately interrup
 while running alongside app checks under severe local resource pressure. It is not
 a passing artifact. Verification now limits concurrent test-file workers to two;
 contract assertions and simulated peer schedules are unchanged.
+
+## T2 continued — logical list containers and attachment reads
+
+Continuation lookup and retained-suffix queries now have canonical strict
+implementations. They expose only readonly topology, distinguish block identity
+from replica identity, and return a nullable logical list item. The list planner
+calls the pure typed suffix helper directly, removing an unnecessary host callback.
+Both null and omitted owners preserve their previous runtime behavior.
+
+Exact artifact `verify-5R5DUx` passes 4,956 contracts / 129 roots, 48 internal checks,
+strict workspace/installed-consumer types and five demo checks. The focused suite
+passes 575 checks including all 92 initialization paths; 5,184 temporary comparisons
+preserve continuation/attachment results. Four compile obligations cover identity
+and readonly/nullability constraints, without adding runtime cases. Codec 65 / wire
+71 and stored representation are unchanged.
+
+Verification now writes child output directly to its log file while running, so
+already-written output survives interruption instead of remaining solely in a parent
+buffer. A temporary success/failure/SIGTERM check confirms retained output and
+unchanged exit-status enforcement; full package verification exercises the helper.

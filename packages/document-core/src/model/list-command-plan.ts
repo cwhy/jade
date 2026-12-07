@@ -3,6 +3,7 @@ import type { HoldBoundary } from "./boundary-retention-state.js";
 import { structuralPlan } from "./structural-plan.js";
 import { appendItemPlacement } from "./item-placement.js";
 import { treeParent } from "./tree.js";
+import { isRetainedListSuffix } from "./list-suffix.js";
 import {
   isNonEmpty,
   mapNonEmpty,
@@ -89,7 +90,6 @@ export interface ListCommandPort<S, O extends ListOperation> {
     readonly active: boolean;
     readonly creations: readonly string[];
   }[];
-  suffix(state: S, blocks: readonly BlockId[]): boolean;
   marker(state: S, item: BlockId, offset: number): ListKind;
   fail(message: string): Error;
 }
@@ -242,7 +242,7 @@ export function planListEnter<
     at.offset > 0 &&
     item.children.length > 1 &&
     !list(child) &&
-    !host.suffix(state, item.children.slice(1))
+    !isRetainedListSuffix(state, item.children.slice(1))
   )
     throw host.fail(
       "List Enter beside mixed attachments needs a structural review",

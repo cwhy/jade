@@ -1,15 +1,15 @@
 # Current draft status — December 7, 2026
 
 Jade remains an experimental prototype toward the agreed behavior and architecture.
-Current draft package: `0.1.0-experiment.types.92`, document codec **65**, wire **71**.
+Current draft package: `0.1.0-experiment.types.93`, document codec **65**, wire **71**.
 This stage does not change the persisted representation, rewrite receipts, merge
 the draft PR or deploy a host application.
 
 ## Latest verified checkpoint
 
-Exact installed artifact `verify-DPNLfr` passes 4,956 contracts / 129 roots,
+Exact installed artifact `verify-5R5DUx` passes 4,956 contracts / 129 roots,
 48 internal checks, strict workspace and installed-consumer types, and five demo
-checks. The focused retained-cut suite passes 291 checks, including all 90 import
+checks. The focused list/continuation suite passes 575 checks, including all 92 import
 initialization paths. Package versions are experimental checkpoints, not deployed
 application upgrades.
 
@@ -26,6 +26,11 @@ are historical evidence, not the current checkpoint; the migration log records
 the subsequent slices in order.
 
 ## Qualified local scope
+
+- Logical list-container and attachment queries have checked readonly topology
+  and nullable results. The planner uses the typed suffix helper directly. Four
+  compile obligations and 5,184 exact query comparisons pass. Verification logs
+  are written during execution and retain output from failed/interrupted children.
 
 - Retained cut validation starts with unknown input, checks identities, order,
   activation and layout, and rejects an array previously accepted as a cut map.

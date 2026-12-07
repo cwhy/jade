@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
 import * as plans from "./list-command-plan.js";
-import { isRetainedListSuffix } from "./list-suffix.js";
 import { orderedCreationPlacements } from "./creation-placement-projection.js";
 import { enterMarker } from "./list-marker.js";
 import { apply, gapAt, resolveGap } from "./engine.js";
@@ -12,7 +11,6 @@ const host = {
   validate: (...args) => validateDestination(...args),
   length: (state, block) => state.replicas[state.nodes[block].text].length,
   placements: (...args) => orderedCreationPlacements(...args),
-  suffix: (...args) => isRetainedListSuffix(...args),
   marker: (...args) => enterMarker(...args),
   fail: (message) => new ReviewRequired(message),
 };

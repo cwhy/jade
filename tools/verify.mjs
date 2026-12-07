@@ -7,6 +7,8 @@ import {
   readdirSync,
   cpSync,
   existsSync,
+  openSync,
+  closeSync,
 } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -25,15 +27,22 @@ const consumer = path.join(output, "consumer"),
   tarballs = path.join(output, "tarballs");
 mkdirSync(consumer);
 function run(command, args, cwd, label) {
-  const r = spawnSync(command, args, {
-    cwd,
-    encoding: "utf8",
-    maxBuffer: 32 * 1024 * 1024,
-    env: { ...process.env, NODE_OPTIONS: "" },
-  });
-  writeFileSync(path.join(output, label + ".log"), r.stdout + "\n" + r.stderr);
-  assert.equal(r.status, 0, `${label} failed; see ${output}/${label}.log`);
-  return r.stdout;
+  const log = path.join(output, label + ".log");
+  // Direct output survives an interrupted run and avoids buffering every test's
+  // output inside spawnSync. Read it only once the process has finished.
+  const fd = openSync(log, "w");
+  let result;
+  try {
+    result = spawnSync(command, args, {
+      cwd,
+      stdio: ["ignore", fd, fd],
+      env: { ...process.env, NODE_OPTIONS: "" },
+    });
+  } finally {
+    closeSync(fd);
+  }
+  assert.equal(result.status, 0, `${label} failed; see ${log}`);
+  return readFileSync(log, "utf8");
 }
 buildTypes(root);
 const boundary = checkBoundaries(root);
