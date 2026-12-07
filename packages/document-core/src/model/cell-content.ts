@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
+import { witnessCharacterAddress } from "../text/identity.js";
+export { witnessCharacterAddress } from "../text/identity.js";
 import { formatEntries } from "../text/format-store.js";
 import type { BlockId, Piece, RunId } from "../types/text.js";
 import type { FormatCell } from "../types/formatting.js";
@@ -32,10 +34,6 @@ export function cellForest(
   }
   return ids;
 }
-export const witnessCharacterAddress = (id: string) => {
-  const at = id.lastIndexOf(":");
-  return { run: id.slice(0, at) as RunId, offset: Number(id.slice(at + 1)) };
-};
 function inPieces(pieces: readonly Piece[], id: string) {
   const { run, offset } = witnessCharacterAddress(id);
   return pieces.some(

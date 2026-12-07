@@ -30,3 +30,10 @@ export function requireCharacterAddress(
 export function characterId(run: RunId, offset: number): CharacterId {
   return `${run}:${offset}` as CharacterId;
 }
+
+// Internal retained witnesses use already-admitted identities. Preserve their
+// historical parsing behavior; untrusted identities use characterAddress above.
+export const witnessCharacterAddress = (id: string) => {
+  const at = id.lastIndexOf(":");
+  return { run: id.slice(0, at) as RunId, offset: Number(id.slice(at + 1)) };
+};

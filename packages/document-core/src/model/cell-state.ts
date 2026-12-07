@@ -8,6 +8,7 @@ import type {
   BackingRun,
 } from "../types/text.js";
 import type { PendingImage, RetainedImageFields } from "../types/media.js";
+import type { ContentRetirement } from "../types/retained.js";
 import type { FormatStore, FormatCell } from "../types/formatting.js";
 import type { FormatNode, TableFormatActive } from "./table-format-model.js";
 import type { CellSelection } from "../types/selection.js";
@@ -19,12 +20,10 @@ import type {
 import type { TableBoundary } from "./table-state.js";
 // A retained-content capability. Unrelated node/join metadata is preserved by
 // whole-record copies; this does not declare the complete persisted schema.
-type Owned<N extends FormatNode> = N & {
-  readonly clearedBy?: string;
-  readonly structureDeletedBy?: string;
-  readonly richRetiredBy?: string;
-  readonly createdBy?: string;
-} & (N extends { type: "cell" }
+type Owned<N extends FormatNode> = N &
+  ContentRetirement & {
+    readonly createdBy?: string;
+  } & (N extends { type: "cell" }
     ? { readonly clearOwner?: string }
     : N extends { type: "image" }
       ? RetainedImageFields

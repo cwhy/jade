@@ -1,3 +1,4 @@
+import { contentRetirement } from "./retained-access.js";
 import {syncDisplayHolds,validateDisplayHolds} from './display-slot.js';
 // SPDX-License-Identifier: MPL-2.0
 import {resolveContainerHome} from './container-home.js';
@@ -21,7 +22,7 @@ const leafCreation = (r) => ["paragraph", "code"].includes(r.kind);
 const sameIds = (a, b) =>
   a.length === b.length && a.every((id, i) => id === b[i]);
 const blocked = (n) =>
-  !n || n.clearedBy || n.structureDeletedBy || n.richRetiredBy;
+  !n || contentRetirement(n);
 export function registerCreation(state, record, { write }) {
   if (state.creations[record.id]) throw Error("Reused creation identity");
   write("creations")[record.id] = { ...record, active: true };

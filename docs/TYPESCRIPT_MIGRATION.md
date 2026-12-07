@@ -353,6 +353,40 @@ Codec 65 / wire 71 are unchanged. Source/flow projection adapters, the command-w
 hidden-content guard, other retained/conversion reducers and the session SDK remain
 open. Host upload authorization and durability proof remain the app's responsibility.
 
+## T2 — retained access and source witnesses (December 7, partial)
+
+Types.13 separates the legacy command-field extractor from a checked retained-
+content query. Targets are explicit block/gap/list-family/join variants; character
+references form a separate collection. Lifecycle commands/batches defer to their
+own execution paths. This query is not a declaration of the complete command union.
+The remaining extractor is visibly JS and retains the existing routing semantics.
+
+The hidden-piece index is checked, sparse and keyed by immutable node maps with
+replica-reference dependencies. It only caches transitively certified values;
+shallow freezing is insufficient. A common retirement predicate replaces repeated
+checks in creation lifecycle and list numbering. Shared retirement fields replace
+the repeated cell-node fields. Retained identity parsing moves to the lightweight
+identity module, keeping the access query independent of cell witness construction.
+
+Source lifecycle and cell-presentation witness implementations are checked too.
+Windowed source records and paired join endpoints are distinct variants. Generic
+witness results preserve complete record payloads. Dead projected sources remain
+different from certified clear/structural retirement; rich retirement retains its
+separate projection rules. Those rules and the saved representation are unchanged.
+
+A fresh import exposed eager formatting-binding capture in the cell adapter.
+Resolving the binding on invocation removes the import-order failure. One new
+runtime regression checks initialization from either module entry point. Eight
+invalid-construction obligations use compile checks, without duplicating them as
+runtime unit tests. Existing behavior assertions remain. All 174 focused clear/
+paste/source/ownership checks pass. A one-time probe matches 2,880 guard outcomes
+and 360 source/witness outcomes, including cache dependency replacement, certified/
+shallow/mutable maps, retirement categories, error messages and retained metadata.
+Full package evidence is in STATUS.md; codec 65 / wire 71 remain unchanged.
+
+The complete command extractor/union, source and conversion projections, other
+retained reducers and public session interfaces remain unfinished.
+
 ## Remaining stages and exit gates
 
 All stages are implementation-owned and remain open until their evidence passes.

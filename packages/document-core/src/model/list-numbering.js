@@ -1,3 +1,4 @@
+import { contentRetirement } from "./retained-access.js";
 // SPDX-License-Identifier: MPL-2.0
 // List numbering is a contribution ledger, not an incidental renderer counter.
 // Acceptance order determines the visible start. Undo toggles only its layer;
@@ -81,7 +82,7 @@ export function executeListNumbering(state, intent, action, { write, fail }) {
     !n ||
     n.type !== "ordered_list" ||
     (!n.live &&
-      (adding || n.clearedBy || n.structureDeletedBy || n.richRetiredBy))
+      (adding || contentRetirement(n)))
   )
     throw fail("Numbered list is unavailable");
   const ledger = n.numbering || {
