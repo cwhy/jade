@@ -31,7 +31,7 @@ import { planPartitionEnter } from "./boundary-enter-plan.js";
 import { planBoundaryRepartition } from "./boundary-repartition-plan.js";
 import { indexPartitionText } from "./partition-text-index.js";
 const isList = (n) => ["bullet_list", "ordered_list"].includes(n?.type);
-const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+import { reviewListBoundaryPlacement, reviewProseBoundaryPlacement } from "./list-placement-review.js";
 function projectListBoundary(state, intent, action, host) {
   const { resolve, fail, write, remember, repartition } = host;
   if (needsFlow(state, intent, host.parent, resolve))
@@ -160,88 +160,12 @@ function projectListBoundary(state, intent, action, host) {
   // Check only participating topology. Unrelated siblings and all descendant
   // text may change. A real competing move/attachment produces a conflict.
   const prose = family.kind === "prose";
-  let list, home, start, childList;
-  const activeIds = family.order.filter(
-    (id) => id !== "home" && family.cuts[id].active,
-  );
-  if (prose) {
-    list = node(family.parent);
-    start = list.children.indexOf(layout.blocks[0]);
-    const members = new Set(layout.blocks);
-    if (
-      !(
-        ["doc", "cell"].includes(list.type) ||
-        creationProseContainer(state, family.source, list) ||
-        continuationItem(state,family.source,list) ||
-        (list.type === "list_item" && retainedScopedBody(state,family.source))
-      ) ||
-      start < 0 ||
-      !same(
-        list.children.filter((id) => members.has(id)),
-        layout.blocks,
-      ) ||
-      sourceNodes.some(
-        (n) => n.type !== (family.textType || "paragraph") || parent(n.id)?.id !== list.id,
-      )
-    )
-      throw fail("Prose family acquired a structural dependency");
-    // Foreign sibling blocks do not prevent Enter inside a paragraph. Removing
-    // a cut must still not join text across any intervening structural content.
-    if (intent.kind === "listBoundaryActive" && !intent.active) {
-      const right = layout.blocks.indexOf(cut.block),
-        at = list.children.indexOf(cut.block);
-      if (right < 1 || list.children[at - 1] !== layout.blocks[right - 1])
-        throw fail("Prose boundary has intervening structure; review Undo");
-    }
-  } else {
-    list = node(family.list);
-    home = node(family.homeItem);
-    start = list.children.indexOf(layout.parentItems[0]);
-    if (
-      start < 0 ||
-      !same(
-        list.children.slice(start, start + layout.parentItems.length),
-        layout.parentItems,
-      ) ||
-      parent(home.id)?.id !== list.id ||
-      !same(home.children, [
-        layout.blocks[layout.home],
-        ...(family.generatedChildList && state.nodes[family.childList]?.live
-          ? [family.childList]
-          : []),
-        ...family.rest.filter((id) => !state.nodes[id]?.creationHidden),
-      ])
-    )
-      throw fail("List family acquired a structural dependency");
-    for (const [id, token] of Object.entries(family.placements))
-      if ((node(id).placement ?? null) !== token)
-        throw fail("List item placement changed");
-    for (const [i, block] of layout.blocks.entries())
-      if (i !== layout.home) {
-        const boundary = family.cuts[activeIds[i < layout.home ? i : i - 1]],
-          wrapper = node(boundary.wrapper);
-        if (!same(wrapper.children, [block]))
-          throw fail("List item acquired a structural dependency");
-      }
-    childList =
-      family.childList &&
-      (family.generatedChildList
-        ? state.nodes[family.childList]
-        : node(family.childList));
-    if (
-      family.generatedChildList &&
-      (!isList(childList) || childList.live !== !!childList.children.length)
-    )
-      throw fail("Generated child list lifecycle changed");
-    if (
-      childList &&
-      !same(
-        childList.children.slice(0, layout.childItems.length),
-        layout.childItems,
-      )
-    )
-      throw fail("First-child boundary placement changed");
-  }
+  const list = prose ? reviewProseBoundaryPlacement(
+    state, family, sourceNodes,
+    intent.kind === "listBoundaryActive" && !intent.active ? cut.block : null,
+    { parent, fail, scopedBody: block => retainedScopedBody(state, block) },
+  ) : null;
+  if (!prose) reviewListBoundaryPlacement(state, family, { parent, fail });
   if (intent.kind === "listBoundaryActive") cut.active = intent.active;
   else {
     const at = resolve(intent.at),

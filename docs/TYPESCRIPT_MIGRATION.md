@@ -2504,3 +2504,26 @@ copy-on-write. All 276 focused checks pass. Exact artifact `verify-Jk2cKP` passe
 compile obligations cover generated-child identity and restricted writes. Codec 65
 / wire 71 unchanged. Ordinary-list orchestration and full stored schemas remain
 unfinished; these are working capabilities, not admission certificates.
+
+
+## types.123 — typed placement review and sound lineage queries
+
+List/prose placement dependency checks are canonical TypeScript. Review has no
+write port; it preserves the distinctions between unrelated siblings, moved list
+wrappers, changed attachment layout and an Undo crossing independent content.
+The legacy scoped-body reader remains an explicit boolean adapter. Partial family
+read contracts reuse publication identities and do not certify stored schemas.
+
+Migration exposed an unsound creation-lineage type predicate: a false relationship
+result incorrectly excluded doc/cell/list-item kinds. It is now a boolean query;
+creationProseParent returns a narrowed owner after checking its actual kind.
+Compile obligations preserve the positive owner result and verify that a failed
+lineage query still permits a list item. No runtime case added for type shape.
+
+All 3,594 comparison outcomes match (942 accepted, 2,652 rejected), with unchanged
+input state. All 276 focused checks pass. Exact artifact `verify-FVgw7I` passes
+4,951 contracts / 129 roots, 48 internal checks, strict workspace/installed types,
+117 initialization paths and five demo checks. The first temporary comparison
+fixture omitted prose order/cuts and failed in the baseline; correcting that
+incomplete fixture produced the reported pass without changing engine behavior.
+Codec 65 / wire 71 unchanged. Full ordinary-list orchestration remains unfinished.

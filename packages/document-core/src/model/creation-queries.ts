@@ -206,11 +206,13 @@ export function retainedParagraphParent(
       ))
   );
 }
+// A lineage mismatch does not exclude the owner's node kind. This is a
+// relationship query, not a bidirectional type predicate.
 export function creationProseContainer(
   state: CreationQueryState,
   source: BlockId,
   owner: DocumentTopologyNode | null | undefined,
-): owner is CreationProseOwner {
+): boolean {
   const basis =
     Object.values(state.listFamilies).find((f) =>
       f.layout.blocks.includes(source),
@@ -236,7 +238,11 @@ export function creationProseParent(
   parent: (id: BlockId) => DocumentTopologyNode | null | undefined,
 ): CreationProseOwner | null {
   const owner = parent(family.source);
-  return creationProseContainer(state, family.source, owner) &&
+  return owner &&
+    (owner.type === "doc" ||
+      owner.type === "cell" ||
+      owner.type === "list_item") &&
+    creationProseContainer(state, family.source, owner) &&
     family.layout.blocks.every((id) => parent(id)?.id === owner.id)
     ? owner
     : null;
