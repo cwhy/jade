@@ -42,3 +42,9 @@ export interface RetainedSourceSpan {
 export interface SourceProjection {
   readonly sources: ReadonlyMap<BlockId, readonly BlockId[]>;
 }
+
+export interface SourceWindow {
+  readonly source: BlockId;
+  readonly left: string | null;
+  readonly right: string | null;
+}

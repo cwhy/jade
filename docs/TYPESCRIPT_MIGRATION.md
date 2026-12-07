@@ -593,6 +593,25 @@ retention, persistence, conversion and independent-insertion checks pass. One-ti
 probes match 282 exact state/inverse/order/validation/no-op outcomes. Codec 65 and
 wire 71 are unchanged.
 
+## T2 continued — observed display positions and shared source windows
+
+Observed-gap capture, untrusted validation, resolution and projection now have
+checked implementations. The preferred neighbor is present by type; a position is
+either a named target or an exterior gap. Retained movement queries expose only the
+section identity, source windows, activity and parent that they read. Source-window
+membership is shared with conversion and movement types, removing the display
+reader's dependency on the conversion command/projection module and its import cycle.
+
+Runtime graph/fence validation remains. Nontext neighbors require an explicit null
+source fence; malformed false/zero/empty-string/undefined values no longer masquerade
+as absent fences. The existing admission regression covers this tightening. Four
+construction/admission obligations use compile checks; no runtime cases were added
+or removed. The existing import regression covers fifteen entry points.
+
+The 298 focused checks pass. A one-time probe matches 6,192 capture, validation,
+resolution, projection and source-window membership outcomes. Complete creation
+ownership and conversion reducers remain open; codec 65 and wire 71 are unchanged.
+
 ## Remaining stages and exit gates
 
 All stages are implementation-owned and remain open until their evidence passes.

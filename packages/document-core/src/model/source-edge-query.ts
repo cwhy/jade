@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
-import type { RetainedTextReadState } from "../types/retained.js";
+import type { RetainedTextReadState, SourceWindow } from "../types/retained.js";
 import type { BlockId } from "../types/text.js";
 import type { RetainedBoundaryFamily } from "./boundary-retention-state.js";
 export interface SourceEdge {
@@ -16,7 +16,8 @@ export interface SourceBoundaryFamily extends RetainedBoundaryFamily {
   readonly source: BlockId;
   readonly order: readonly string[];
 }
-export interface SourceBoundaryState extends Pick<RetainedTextReadState, "nodes"> {
+export interface SourceBoundaryState
+  extends Pick<RetainedTextReadState, "nodes"> {
   readonly listFamilies: Readonly<Record<string, SourceBoundaryFamily>>;
 }
 function fail(message: string): never {
@@ -111,4 +112,31 @@ export function sameSourceBoundary(
     ? a.sourceEdge.source === b.sourceEdge.source &&
         a.sourceEdge.cut === b.sourceEdge.cut
     : a.anchor === b.anchor;
+}
+
+// Conversion and displayed-gap placement share source-window membership without
+// importing the conversion projection/command graph.
+export function sourceWindowMembers(
+  state: SourceBoundaryState,
+  extent: SourceWindow,
+): readonly BlockId[] {
+  const family = familyFor(state, extent.source);
+  const failWindow = (message: string): never => {
+    throw Error("Text conversion proof: " + message);
+  };
+  if (!family) {
+    if (extent.left !== null || extent.right !== null)
+      failWindow("missing retained partition fence");
+    return [extent.source];
+  }
+  for (const id of [extent.left, extent.right])
+    if (id !== null && !family.cuts[id]?.active)
+      failWindow("inactive selected partition fence");
+  const cuts = cutsOf(family),
+    blocks = [family.source, ...cuts.map((id) => cutAt(family, id).block)];
+  const start = extent.left === null ? 0 : cuts.indexOf(extent.left) + 1;
+  const end =
+    extent.right === null ? blocks.length : cuts.indexOf(extent.right) + 1;
+  if (start < 0 || end <= start) failWindow("invalid partition extent");
+  return blocks.slice(start, end);
 }

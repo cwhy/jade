@@ -1,18 +1,24 @@
 # Current draft status — December 7, 2026
 
 Jade remains an experimental prototype toward the agreed behavior and architecture.
-Current draft package: `0.1.0-experiment.types.23`, document codec **65**, wire **71**.
+Current draft package: `0.1.0-experiment.types.24`, document codec **65**, wire **71**.
 This stage does not change the persisted representation, rewrite receipts, merge
 the draft PR or deploy a host application.
 
 ## Qualified local scope
+
+- Observed-gap capture, admission, resolution and projection are checked.
+  Preferred neighbors are present by type; source-window membership is shared
+  with movement and conversion. This removes the display reader's import cycle
+  with conversion. Nontext neighbors require explicit null fences; the existing
+  admission regression rejects malformed falsy substitutes.
 
 - Source and observed-gap hold lifecycles share a checked toggle implementation.
   Retained activity and the inverse command's activity are opposite by type.
   A narrow execution port accepts only hold commands; creation writes are limited
   to hold patches. Unchanged holds preserve record identity and display inverses
   preserve recorded command order. Source-hold ownership validation is checked.
-  Full display-position and creation/dispatch adapters remain explicitly JS.
+  Full creation/dispatch adapters remain explicitly JS.
 
 - Retained home/slot/layout admission now shares one checked validator module.
   Unknown records narrow to readonly witness and nonempty interruption-root types.
@@ -111,15 +117,16 @@ the draft PR or deploy a host application.
 - A shallow-frozen root no longer permits stale ownership-index caching. Only
   Jade's transitive immutability certificate authorizes that cache. The preserved
   regression first failed and now passes.
-- Exact installed package run `verify-dvml7S`: **4,960 contracts / 129 roots**, **48
+- Exact installed package run `verify-tGfvLn`: **4,960 contracts / 129 roots**, **48
   internal checks**, strict workspace and installed-consumer type checks. The existing 500-round point-map oracle and 40,000-character interning check pass.
   A separate 500-schedule comparison retained byte-identical formatting JSON against types.2.
   Rich-grid JSON/HTML/text also match types.3 across 300 generated schedules.
-  All five static-demo checks pass after a fresh site build. The 359 focused
-  retention, persistence, conversion and independent-insertion checks pass.
-  A one-time probe matches 282 exact state/inverse/order/validation/no-op outcomes.
-  Four type obligations replace runtime shape cases; no runtime cases were added
-  or removed. The existing import regression covers fourteen entry points.
+  All five static-demo checks pass after a fresh site build. The 298 focused
+  movement, insertion, extent and conversion checks pass. A one-time probe matches
+  6,192 display capture/validation/resolution/projection and source-membership
+  outcomes. Four type obligations cover invalid construction and admission;
+  no runtime cases were added or removed. The existing import regression covers
+  fifteen entry points.
   The report derives checked-core inventory from installed package sources.
   CI evidence belongs to exact PR heads.
 

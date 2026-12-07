@@ -1,3 +1,5 @@
+import {sourceWindowMembers as members} from "./source-edge-query.js";
+export {sourceWindowMembers as members} from "./source-edge-query.js";
 import {projectDisplaySlots} from './display-slot.js';
 import {sectionRetainsGroup,projectSectionMoves} from "./section-placement.js";
 // SPDX-License-Identifier: MPL-2.0
@@ -86,26 +88,6 @@ export function windowFor(state, block) {
     left: cuts[index - 1] ?? null,
     right: cuts[index] ?? null,
   };
-}
-export function members(state, extent) {
-  const family = sourceFamily(state, extent.source);
-  if (!family) {
-    if (extent.left !== null || extent.right !== null)
-      fail("missing retained partition fence");
-    return [extent.source];
-  }
-  // A removed fence can combine selected and unselected source. Do not silently
-  // adopt the other side; this shape is outside this bounded candidate.
-  for (const id of [extent.left, extent.right])
-    if (id !== null && !family.cuts[id]?.active)
-      fail("inactive selected partition fence");
-  const cuts = activeCuts(family),
-    blocks = [family.source, ...cuts.map((id) => family.cuts[id].block)];
-  const start = extent.left === null ? 0 : cuts.indexOf(extent.left) + 1;
-  const end =
-    extent.right === null ? blocks.length : cuts.indexOf(extent.right) + 1;
-  if (start < 0 || end <= start) fail("invalid partition extent");
-  return blocks.slice(start, end);
 }
 export function boundaryBefore(state, block) {
   const family = familyFor(state, block);

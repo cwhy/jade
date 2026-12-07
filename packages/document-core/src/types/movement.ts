@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import type { SourceWindow } from "./retained.js";
 import type { BlockId } from "./text.js";
 import type { BlockSelection } from "./selection.js";
 import type { NonEmpty } from "./content.js";
@@ -6,11 +7,7 @@ import type { Placement, TreeCommand } from "./commands.js";
 export type MoveDirection = "up" | "down";
 export interface SectionSource {
   readonly nodes: readonly BlockId[];
-  readonly windows: readonly {
-    readonly source: BlockId;
-    readonly left: string | null;
-    readonly right: string | null;
-  }[];
+  readonly windows: readonly SourceWindow[];
 }
 export interface SectionMoveCommand {
   readonly kind: "sectionMove";

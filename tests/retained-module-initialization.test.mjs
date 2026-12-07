@@ -16,6 +16,7 @@ test("retained-content adapters initialize from model, grid and placement entry 
     "model/boundary-holds.js",
     "model/source-edge.js",
     "model/display-slot.js",
+    "model/display-placement-query.js",
     "model/container-slot.js",
     "model/container-extent.js",
     "model/retained-source-spans.js",
