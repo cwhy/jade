@@ -851,3 +851,21 @@ selections and literal tabs. Four compile obligations cover impossible shapes;
 no runtime cases were added or removed. General Enter/Delete/replacement and the
 complete retained-state/session migration remain unfinished. Codec 65 / wire 71
 unchanged; draft only, no deployment or registry publication.
+
+## T2 continued — retained join contributions
+
+Join target capture, grammar selection and author contribution mutation are checked.
+The retained record distinguishes implicit list grammar from prose grammar requiring
+a parent identity. Creation and activity commands are separate; activity must name
+its contribution. The mutation port can write only join ownership, not projection
+inverses or family layouts. One parent lookup replaces repeated prose-target reads.
+The legacy join ledger delegates these operations and retains the still-unmigrated
+projection/admission algorithms; there is no duplicated ownership implementation.
+
+Exact artifact `verify-Syq9mI` passes 4,960 contracts / 129 roots, 48 internal
+checks, strict workspace/installed-consumer types and five demo checks. The focused
+run passes 199 checks (import regression: 37 entry paths); a probe matches 220 exact
+target/grammar/contribution/activity/rejection results and records. Five compile
+obligations cover missing parent/creator/owner and invalid mutation access. No runtime
+cases were added or removed. Full join projection, retained conversion and session
+migration remain open; codec 65 / wire 71 unchanged, draft only and undeployed.
