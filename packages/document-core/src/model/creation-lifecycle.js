@@ -4,16 +4,19 @@ import {
 } from "./creation-validation.js";
 import { executeCreationActivity } from "./creation-activity.js";
 import {
+  attachCreation,
+  detachCreation as detach,
+  isLeafCreation as leafCreation,
+} from "./creation-geometry.js";
+import {
   heldCreation, reviewCreationScope as requireScope, reviewRetainedCreationPlacement,
 } from "./creation-queries.js";
 import { setCreationVisibility as setVisibility } from "./creation-visibility.js";
 import { contentRetirement } from "./retained-access.js";
 import {syncDisplayHolds,validateDisplayHolds} from './display-slot.js';
 // SPDX-License-Identifier: MPL-2.0
-import {resolveContainerHome} from './container-home.js';
 import {validateContainerRecord} from "./container-edge.js";
-import {resolveSourceEdge,validateSourceEdgeHold,sameSourceBoundary,syncSourceEdgeHold} from "./source-edge.js";
-import { retainedParagraphParent } from "./paragraph-exit.js";
+import {validateSourceEdgeHold,syncSourceEdgeHold} from "./source-edge.js";
 import { creationExtent } from "./creation-extent.js";
 import {
   suspendCreationPlacements,
@@ -21,13 +24,11 @@ import {
 } from "./creation-placement-projection.js";
 // Isolated creation-ownership experiment. A birth can be inactive while text
 // from an independent operation still needs a minimal grammatical container.
-import { treeParent } from "./tree.js";
 import { predecessor } from "./draft.js";
 import { changedKeys } from "./changed-keys.js";
 import { isImmutable } from "./immutable.js";
 const checkedCreations = new WeakMap();
 const dependencyCache = new WeakMap();
-const leafCreation = (r) => ["paragraph", "code"].includes(r.kind);
 const sameIds = (a, b) =>
   a.length === b.length && a.every((id, i) => id === b[i]);
 const blocked = (n) =>
@@ -39,126 +40,7 @@ export function registerCreation(state, record, { write }) {
     write("nodes")[id] = { ...state.nodes[id], creation: record.id };
 }
 const topology = creationExtent;
-// A delayed boundary operation may refer to an independently undone leaf.
-// Only its certified creation can revive it; explicit deletion/clear still wins.
-export function reviveCreationBoundary(state, block, host) {
-  const node = state.nodes[block],
-    r = state.creations[node?.creation];
-  if (!node?.creationHidden || !r || !leafCreation(r)) return;
-  requireScope(state, r, host.fail);
-  if (!topology(state, r, host.fail).members.includes(block))
-    throw host.fail("Unknown retained creation boundary");
-  setVisibility(state, r.root, true, host);
-  setVisibility(state, block, true, host);
-  attachCreation(state, r, host);
-}
-export function attachCreation(state, r, host) {
-  let { roots } = topology(state, r, host.fail);
-  if (leafCreation(r)) roots = roots.filter((id) => state.nodes[id]?.live);
-  const present = roots.filter((id) => treeParent(state, id));
-  if (present.length) {
-    if (
-      present.length !== roots.length ||
-      present.some((id) => {
-        const p = treeParent(state, id);
-        return p.id !== r.parent && !retainedParagraphParent(state, r, p);
-      })
-    )
-      throw host.fail("Created family moved outside its retained placement");
-    return;
-  }
-  let parent = state.nodes[r.parent],
-    children = [...parent.children];
-  if (leafCreation(r)) {
-    let anchor = state.nodes[r.boundary.containerEdge ? r.boundary.containerEdge.scope : r.boundary.sourceEdge ? resolveSourceEdge(state,r.boundary.sourceEdge,r.boundary.side) : r.boundary.anchor];
-    const prerequisite = state.creations[anchor?.creation];
-    if (
-      !anchor?.live &&
-      anchor?.creationHidden &&
-      prerequisite &&
-      leafCreation(prerequisite) &&
-      prerequisite.parent === r.parent &&
-      prerequisite.scope === r.scope &&
-      prerequisite.acceptedAt < r.acceptedAt
-    ) {
-      requireScope(state, prerequisite, host.fail);
-      // Revive only the retained structural boundary. Its creator's inactive
-      // text/metadata operations are not replayed by a dependent's Redo.
-      setVisibility(state, anchor.id, true, host);
-      attachCreation(state, prerequisite, host);
-      anchor = state.nodes[anchor.id];
-      parent = state.nodes[r.parent];
-      children = [...parent.children];
-    }
-    if (!anchor?.live || !children.includes(anchor.id)) {
-      const edge=r.boundary.containerEdge,home=edge?.slot?.home;
-      const position=home&&resolveContainerHome(state,edge.scope,home);
-      if(!position||home.parent!==parent.id)throw host.fail("Paragraph boundary is unavailable");
-      // The source list has left this parent. The independent birth still
-      // belongs here; the shared projection supplies its stable visible gap.
-      const at=position.target?children.indexOf(position.target)+(position.side==='after'?1:0):position.gap==='start'?0:children.length;
-      children.splice(at,0,...roots);host.write("nodes")[parent.id]={...parent,children};return;
-    }
-    const peers = Object.values(state.creations)
-      .filter(
-        (other) =>
-          leafCreation(other) &&
-          other.parent === r.parent &&
-          sameSourceBoundary(other.boundary,r.boundary),
-      )
-      .sort(
-        (a, b) =>
-          (r.boundary.side === "after" ? -1 : 1) *
-          (a.acceptedAt - b.acceptedAt),
-      );
-    const index = peers.findIndex((other) => other.id === r.id);
-    let at =
-        children.indexOf(anchor.id) + (r.boundary.side === "after" ? 1 : 0),
-      found = false;
-    for (const other of peers.slice(index + 1)) {
-      const ids = topology(state, other, host.fail).roots.filter((id) =>
-        children.includes(id),
-      );
-      if (ids.length) {
-        at = children.indexOf(ids[0]);
-        found = true;
-        break;
-      }
-    }
-    if (!found)
-      for (const other of peers.slice(0, index).reverse()) {
-        const ids = topology(state, other, host.fail).roots.filter((id) =>
-          children.includes(id),
-        );
-        if (ids.length) {
-          at = children.indexOf(ids.at(-1)) + 1;
-          break;
-        }
-      }
-    children.splice(at, 0, ...roots);
-    host.write("nodes")[parent.id] = { ...parent, children };
-    return;
-  }
-  let at =
-    r.after !== null
-      ? children.indexOf(r.after) + 1
-      : children.indexOf(r.before);
-  if ((r.after !== null && at === 0) || at < 0)
-    throw host.fail("Creation placement boundary changed");
-  children.splice(at, 0, ...roots);
-  host.write("nodes")[parent.id] = { ...parent, children };
-}
-function detach(state, r, host) {
-  const { roots } = topology(state, r, host.fail);
-  for (const id of roots) {
-    const p = treeParent(state, id);
-    if (p)
-      host.write("nodes")[p.id] = {
-        ...p,
-        children: p.children.filter((key) => key !== id),
-      };
-  }
-}
+export { attachCreation, reviveCreationBoundary } from "./creation-geometry.js";
 // Canonical activation is distinct from materialized source and content state.
 export { heldCreation } from "./creation-queries.js";
 export function reconcileCreationContent(state, id, host) {

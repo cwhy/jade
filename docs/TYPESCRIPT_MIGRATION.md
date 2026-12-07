@@ -2632,3 +2632,29 @@ All 277 focused checks pass. Exact artifact `verify-3XwTWu` passes 4,952 contrac
 129 roots, 48 internal checks, strict workspace/installed types, 120 initialization
 paths and five demo checks. Compile obligations preserve unknown inverse fields,
 readonly review input and mandatory semantic hooks. Codec 65 / wire 71 unchanged.
+
+
+## types.129 — typed creation attachment geometry
+
+Creation attachment, detachment and retained-boundary revival now have one checked
+implementation. Leaf births require their source boundary and accepted order;
+container births retain explicit sibling witnesses. The shared AdjacentWitness
+contract prevents a container edge without its source edge. Geometry reads admitted
+lineage and writes only node records; source/content inverse ownership stays outside
+this partial capability. Parent results are computed once and both attachment paths
+share publication instead of duplicating the final splice/write.
+
+All 84 baseline comparison schedules preserve state, serialized output, effect/write
+ordering and established failure outcomes. Missing/noncontainer parents now produce
+an explicit availability error instead of an incidental spread TypeError. The
+missing-after malformed case still rejects rather than silently using before.
+The new witness compile regression fails against the permissive type and passes
+with the shared contract; all 185 emitted runtime JavaScript files are byte-identical
+before/after that type-only refinement. No runtime shape test was added.
+
+Exact final artifact `verify-C9547D` passes 4,952 contracts / 129 roots, 48 internal
+checks, strict workspace/installed-consumer types and 121 initialization paths.
+The initial identical-runtime checkpoint passed all 277 focused checks and five
+demo checks; those runtime results remain applicable after the type-only refinement.
+Codec 65 / wire 71 unchanged. Full lifecycle reconciliation and persisted inverse
+schemas remain unfinished.
