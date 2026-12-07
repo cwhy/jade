@@ -20,6 +20,7 @@ test("retained-content adapters initialize from model, grid and placement entry 
     "model/creation-queries.js",
     "model/changed-keys.js",
     "model/creation-projector.js",
+    "model/creation-target.js",
     "model/creation-activity.js",
     "model/creation-validation.js",
     "model/creation-geometry.js",

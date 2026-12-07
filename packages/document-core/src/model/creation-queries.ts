@@ -5,6 +5,8 @@ import type { StableGap } from "../types/selection.js";
 import type { BlockId } from "../types/text.js";
 import type { DocumentTopologyNode } from "../types/document.js";
 import type { Placement } from "../types/commands.js";
+import type { ProjectedJoin } from "../types/retained.js";
+import type { JoinTarget } from "./join-contribution-state.js";
 import type {
   CreationQueryState,
   CreationScopeRecord,
@@ -288,6 +290,39 @@ export function heldCreation(
   record: Pick<CreationScopeRecord, "holds">,
 ): boolean {
   return Object.values(record.holds).some(Boolean);
+}
+
+export interface CreationJoinRead {
+  readonly joinProjection: readonly ProjectedJoin[];
+  readonly listJoins: Readonly<
+    Record<
+      string,
+      Pick<JoinTarget, "right"> & {
+        readonly creator?: Pick<NonNullable<JoinTarget["creator"]>, "family"> | null;
+      }
+    >
+  >;
+  readonly listFamilies: Readonly<Record<string, Pick<CreationFamily, "source">>>;
+  readonly nodes: Readonly<
+    Record<string, Pick<CreationPlacementRead["nodes"][string], "creation">>
+  >;
+  readonly creations: Readonly<
+    Record<
+      string,
+      Pick<CreationScopeRecord, "holds"> & { readonly active: boolean }
+    >
+  >;
+}
+// A rendered join may hide an independent cut that keeps an inactive birth live.
+export function creationRequiresJoinExpansion(state: CreationJoinRead): boolean {
+  return state.joinProjection.some(({ boundary }) => {
+    const join = state.listJoins[boundary];
+    if (!join) return false;
+    const family = join.creator && state.listFamilies[join.creator.family];
+    const owner = state.nodes[family?.source ?? join.right]?.creation;
+    const record = owner && state.creations[owner];
+    return !!record && !record.active && !heldCreation(record);
+  });
 }
 export function reviewCreationScope(
   state: Pick<CreationPlacementRead, "nodes">,

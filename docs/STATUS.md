@@ -1,26 +1,26 @@
 # Current draft status — December 8, 2026
 
 Jade remains an experimental prototype toward the agreed behavior and architecture.
-Current draft package: `0.1.0-experiment.types.134`, document codec **65**, wire **71**.
+Current draft package: `0.1.0-experiment.types.135`, document codec **65**, wire **71**.
 This stage does not change the persisted representation, rewrite receipts, merge
 the draft PR or deploy a host application.
 
 ## Latest verified checkpoint
 
-Exact installed artifact `verify-DrApsz` passes 4,952 contracts / 129 roots,
-48 internal checks, strict workspace/installed-consumer types, 128 import
-initialization paths and five demo checks. Three insertion paths now share one
-checked flow-family promotion helper, preserving cloning, retained pins, scope
-lookup, derivation and caller publication order. A 108-schedule direct comparison
-matches the three prior caller bodies, including 54 sealed inputs, exact clone
-publication, legacy undefined pin fields and 62 matching error outcomes.
+Exact installed artifact `verify-3WpnPI` passes 4,952 contracts / 129 roots,
+48 internal checks, strict workspace/installed-consumer types, 129 import
+initialization paths and five demo checks. Hidden creation-target revival and the
+join-expansion query now have checked implementations. Raw retained gap lookup,
+scope/extent checks, revival order and latest-root COW reads remain intact. A
+240-target / 175-query comparison and ten public engine schedules (58 identical
+validated checkpoints) preserve delayed edits, List Enter and independent Undo.
 
-The preceding retained-creation projector remains typed and qualified. The shared
-promotion return type keeps untouched plain-data metadata and widens overwritten
-fields; it does not certify loaded data or promise untouched values for custom
-aliases into mutated fields. No runtime shape test was added. Full source preparation,
-saved-state schemas and wider migration remain open. These experimental checkpoints
-are not deployed application upgrades.
+The existing shared insertion promotion and retained projector remain qualified.
+The new command capability covers kind and address only; the adapter does not claim
+to validate every incoming command or saved-state field. Direct physical restoration
+still follows the old kind-based route, while batched restore insertion keeps its
+separate path. Full source preparation, saved-state schemas and broader migration
+remain open. Experimental checkpoints are not deployed application upgrades.
 
 Conversion capture, admission, retained ownership queries, display planning,
 numbering and owned effects now have checked implementations. Legacy graph readers
@@ -35,6 +35,11 @@ are historical evidence, not the current checkpoint; the migration log records
 the subsequent slices in order.
 
 ## Qualified local scope
+
+- Hidden creation-target revival and the join-expansion gate are typed. Retained
+  codec-2/3 addresses are read before visible gap resolution; retired roots can
+  rebuild missing children. The readonly gate preserves family-source precedence,
+  inactivity and independent holds. Validation-cache hooks remain in their adapter.
 
 - Attached paste, rich insertion and image-flow materialization share typed family
   promotion. Each caller retains discovery and publication responsibility; cloning

@@ -2808,3 +2808,38 @@ strict workspace/installed-consumer types, 128 initialization paths and five dem
 checks. No new runtime shape test or repeated focused subset was added. Codec 65 /
 wire 71 unchanged. Full source cutting, target preflight and wider migration remain
 unfinished. This checkpoint is batched with types.133 for draft-PR delivery.
+
+
+## types.135 — creation target preflight and join expansion
+
+The target reducer uses the canonical insert/List Enter/prose Enter address fields
+and existing geometry/query/visibility helpers. Its JS adapter still dispatches by
+kind: direct styled/plain insertion and singleton physical restoration are included,
+while unsupported top-level kinds and batches remain ignored. The engine's batched
+insert dispatcher is unchanged. This is a typed read/command capability, not complete
+incoming-command admission.
+
+Target lookup reads the retained codec-3 marker or codec-2 replica owner, not a live
+gap resolution. Scope and extent checks precede all-member or selective revival.
+Live children are computed before acquiring the writable node table; the latest
+root is then read and reconstructed even without prior children. Attachment still
+uses the captured creation record. Missing child/root or a leaf incorrectly used
+as container root now fail explicitly on malformed paths. The local root read
+omits old children; global geometry types are not a full retired-node schema.
+
+The join gate is readonly and keeps optional creator/family lookup, family source
+precedence over the right block, and inactive/unheld checks. The validation cache
+and stable review hooks remain in the lifecycle adapter.
+
+Comparison against packaged types.134 passes 240 target and 175 gate cases,
+including sealed/mutable state, raw addresses whose visible gap fails or resolves
+elsewhere, current child liveness, COW root metadata, missing prior children,
+source/right fallback and direct/batched restore routing. Ten public engine
+schedules preserve 58 validated serialized checkpoints across image/code births,
+offline text/List Enter, peer Undo, creator Redo and adjacent paragraph revival.
+
+Exact artifact `verify-3WpnPI` passes 4,952 contracts / 129 roots, 48 internal checks,
+strict workspace/installed-consumer types, 129 initialization paths and five demo
+checks. No duplicate runtime shape tests or separate repeat of the focused subset.
+Codec 65 / wire 71 unchanged. Source-cut preparation, complete saved schemas and
+wider engine/session/app migration remain unfinished.
