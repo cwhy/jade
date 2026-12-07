@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
-import { validateSectionInput } from "./section-admission.js";
+import { conversionEffectBatch } from "./conversion-effects.js";
+import { validateSectionInput, reviewSectionInput } from "./section-admission.js";
 import {
   captureCodeSections,
   hasPreservedBlocks,
@@ -48,9 +49,7 @@ export function validateTextSections(state, intent) {
   validateSectionInput(state, intent, admissionPort);
 }
 export function executeTextSections(state, intent, action, host) {
-  validateTextSections(state, intent);
-  const inverses = intent.parts.map((part, i) =>
-    executeConversion(state, part, `${action}:section:${i}`, host),
-  );
-  return { kind: "batch", intents: inverses.reverse() };
+  const parts = reviewSectionInput(state, intent, admissionPort);
+  return conversionEffectBatch(parts, action,
+    (part, id) => executeConversion(state, part, id, host));
 }

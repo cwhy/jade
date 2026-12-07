@@ -16,3 +16,14 @@ const wrong: typeof host = {...host, owners: () => [replica]};
 // @ts-expect-error Admission has no authority to mutate retained nodes.
 state.nodes['root'] = {live: false, type: 'doc'};
 void wrong;
+import {reviewSectionInput} from '../packages/document-core/src/model/section-admission.js';
+const checked=reviewSectionInput(state,input,host);
+const first:SectionPart<'code'|'paragraph'>=checked[0];
+// @ts-expect-error Reviewed sections are a read-only execution plan.
+checked.push(first);
+import {conversionEffectBatch} from '../packages/document-core/src/model/conversion-effects.js';
+// @ts-expect-error An empty conversion batch cannot reach execution.
+conversionEffectBatch([],'action',part=>part);
+const batch=conversionEffectBatch(checked,'action',part=>part.target);
+// @ts-expect-error An inverse batch cannot be used to mutate admitted sources.
+batch.intents.push('code');

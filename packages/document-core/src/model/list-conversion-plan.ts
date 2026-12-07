@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { conversionEffectBatch } from "./conversion-effects.js";
 import { isNonEmpty, mapNonEmpty } from "../collections/non-empty.js";
 import type { UnreviewedConversionShape } from "./conversion-command-shape.js";
 import type { NonEmpty } from "../types/content.js";
@@ -186,13 +187,11 @@ export function reviewListCode<S extends ListConversionState>(
   return { parts: checked, numbering };
 }
 
-export type ReviewedListPart = ConversionReviewSource & Extract<
-  UnreviewedConversionShape,
-  { readonly target: "code" }
-> & {
-  readonly parent: BlockId;
-  readonly scope: BlockId;
-};
+export type ReviewedListPart = ConversionReviewSource &
+  Extract<UnreviewedConversionShape, { readonly target: "code" }> & {
+    readonly parent: BlockId;
+    readonly scope: BlockId;
+  };
 export interface ReviewedListCode {
   readonly parts: NonEmpty<ReviewedListPart>;
   readonly numbering: NonEmpty<ConversionMarkerSlot>;
@@ -228,13 +227,12 @@ export function executeListCode<S extends ListConversionState, I>(
   host: ListExecutionPort<S, I>,
 ): { readonly kind: "batch"; readonly intents: readonly I[] } {
   const reviewed = reviewListCode(state, input, host);
-  const inverses = reviewed.parts.map((part, index) =>
+  return conversionEffectBatch(reviewed.parts, action, (part, id, index) =>
     host.execute(
       part,
-      `${action}:section:${index}`,
+      id,
       action,
       index === 0 ? reviewed.numbering : undefined,
     ),
   );
-  return { kind: "batch", intents: inverses.reverse() };
 }

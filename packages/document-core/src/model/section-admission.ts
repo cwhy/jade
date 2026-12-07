@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
+import { isNonEmpty, mapNonEmpty } from "../collections/non-empty.js";
+import type { NonEmpty } from "../types/content.js";
 import type { BlockId } from "../types/text.js";
 import type { DisplayGroup } from "../types/read-view.js";
 import type { SectionPart } from "./section-capture-plan.js";
@@ -63,7 +65,6 @@ function envelope(
     (body && input.target !== "paragraph") ||
     typeof input.parent !== "string" ||
     !Array.isArray(input.parts) ||
-    !input.parts.length ||
     !Array.isArray(input.preserved) ||
     (!body && !input.preserved.length)
   )
@@ -72,6 +73,10 @@ function envelope(
     );
   const parts: readonly unknown[] = input.parts,
     preserved: readonly unknown[] = input.preserved;
+  if (!isNonEmpty(parts))
+    return fail(
+      body ? "Invalid Body section conversion" : "Invalid section conversion",
+    );
   return { parent: input.parent, parts, preserved };
 }
 function reviewPart<S, P extends SectionPart<"code" | "paragraph">>(
@@ -95,10 +100,10 @@ function reviewPart<S, P extends SectionPart<"code" | "paragraph">>(
     return fail("Conversion section changed scope");
   return host.review(state, input);
 }
-export function validateBodySectionInput<
+export function reviewBodySectionInput<
   S extends SectionAdmissionState,
   P extends SectionPart<"code" | "paragraph">,
->(state: S, input: unknown, host: SectionAdmissionPort<S, P>): void {
+>(state: S, input: unknown, host: SectionAdmissionPort<S, P>): NonEmpty<P> {
   const { parent, parts, preserved } = envelope(input, true, bodyFailure);
   if (!isContainer(state, parent)) bodyFailure("Conversion container changed");
   const layout = host.layout(state, parent),
@@ -130,7 +135,7 @@ export function validateBodySectionInput<
     select(group);
     preservedGroups.push(group.id);
   }
-  for (const inputPart of parts) {
+  const checked = mapNonEmpty(parts, (inputPart) => {
     const part = reviewPart(
       state,
       inputPart,
@@ -150,7 +155,8 @@ export function validateBodySectionInput<
       bodyFailure("Select one complete code block per Body paragraph");
     select(group);
     partGroups.push(group.id);
-  }
+    return part;
+  });
   let previous: number | undefined;
   const expectedParts: BlockId[] = [],
     expectedPreserved: BlockId[] = [];
@@ -166,18 +172,19 @@ export function validateBodySectionInput<
     !same(expectedPreserved, preservedGroups)
   )
     bodyFailure("Section order changed");
+  return checked;
 }
-export function validateSectionInput<
+export function reviewSectionInput<
   S extends SectionAdmissionState,
   P extends SectionPart<"code" | "paragraph">,
->(state: S, input: unknown, host: SectionAdmissionPort<S, P>): void {
+>(state: S, input: unknown, host: SectionAdmissionPort<S, P>): NonEmpty<P> {
   if (
     input &&
     typeof input === "object" &&
     "target" in input &&
     input.target === "paragraph"
   )
-    return validateBodySectionInput(state, input, host);
+    return reviewBodySectionInput(state, input, host);
   const {
     parent,
     parts: inputParts,
@@ -219,7 +226,7 @@ export function validateSectionInput<
     }
     preservedIds.push(group.id);
   }
-  for (const inputPart of inputParts) {
+  const checked = mapNonEmpty(inputParts, (inputPart) => {
     const part = reviewPart(
         state,
         inputPart,
@@ -240,7 +247,8 @@ export function validateSectionInput<
     }
     for (const id of ids) chosen.add(id);
     parts.push(ids);
-  }
+    return part;
+  });
   let from = Infinity,
     to = -Infinity;
   for (const id of chosen) {
@@ -271,4 +279,20 @@ export function validateSectionInput<
     !same(preservedOrder, preservedIds)
   )
     codeFailure("Conversion section order changed");
+  return checked;
+}
+
+// Existing validation entry points intentionally keep their void return. Only
+// explicit review consumers receive the admitted, nonempty section sequence.
+export function validateBodySectionInput<
+  S extends SectionAdmissionState,
+  P extends SectionPart<"code" | "paragraph">,
+>(state: S, input: unknown, host: SectionAdmissionPort<S, P>): void {
+  reviewBodySectionInput(state, input, host);
+}
+export function validateSectionInput<
+  S extends SectionAdmissionState,
+  P extends SectionPart<"code" | "paragraph">,
+>(state: S, input: unknown, host: SectionAdmissionPort<S, P>): void {
+  reviewSectionInput(state, input, host);
 }

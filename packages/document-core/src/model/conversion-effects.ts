@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import type { NonEmpty } from "../types/content.js";
 import type { Contribution } from "../types/contribution.js";
 import { conversionHasBasis } from "./conversion-bases.js";
 import { identities } from "../text/pieces.js";
@@ -130,4 +131,17 @@ export function executeConversionEffect<S, I>(
   return inverses.length
     ? { kind: "batch", intents: [inverse, ...inverses.reverse()] }
     : inverse;
+}
+
+// Sections execute in source order; one owned Undo reverses that execution order.
+// Admission supplies a nonempty sequence before this function can invoke writes.
+export function conversionEffectBatch<P, I>(
+  parts: NonEmpty<P>,
+  action: string,
+  execute: (part: P, action: string, index: number) => I,
+): { readonly kind: "batch"; readonly intents: readonly I[] } {
+  const inverses = parts.map((part, index) =>
+    execute(part, `${action}:section:${index}`, index),
+  );
+  return { kind: "batch", intents: inverses.reverse() };
 }

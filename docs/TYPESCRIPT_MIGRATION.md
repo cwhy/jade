@@ -1671,3 +1671,20 @@ admission/execution/rejection outcomes, callback order, original part identity a
 reversed Undo batches; rejected inputs never execute. Four compile obligations
 cover target, numbering cardinality, unchecked input and nonempty mapping. Codec
 65 / wire 71 and runtime case counts unchanged; broader migration remains open.
+
+## T2 continued — reviewed mixed-section execution and shared Undo batching
+
+Mixed Code/Body section admission now returns a readonly nonempty sequence of the
+reviewed parts. Execution uses that sequence instead of returning to the raw input.
+The existing void validation APIs remain unchanged. List and mixed-section paths
+share conversion section IDs, forward execution and reversed Undo batching in one
+implementation. Complete outer selection review still precedes every write.
+
+Exact artifact `verify-9Burwx` passes 4,960 contracts / 129 roots, 48 internal checks,
+strict workspace/installed-consumer types and five demo checks. Focused checks: 182;
+import initialization remains 81 paths. Temporary comparisons match 2,028 exact
+mixed-section outcomes and the unchanged 512 list outcomes, including failures,
+callback order and original part identity. Three negative compile obligations and
+one positive nonempty-result check cover readonly plans, empty batches and inverse
+mutation. No runtime test family/module added; codec 65 / wire 71 and runtime case
+counts unchanged. Retained query/session/app migration remains open.
