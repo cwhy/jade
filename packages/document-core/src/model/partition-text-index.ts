@@ -5,7 +5,7 @@ import type { BlockId, ReplicaId, Replica, Piece } from "../types/text.js";
 import type { DocumentTopologyNode, TextNode } from "../types/document.js";
 import type { TextPoint } from "../types/selection.js";
 import type { NonEmpty } from "../types/content.js";
-interface PartitionTextRead {
+export interface PartitionTextRead {
   readonly replicas: Readonly<
     Record<string, Pick<Replica, "length" | "pieces">>
   >;
@@ -15,6 +15,7 @@ type SourceTextNode = TextNode & { readonly text: ReplicaId };
 export interface PartitionTextIndex {
   readonly nodes: NonEmpty<SourceTextNode>;
   readonly total: number;
+  has(block: BlockId): boolean;
   absolute(marker: string): number;
   position(point: TextPoint): number;
   pieces(): readonly Piece[];
@@ -56,6 +57,7 @@ export function indexPartitionText(
   return {
     nodes,
     total,
+    has: (block) => bases.has(block),
     position,
     absolute(marker) {
       const m = state.boundaries[marker];

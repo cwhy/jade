@@ -2300,3 +2300,22 @@ artifact `verify-09XBao` passes 4,950 contracts / 129 roots, 48 internal checks,
 strict workspace/installed-consumer types, 109 initialization paths and five demo
 checks. Codec 65 / wire 71 remain unchanged. Repartition writers, unknown boundary
 admission and ordinary-list orchestration remain migration work.
+
+
+## types.112 — typed marker repartition
+
+Retained marker repartition now uses the shared text index and canonical marker
+write port. Destination block/length records replace parallel arrays. One
+destination index and one affinity pass replace per-marker filters and repeated
+findIndex scans, preserving first-match semantics for repeated destinations.
+The original marker snapshot remains intact while staged updates are published.
+One compile obligation covers nonempty source membership; runtime affinity and
+length checks remain.
+
+A temporary comparison preserves 2,268 exact states/errors/write sequences,
+including 504 rejected length/affinity cases, empty text partitions, external
+witnesses, repeated destinations and eager/copy-on-write staging. All 209 focused
+checks pass. Exact installed artifact `verify-EaYIXs` passes 4,950 contracts /
+129 roots, 48 internal checks, strict workspace/installed-consumer types, 110
+initialization paths and five demo checks. Codec 65 / wire 71 remain unchanged.
+Unknown boundary admission and ordinary-list orchestration remain migration work.

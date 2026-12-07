@@ -44,6 +44,7 @@ test("retained-content adapters initialize from model, grid and placement entry 
     "model/boundary-recording.js",
     "model/boundary-deletion.js",
     "model/boundary-insertion.js",
+    "model/boundary-repartition.js",
     "model/flow-boundary.js",
     "model/creation-placement-model.js",
     "model/creation-placement-lifecycle.js",

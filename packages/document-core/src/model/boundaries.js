@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: MPL-2.0
-import { members, preceding } from "./boundary-order-query.js";
+import { members } from "./boundary-order-query.js";
 export { members, compareErasedBoundaries } from "./boundary-order-query.js";
 import { recordBoundary, recordErasureBoundary } from "./boundary-recording.js";
 import { deleteRecordedBoundaries } from "./boundary-deletion.js";
 export { deletionBoundaryContext } from "./boundary-deletion.js";
 import { insertRecordedBoundaries } from "./boundary-insertion.js";
+import { repartitionRecordedBoundaries } from "./boundary-repartition.js";
 import { writable, erase } from "./draft.js";
 // Exact erasure membership as immutable, interned prefix chains. Each erasure
 // has one head; a link records a cut ordinal, its erased offset and its prefix.
@@ -19,62 +20,7 @@ export function repartitionBoundaries(
   splitCut = null,
   listCuts = [],
 ) {
-  const bases = new Map();
-  let total = 0;
-  for (const block of sources) {
-    bases.set(block, total);
-    total += state.replicas[state.nodes[block].text].length;
-  }
-  const lengths = destinations.map((d) =>
-    d.pieces.reduce((n, p) => n + p.length, 0),
-  );
-  if (lengths.reduce((a, b) => a + b, 0) !== total)
-    throw Error("Boundary repartition must preserve text length");
-  const earlier = preceding(state, splitCut && state.boundaries[splitCut]),
-    original = { ...state.boundaries };
-  for (const [id, cut] of Object.entries(state.boundaries)) {
-    if (!bases.has(cut.block)) continue;
-    let offset = bases.get(cut.block) + cut.offset;
-    // Retained erasure starts remember which side of a coincident list cut they
-    // belonged to. Equal numeric offsets alone cannot survive Undo/Redo.
-    const sides = listCuts.filter(
-      (c) =>
-        cut.listAffinity?.[c.marker] &&
-        offset ===
-          bases.get(original[c.marker]?.block) + original[c.marker]?.offset,
-    );
-    const low = Math.max(
-      0,
-      ...sides
-        .filter((c) => cut.listAffinity[c.marker] === "right")
-        .map((c) => destinations.findIndex((d) => d.block === c.right)),
-    );
-    const high = Math.min(
-      destinations.length - 1,
-      ...sides
-        .filter((c) => cut.listAffinity[c.marker] === "left")
-        .map((c) => destinations.findIndex((d) => d.block === c.right) - 1),
-    );
-    if (low > high) throw Error("Contradictory retained list-cut affinity");
-    for (let i = 0; i < destinations.length; i++) {
-      if (
-        i >= low &&
-        i <= high &&
-        (offset < lengths[i] ||
-          (offset === lengths[i] &&
-            (i === high || (i === 0 && earlier.has(cut.ordinal)))) ||
-          i === destinations.length - 1)
-      ) {
-        writable(state, "boundaries")[id] = {
-          ...cut,
-          block: destinations[i].block,
-          offset,
-        };
-        break;
-      }
-      offset -= lengths[i];
-    }
-  }
+  return repartitionRecordedBoundaries(state, sources, destinations, splitCut, listCuts, field => writable(state, field));
 }
 export function insertAtBoundaries(
   state,
