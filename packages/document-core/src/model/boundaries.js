@@ -1,16 +1,14 @@
 // SPDX-License-Identifier: MPL-2.0
 import { members, preceding } from "./boundary-order-query.js";
 export { members, compareErasedBoundaries } from "./boundary-order-query.js";
+import { recordBoundary, recordErasureBoundary } from "./boundary-recording.js";
 import { writable, erase } from "./draft.js";
 // Exact erasure membership as immutable, interned prefix chains. Each erasure
 // has one head; a link records a cut ordinal, its erased offset and its prefix.
 export function rememberBoundary(state, id, block, offset) {
-  if (state.boundaries[id]) throw Error("Boundary identity reused");
-  const ordinal = state.boundaryOrder.length;
-  writable(state, "boundaryOrder").push(id);
-  writable(state, "boundaries")[id] = { block, offset, ordinal };
-  return { codec: 3, boundary: id };
+  return recordBoundary(state, id, block, offset, field => writable(state, field));
 }
+
 export function repartitionBoundaries(
   state,
   sources,
@@ -240,38 +238,5 @@ export function validateBoundaries(
 // A new boundary authored offline inside erased text still has an exact place
 // in that erased run. Retain its membership so restoration can repartition it.
 export function addErasureBoundary(state, key, id, at) {
-  const entry = state.erasures[key],
-    cut = state.boundaries[id];
-  if (!entry || !cut || at < 0 || at > entry.length)
-    throw Error("Invalid erased boundary origin");
-  const prior = members(state, entry);
-  if (prior.some(([ordinal]) => ordinal === cut.ordinal)) return;
-  // Capture authored side relationships once. Later Undo erasures may collapse
-  // the same markers differently; those transient offsets must not reinterpret
-  // their original relationship. Existing affinity handles subsequent replay.
-  for (const [ordinal, position] of prior) {
-    if (position === at) continue;
-    const other = state.boundaryOrder[ordinal],
-      before = state.boundaries[other],
-      side = position < at ? "left" : "right";
-    writable(state, "boundaries")[other] = {
-      ...before,
-      listAffinity: { ...before.listAffinity, [id]: side },
-    };
-    const current = state.boundaries[id];
-    writable(state, "boundaries")[id] = {
-      ...current,
-      listAffinity: {
-        ...current.listAffinity,
-        [other]: side === "left" ? "right" : "left",
-      },
-    };
-  }
-  const head = state.cutLinks.length;
-  writable(state, "cutLinks").push({
-    previous: entry.head,
-    ordinal: cut.ordinal,
-    at,
-  });
-  writable(state, "erasures")[key] = { ...entry, head };
+  return recordErasureBoundary(state, key, id, at, field => writable(state, field));
 }

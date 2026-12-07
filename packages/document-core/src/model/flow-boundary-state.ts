@@ -12,6 +12,7 @@ import type { BoundaryRepartitionPlan } from "./boundary-repartition-plan.js";
 import type { SeparatedPlacement } from "./flow-restoration-plan.js";
 import type { PartitionCommand } from "./flow-family-query.js";
 import type { ErasureRead } from "./boundary-order-query.js";
+import type { StructuralBoundary } from "./boundary-recording.js";
 import type { NeighborChunkRead } from "./neighbor-storage.js";
 
 // Working capabilities for an admitted partition operation. Unknown persisted
@@ -37,14 +38,10 @@ export interface FlowExecutionFamily {
 export type FlowExecutionNode = DocumentTopologyNode & {
   readonly retiredBy?: string;
 };
-export interface FlowMarker extends TextPoint {
-  readonly ordinal: number;
-  readonly edge?: "start" | "end";
-}
 interface FlowWriteTables {
   nodes: Record<string, FlowExecutionNode>;
   listFamilies: Record<string, FlowExecutionFamily>;
-  boundaries: Record<string, FlowMarker>;
+  boundaries: Record<string, StructuralBoundary>;
   neighborChunks: Record<string, readonly BlockId[]>;
 }
 export interface FlowExecutionState extends NeighborChunkRead, ErasureRead {

@@ -2243,3 +2243,23 @@ artifact `verify-NvKFab` passes 4,950 contracts / 129 roots, 48 internal checks,
 strict workspace/installed-consumer types, 106 initialization paths and five demo
 checks. Codec 65 / wire 71 are unchanged. Boundary writers and ordinary-list
 orchestration remain migration work.
+
+
+## types.109 — typed boundary recording
+
+Stable-marker creation and recording an offline marker inside erased text now
+have canonical TypeScript implementations. They share structural marker, chain
+and erasure records. Creation can write only marker/order tables; erased-marker
+recording can write only marker/link/erasure tables. The legacy staging adapter
+supplies those ports, preserving copy-on-write behavior and metadata. Flow
+execution reuses the canonical marker type instead of declaring another shape.
+Two compile obligations cover the separate write scopes; no matching runtime
+shape-test cases were added.
+
+A temporary comparison preserves 396 exact results, serialized state and write
+sequences across eager and copy-on-write tables, including 292 rejected attempts.
+All 209 focused checks pass. Exact installed artifact `verify-mUQkC8` passes
+4,950 contracts / 129 roots, 48 internal checks, strict workspace/installed-consumer
+types, 107 initialization paths and five demo checks. Codec 65 / wire 71 remain
+unchanged. Boundary deletion/insertion/repartition writers and ordinary-list
+orchestration remain migration work.
