@@ -26,7 +26,7 @@ jade does not authenticate users, issue permissions, host WebSockets or write da
 
 ## Versions
 
-Current local draft: `types.4`, codec 65 / wire 71. See STATUS.md for
+Current local draft version and qualification are recorded in STATUS.md. Codec 65 / wire 71. See STATUS.md for
 the exact tested source. Package version, document codec and wire version are
 separate, and compatible readers must be qualified explicitly.
 

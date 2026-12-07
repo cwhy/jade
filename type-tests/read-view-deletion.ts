@@ -46,3 +46,6 @@ const impossible: BlockDeletePlan<unknown, string> = {
 };
 declare function viewCapture(): import("@cwhy/jade-core/types").BlockSelection;
 void [marker, preview, impossible];
+// @ts-expect-error Authority preparation is not part of a public delete command.
+const injected: import("@cwhy/jade-core/types").BlockDeleteCommand<string> = {kind: "deleteBlocks", range: viewCapture(), witness: "w", prepared: {owned: [block]}};
+void injected;

@@ -1,11 +1,18 @@
 # Current draft status — December 7, 2026
 
 Jade remains an experimental prototype toward the agreed behavior and architecture.
-Current draft package: `0.1.0-experiment.types.17`, document codec **65**, wire **71**.
+Current draft package: `0.1.0-experiment.types.18`, document codec **65**, wire **71**.
 This stage does not change the persisted representation, rewrite receipts, merge
 the draft PR or deploy a host application.
 
 ## Qualified local scope
+
+- Whole-block deletion planning, preparation, retained snapshots and restoration
+  are checked. Public delete requests cannot substitute for engine preparation;
+  deleted/restored records and legacy/current location forms have distinct types.
+  Tables and blocks share a narrow retained-forest mutation capability; block,
+  table and cell deletion share live-subtree traversal. Generic batch dispatch
+  and projection wiring remain explicitly JavaScript.
 
 - Table deletion review, retained snapshots and retirement/restoration reducers
   are checked. Whole-table deletion owns a live or retired replacement paragraph;
@@ -74,16 +81,16 @@ the draft PR or deploy a host application.
 - A shallow-frozen root no longer permits stale ownership-index caching. Only
   Jade's transitive immutability certificate authorizes that cache. The preserved
   regression first failed and now passes.
-- Exact installed package run `verify-SwHvah`: **4,960 contracts / 129 roots**, **47
+- Exact installed package run `verify-gHbVgg`: **4,960 contracts / 129 roots**, **47
   internal checks**, strict workspace and installed-consumer type checks. The existing 500-round point-map oracle and 40,000-character interning check pass.
   A separate 500-schedule comparison retained byte-identical formatting JSON against types.2.
   Rich-grid JSON/HTML/text also match types.3 across 300 generated schedules.
-  All five static-demo checks pass after a fresh site build. The 220 focused
-  table deletion/order/insertion, cell clear/paste and fresh-import checks pass.
-  A one-time 144-schedule probe matches 1,152 byte-identical deletion plans,
-  validation results, states and inverses. Another probe preserves 42 forest
-  results/errors including admission order, overlap and cycles. Seven shape
-  obligations use compile checks; no runtime tests were added or removed.
+  All five static-demo checks pass after a fresh site build. The 117 focused
+  block deletion/movement and fresh-import checks pass. A one-time 40-schedule
+  probe matches 440 byte-identical plan/preparation/state/inverse results, including
+  legacy retained records. Six shape obligations use compile checks; no runtime
+  test cases were added or removed. The report derives its checked-core inventory
+  from source files rather than another hand-maintained module list.
   CI evidence belongs to exact PR heads.
 
 See [TypeScript stages and boundaries](TYPESCRIPT_MIGRATION.md). Same-container

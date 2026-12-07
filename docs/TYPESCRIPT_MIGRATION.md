@@ -474,6 +474,25 @@ behavior tests remain: 220 focused cases, 1,152 byte-identical comparisons over 
 deletion/Undo/Redo schedules and 42 exact forest result/error comparisons. Seven
 shape obligations use compile checks; no runtime cases were added or removed.
 
+## T2 continued — block deletion and authority preparation
+
+Whole-block planning, source-forest membership, deletion and conditional restoration
+are checked implementations. Public requests, authority-prepared operations and
+retained inverse records have distinct types. Deleted records require retirement
+ownership and replacement snapshots; restored records require fresh preparation
+before re-deletion. Legacy singular locations/placeholders and current plural forms
+are exclusive variants. Authority preparation remains internal, not a wire field.
+The generic batch dispatch and projection bindings remain a small JS adapter.
+
+Block deletion reuses the live-subtree traversal already shared by tables and cells.
+Table and block retirement share one narrow mutation capability; formatting and
+text-run writes are unavailable through that port. Presentation and ancestry
+construction are shared across single-container and combined-source plans.
+No schema, Undo rule or transport behavior changes. Six invalid constructions are
+compile obligations; existing behavior/concurrency tests remain unchanged. A one-time
+probe matches 440 byte-identical plan, preparation, state and inverse results across
+40 ordinary/converted document/cell schedules, including legacy retained forms.
+
 ## Remaining stages and exit gates
 
 All stages are implementation-owned and remain open until their evidence passes.

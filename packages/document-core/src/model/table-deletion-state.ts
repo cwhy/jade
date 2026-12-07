@@ -1,17 +1,11 @@
 // SPDX-License-Identifier: MPL-2.0
 import type { BlockId, ColumnId, Replica } from "../types/text.js";
-import type { CellNode, CellJoin, CellMaps, CellHost } from "./cell-state.js";
+import type { CellNode, CellJoin } from "./cell-state.js";
 import type { TableDeletionScope } from "../types/table-deletion.js";
-export type DeletionMaps = Pick<
-  CellMaps,
-  "nodes" | "replicas" | "boundaries" | "listJoins"
->;
-export type DeletionState = {
-  readonly [K in keyof DeletionMaps]: Readonly<DeletionMaps[K]>;
-};
-export interface DeletionHost extends Pick<CellHost, "remember" | "fail"> {
-  write<K extends keyof DeletionMaps>(key: K): DeletionMaps[K];
-}
+export type {
+  RetainedForestHost as DeletionHost,
+  RetainedForestState as DeletionState,
+} from "./retained-forest-state.js";
 export type DeletedCellAttributes = Omit<
   Extract<CellNode, { type: "cell" }>,
   "children" | "clearOwner"
