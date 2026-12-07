@@ -1,16 +1,17 @@
 # Current draft status — December 7, 2026
 
 Jade remains an experimental prototype toward the agreed behavior and architecture.
-Current draft package: `0.1.0-experiment.types.94`, document codec **65**, wire **71**.
+Current draft package: `0.1.0-experiment.types.95`, document codec **65**, wire **71**.
 This stage does not change the persisted representation, rewrite receipts, merge
 the draft PR or deploy a host application.
 
 ## Latest verified checkpoint
 
-Exact installed artifact `verify-IReVTZ` passes 4,956 contracts / 129 roots,
+Exact installed artifact `verify-Fm6Fg4` passes 4,950 contracts / 129 roots,
 48 internal checks, strict workspace and installed-consumer types, and five demo
-checks. All 93 import initialization paths pass; 521 exact before/after storage,
-decoder and admission comparisons preserve the prior behavior. Package versions are experimental checkpoints, not deployed
+checks. All 94 import initialization paths pass; 65 focused checks and 1,267
+placement-admission comparisons preserve the prior behavior. Seven corruption
+cases share one isolated matrix fixture, keeping all assertions. Package versions are experimental checkpoints, not deployed
 application upgrades.
 
 Conversion capture, admission, retained ownership queries, display planning,
@@ -27,6 +28,9 @@ the subsequent slices in order.
 
 ## Qualified local scope
 
+- Retained separated-placement admission starts unknown, checks node/wrapper
+  and neighbor witnesses, and avoids serialized single-child comparisons and
+  temporary concatenated neighbor arrays. It does not certify a complete family.
 - Undo neighbor storage distinguishes authored node witnesses, encoded chunk references
   and decoded unknown values. One captured entry list replaces a duplicate registry
   enumeration; append/reverse replaces repeated prepending without changing chunk

@@ -187,45 +187,65 @@ test("List Enter Undo, restore placement, original split Undo and all Redos pres
   );
   validate(n);
 });
-for (const mutation of [
-  "missing-region",
-  "overlap",
-  "home-pin",
-  "region-order",
-  "separated-placement",
-])
-  test(`Decoded flow validation rejects malformed ${mutation}`, () => {
-    const { s, suffix } = fixture();
-    let n = apply(
-      s,
-      op("A", 1, { kind: "listEnter", at: gapAt(s, suffix, 1) }),
-    );
-    n = JSON.parse(JSON.stringify(n));
-    const f = Object.values(n.listFamilies).find((f) => f.kind === "flow");
-    if (mutation === "missing-region") f.regions = [];
-    if (mutation === "overlap")
-      f.regions[1].layout.blocks = f.regions[0].layout.blocks;
-    if (mutation === "home-pin") f.homePins[0].before.push("unknown-cut");
-    if (mutation === "region-order") f.regions[0].order.push("unknown-cut");
-    if (mutation === "separated-placement")
-      Object.values(f.cuts)[0].separatedPlacement = {
-        parent: "unknown-parent",
-        after: null,
-        before: null,
-      };
-    assert.throws(() => validate(n), /flow|Flow|separated/);
-  });
-
-for (const replacement of ["p", "missing"])
-  test(`Decoded active wrapper assignment rejects ${replacement}`, () => {
-    const { s, suffix } = fixture();
-    let n = apply(
-      s,
-      op("A", 1, { kind: "listEnter", at: gapAt(s, suffix, 1) }),
-    );
-    n = JSON.parse(JSON.stringify(n));
-    const f = Object.values(n.listFamilies).find((f) => f.kind === "flow"),
-      r = f.regions.find((r) => r.kind === "list");
-    r.wrappers["A:s:1:cut"] = replacement;
-    assert.throws(() => validate(n), /wrapper assignment/);
-  });
+test("Decoded flow validation rejects malformed regions, pins, placement and wrapper assignments", () => {
+  const { s, suffix } = fixture();
+  const base = apply(
+    s,
+    op("A", 1, { kind: "listEnter", at: gapAt(s, suffix, 1) }),
+  );
+  const cases = [
+    [
+      "missing-region",
+      (f) => {
+        f.regions = [];
+      },
+      /flow|Flow|separated/,
+    ],
+    [
+      "overlap",
+      (f) => {
+        f.regions[1].layout.blocks = f.regions[0].layout.blocks;
+      },
+      /flow|Flow|separated/,
+    ],
+    [
+      "home-pin",
+      (f) => {
+        f.homePins[0].before.push("unknown-cut");
+      },
+      /flow|Flow|separated/,
+    ],
+    [
+      "region-order",
+      (f) => {
+        f.regions[0].order.push("unknown-cut");
+      },
+      /flow|Flow|separated/,
+    ],
+    [
+      "separated-placement",
+      (f) => {
+        Object.values(f.cuts)[0].separatedPlacement = {
+          parent: "unknown-parent",
+          after: null,
+          before: null,
+        };
+      },
+      /flow|Flow|separated/,
+    ],
+    ...["p", "missing"].map((replacement) => [
+      `wrapper assignment ${replacement}`,
+      (f) => {
+        f.regions.find((r) => r.kind === "list").wrappers["A:s:1:cut"] =
+          replacement;
+      },
+      /wrapper assignment/,
+    ]),
+  ];
+  for (const [name, corrupt, expected] of cases) {
+    const n = JSON.parse(JSON.stringify(base));
+    const family = Object.values(n.listFamilies).find((f) => f.kind === "flow");
+    corrupt(family);
+    assert.throws(() => validate(n), expected, name);
+  }
+});

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
-import { readNeighbours } from "./neighbor-storage.js";
+import { reviewSeparatedPlacement } from "./separated-placement-review.js";
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const isList = (n) => ["ordered_list", "bullet_list"].includes(n?.type);
 const plain = (n) => ["doc", "cell", "list_item"].includes(n?.type);
@@ -164,41 +164,7 @@ export function validateFlowFamily(state, f) {
       f.flowRegions.some((r) => !order(r.order)))
   )
     throw Error("Invalid retained flow region history");
-  for (const c of Object.values(f.cuts))
-    if (c.separatedPlacement) {
-      const p = c.separatedPlacement;
-      if (p.neighbours !== undefined) {
-        const n = readNeighbours(state, p.neighbours),
-          all = [...n.preceding, ...n.following];
-        if (
-          all.some(
-            (id) => typeof id !== "string" || !Object.hasOwn(state.nodes, id),
-          ) ||
-          new Set(all).size !== all.length
-        )
-          throw Error("Invalid separated paragraph neighbours");
-      }
-      if (
-        !(p.wrapper
-          ? isList(state.nodes[p.parent]) &&
-            p.wrapper.id === c.wrapper &&
-            state.nodes[p.wrapper.id]?.type === "list_item" &&
-            p.wrapper.type === "list_item" &&
-            p.wrapper.live === true &&
-            same(p.wrapper.children, [p.side === "left" ? p.left : c.block]) &&
-            (p.side === undefined ||
-              (p.side === "left" &&
-                typeof p.left === "string" &&
-                !!state.nodes[p.left] &&
-                state.nodes[p.home]?.type === "list_item")) &&
-            typeof p.retirement === "string"
-          : ["doc", "cell"].includes(state.nodes[p.parent]?.type)) ||
-        ![p.after, p.before].every(
-          (id) => id === null || (typeof id === "string" && !!state.nodes[id]),
-        )
-      )
-        throw Error("Invalid separated paragraph placement");
-    }
+  for (const cut of Object.values(f.cuts)) reviewSeparatedPlacement(state, cut);
   if (f.kind !== "flow") return;
   if (
     !Array.isArray(f.regions) ||

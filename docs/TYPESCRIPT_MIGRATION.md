@@ -1970,3 +1970,22 @@ malformed input and legacy identity. Full installed artifact `verify-IReVTZ`
 passes 4,956 contracts / 129 roots, 48 internal checks, strict workspace and
 installed-consumer types, all 93 initialization paths and five demo checks.
 Flow-family validation and mutation are still JavaScript boundaries.
+
+
+## types.95 — retained separated-placement admission
+
+The placement check is now a canonical strict module accepting unknown input and
+readonly node/chunk reads. It verifies optional wrapper placement, left-side home
+identity, retirement and neighbor references without certifying the full flow
+family. Direct single-child equality replaces JSON serialization; incremental
+neighbor uniqueness checks avoid concatenating both decoded sequences. Three
+negative compile obligations enforce the partial/read-only boundary.
+
+A temporary comparison matches 1,267 admission outcomes. Seven existing flow
+corruption cases now share a single base fixture; each mutation gets its own
+JSON clone and retains its original expected error assertion. This reduces six
+redundant runtime cases without dropping any invalid-input coverage. The focused
+suite passes 65 checks. Exact installed artifact `verify-Fm6Fg4` passes 4,950
+contracts / 129 roots, 48 internal checks, strict workspace/installed-consumer
+types, 94 initialization paths and five demo checks. Codec 65 / wire 71 stay
+unchanged. General flow-region validation and mutation are still JS boundaries.
