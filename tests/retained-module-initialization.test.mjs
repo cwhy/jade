@@ -28,6 +28,7 @@ test("retained-content adapters initialize from model, grid and placement entry 
     "model/list-validation.js",
     "model/list-continuation.js",
     "model/list-suffix.js",
+    "model/neighbor-storage.js",
     "model/creation-placement-model.js",
     "model/creation-placement-lifecycle.js",
     "model/creation-placement.js",

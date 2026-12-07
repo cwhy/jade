@@ -1948,3 +1948,25 @@ Verification now writes child output directly to its log file while running, so
 already-written output survives interruption instead of remaining solely in a parent
 buffer. A temporary success/failure/SIGTERM check confirms retained output and
 unchanged exit-status enforcement; full package verification exercises the helper.
+
+
+## types.94 — typed Undo neighbor storage
+
+The canonical neighbor-storage implementation now has separate authored, stored
+and decoded types. Authored witnesses contain BlockIds and cannot accept encoded
+references; decoded values remain unknown until admission checks node identity.
+The partial validator does not certify a full document. Legacy unversioned reads
+retain their input identity, and retired node IDs remain valid witnesses.
+
+Chunk interning enumerates the registry once. Tail-first chunk allocation stays
+unchanged while append/reverse avoids repeated array prepending. Collision checks
+still read the live registry because a copy-on-write callback can replace it.
+No format/codec/wire change or historical pruning is introduced.
+
+Five negative compile obligations replace the need for structural shape unit
+cases; no runtime tests are removed. A temporary comparison matches 521 exact
+results across chunk sizes, repeated interning, copy-on-write replacement,
+malformed input and legacy identity. Full installed artifact `verify-IReVTZ`
+passes 4,956 contracts / 129 roots, 48 internal checks, strict workspace and
+installed-consumer types, all 93 initialization paths and five demo checks.
+Flow-family validation and mutation are still JavaScript boundaries.

@@ -1,16 +1,16 @@
 # Current draft status — December 7, 2026
 
 Jade remains an experimental prototype toward the agreed behavior and architecture.
-Current draft package: `0.1.0-experiment.types.93`, document codec **65**, wire **71**.
+Current draft package: `0.1.0-experiment.types.94`, document codec **65**, wire **71**.
 This stage does not change the persisted representation, rewrite receipts, merge
 the draft PR or deploy a host application.
 
 ## Latest verified checkpoint
 
-Exact installed artifact `verify-5R5DUx` passes 4,956 contracts / 129 roots,
+Exact installed artifact `verify-IReVTZ` passes 4,956 contracts / 129 roots,
 48 internal checks, strict workspace and installed-consumer types, and five demo
-checks. The focused list/continuation suite passes 575 checks, including all 92 import
-initialization paths. Package versions are experimental checkpoints, not deployed
+checks. All 93 import initialization paths pass; 521 exact before/after storage,
+decoder and admission comparisons preserve the prior behavior. Package versions are experimental checkpoints, not deployed
 application upgrades.
 
 Conversion capture, admission, retained ownership queries, display planning,
@@ -27,6 +27,11 @@ the subsequent slices in order.
 
 ## Qualified local scope
 
+- Undo neighbor storage distinguishes authored node witnesses, encoded chunk references
+  and decoded unknown values. One captured entry list replaces a duplicate registry
+  enumeration; append/reverse replaces repeated prepending without changing chunk
+  allocation order, references or legacy identity. Five compile obligations cover
+  the boundaries; runtime corruption/concurrency contracts remain unchanged.
 - Logical list-container and attachment queries have checked readonly topology
   and nullable results. The planner uses the typed suffix helper directly. Four
   compile obligations and 5,184 exact query comparisons pass. Verification logs
