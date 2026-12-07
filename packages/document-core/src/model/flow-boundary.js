@@ -3,13 +3,13 @@ import { readNeighbours, storeNeighbours } from "./neighbor-storage.js";
 import { familyForBoundary } from "./flow-family-query.js";
 export { needsFlow } from "./flow-family-query.js";
 import { deriveFlowRegions } from "./flow-placement.js";
+import { reviewFlowPlacement } from "./flow-placement-review.js";
 // Historical text partition order is independent of current paragraph/list
 // placement. Public commands still enter through semantic admission.
 import { concatPieces, slicePieces } from "../text/pieces.js";
 import { compareErasedBoundaries } from "./boundaries.js";
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const isList = (n) => ["ordered_list", "bullet_list"].includes(n?.type);
-const plain = (n) => ["doc", "cell", "list_item"].includes(n?.type);
 export function executeFlowBoundary(state, intent, action, host, ordinary) {
   const { parent, resolve, fail, write, remember, repartition } = host;
   const existing = familyForBoundary(state, intent, resolve);
@@ -52,53 +52,7 @@ export function executeFlowBoundary(state, intent, action, host, ordinary) {
     if (!m || !base.has(m.block)) throw fail("Flow marker left its lineage");
     return base.get(m.block) + m.offset;
   };
-  // Validate only regions participating in this family; independent siblings
-  // stay intact. A migration/attachment is not silently treated as an Enter.
-  for (const r of family.regions) {
-    if (r.kind === "prose") {
-      const owner = node(r.parent),
-        members = new Set(r.layout.blocks);
-      if (
-        !plain(owner) ||
-        !same(
-          owner.children.filter((id) => members.has(id)),
-          r.layout.blocks,
-        ) ||
-        r.layout.blocks.some((id) => parent(id)?.id !== owner.id)
-      )
-        throw fail("Flow prose placement changed");
-    } else {
-      const owner = node(r.list),
-        home = node(r.homeItem),
-        start = owner.children.indexOf(r.layout.parentItems[0]);
-      if (
-        start < 0 ||
-        !same(
-          owner.children.slice(start, start + r.layout.parentItems.length),
-          r.layout.parentItems,
-        ) ||
-        !same(home.children, [r.layout.blocks[r.layout.home], ...r.rest])
-      )
-        throw fail("Flow list placement changed");
-      for (const [id, token] of Object.entries(r.placements))
-        if ((node(id).placement ?? null) !== token)
-          throw fail("Flow wrapper moved");
-      for (const [i, block] of r.layout.blocks.entries())
-        if (i !== r.layout.home) {
-          const owner = parent(block);
-          if (!same(owner.children, [block]))
-            throw fail("Flow wrapper acquired attachments");
-        }
-      if (
-        r.childList &&
-        !same(
-          node(r.childList).children.slice(0, r.layout.childItems.length),
-          r.layout.childItems,
-        )
-      )
-        throw fail("Flow child placement changed");
-    }
-  }
+  reviewFlowPlacement(family.regions, { node, parent, fail });
   let cut,
     region,
     placementOverride = false;

@@ -2046,3 +2046,22 @@ variants. The 118 focused checks pass. Exact installed artifact `verify-Q0DDjd`
 passes 4,950 contracts / 129 roots, 48 internal checks, strict workspace and
 installed-consumer types, all 97 initialization paths and five demo checks.
 Codec 65 / wire 71 and valid stored representation remain unchanged.
+
+
+## types.99 — shared typed region placement preconditions
+
+Execution's region placement review now consumes the existing discriminated
+FlowRegion type through readonly node/parent lookup capabilities. It checks only
+participating regions: unrelated siblings stay intact, moved wrapper tokens and
+new attachments still require review. Direct ordered-child comparisons replace
+JSON serialization, and single-child checks avoid temporary arrays. An unused
+local plain-container helper is removed. No additional shape-test suite or
+duplicate region interface was introduced.
+
+A temporary comparison matches 1,080 exact decisions/errors across concurrent
+cuts, independent Undo, placement changes, retirement and attachments. The 118
+focused checks pass. Exact installed artifact `verify-xENEQO` passes 4,950
+contracts / 129 roots, 48 internal checks, strict workspace/installed-consumer
+types, all 98 initialization paths and five demo checks. Codec 65 / wire 71 and
+valid stored representation remain unchanged. Repartition execution and the
+remaining publication steps still need migration.

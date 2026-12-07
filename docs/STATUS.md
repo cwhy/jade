@@ -1,16 +1,16 @@
 # Current draft status — December 7, 2026
 
 Jade remains an experimental prototype toward the agreed behavior and architecture.
-Current draft package: `0.1.0-experiment.types.98`, document codec **65**, wire **71**.
+Current draft package: `0.1.0-experiment.types.99`, document codec **65**, wire **71**.
 This stage does not change the persisted representation, rewrite receipts, merge
 the draft PR or deploy a host application.
 
 ## Latest verified checkpoint
 
-Exact installed artifact `verify-Q0DDjd` passes 4,950 contracts / 129 roots,
+Exact installed artifact `verify-xENEQO` passes 4,950 contracts / 129 roots,
 48 internal checks, strict workspace and installed-consumer types, and five demo
-checks. All 97 import initialization paths pass; 118 focused checks and 756
-region-construction comparisons preserve the prior stored JSON and outcomes. Seven corruption
+checks. All 98 import initialization paths pass; 118 focused checks and 1,080
+placement-precondition comparisons preserve the prior behavior. Seven corruption
 cases share one isolated matrix fixture, keeping all assertions; an additional
 assertion rejects an empty array used as a wrapper ownership map. Package versions are experimental checkpoints, not deployed
 application upgrades.
@@ -29,6 +29,9 @@ the subsequent slices in order.
 
 ## Qualified local scope
 
+- Flow placement preconditions consume the same complete region type as region
+  construction. Direct child/order comparisons preserve moved-wrapper and foreign
+  attachment review without serialized-array comparisons or a duplicate shape.
 - Flow region construction separates temporary assembly from complete prose/list
   regions. Published region arrays have nonempty members and required ownership
   fields. Shared topology/cardinality types replace partial objects and cleanup
