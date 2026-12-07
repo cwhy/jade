@@ -1,3 +1,4 @@
+import { setCreationVisibility as setVisibility } from "./creation-visibility.js";
 import { contentRetirement } from "./retained-access.js";
 import {syncDisplayHolds,validateDisplayHolds} from './display-slot.js';
 // SPDX-License-Identifier: MPL-2.0
@@ -43,36 +44,6 @@ function requireScope(state, r, fail) {
   for (const id of r.members)
     if (blocked(state.nodes[id]))
       throw fail("Created content was explicitly cleared or deleted");
-}
-function setVisibility(state, id, live, { write }) {
-  const current = state.nodes[id];
-  // Visibility is a derived value: an unchanged projection must not invalidate
-  // the immutable node/replica maps or their validation/render caches.
-  if (
-    current.live === live &&
-    (live
-      ? !current.creationHidden
-      : current.creationHidden === current.creation)
-  )
-    return;
-  const n = { ...current, live };
-  if (live) {
-    delete n.creationHidden;
-    delete n.retiredBy;
-  } else {
-    n.creationHidden = n.creation;
-    n.retiredBy = n.creation;
-  }
-  write("nodes")[id] = n;
-  if (n.text)
-    write("replicas")[n.text] = { ...state.replicas[n.text], retired: !live };
-  for (const [key, b] of Object.entries(state.boundaries))
-    if (b.block === id) {
-      const next = { ...b };
-      if (live) delete next.retiredBy;
-      else next.retiredBy = n.creation;
-      write("boundaries")[key] = next;
-    }
 }
 const topology = creationExtent;
 function requireRetainedPlacement(state, r, host) {

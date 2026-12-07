@@ -2412,3 +2412,21 @@ passes 4,951 contracts / 129 roots, 48 internal checks, strict source/installed 
 114 initialization paths and five demo checks. No runtime test count change.
 Codec 65 / wire 71 unchanged. Complete creation lifecycle and ordinary-list
 orchestration remain migration work.
+
+
+## types.118 — typed creation visibility
+
+Creation visibility moves from the legacy lifecycle module into one typed
+implementation. Writes are limited to nodes, replicas and markers; canonical
+creation ownership and backing runs are unavailable through this port. Unchanged
+visibility returns before staging writes, preserving immutable-cache identity.
+Changed records retain unrelated metadata, with consistent text/marker retirement.
+
+Comparisons preserve 648 exact states, write sequences and table identities,
+including 108 no-op schedules and both eager/COW staging. Compile obligations
+reject ownership/backing-run writes through this port. All 276 focused checks
+pass, including creation projection cost and conflict cases. Exact installed
+artifact `verify-Bul9lK` passes 4,951 contracts / 129 roots, 48 internal checks,
+strict source/installed types, 115 initialization paths and five demo checks.
+No runtime cases added or removed. Codec 65 / wire 71 unchanged. The complete
+creation lifecycle and the larger migration remain unfinished.
