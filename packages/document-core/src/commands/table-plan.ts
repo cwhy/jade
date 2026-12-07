@@ -4,6 +4,7 @@ import {
   captureTableBoundary,
   resolveCellRange,
 } from "../selection/grid-query.js";
+import { firstTextDescendant } from "../selection/table-query.js";
 import { tableContext, insertionContext } from "./table-query.js";
 import type { TableState, TableTarget } from "./table-query.js";
 import type { DocumentReadView } from "../types/document.js";
@@ -35,15 +36,11 @@ interface GapPort<S> {
   gapAt(state: S, block: BlockId, offset: number): StableGap;
 }
 export interface RowPlanPort<S extends TableState>
-  extends ReadPort<S>,
-    ApplyPort<S, InsertRowCommand>,
-    GapPort<S> {
+  extends ReadPort<S>, ApplyPort<S, InsertRowCommand>, GapPort<S> {
   rowParagraphs(count: number): readonly BlockId[];
 }
 export interface ColumnPlanPort<S extends TableState>
-  extends ReadPort<S>,
-    ApplyPort<S, InsertColumnCommand>,
-    GapPort<S> {
+  extends ReadPort<S>, ApplyPort<S, InsertColumnCommand>, GapPort<S> {
   columns(
     state: S,
     table: TableTarget["table"],
@@ -54,8 +51,7 @@ export interface ColumnPlanPort<S extends TableState>
   columnParagraph(row: BlockId): BlockId;
 }
 export interface ClearCellsPort<S extends TableState, W>
-  extends ReadPort<S>,
-    ApplyPort<S, ClearCellsCommand<W>> {
+  extends ReadPort<S>, ApplyPort<S, ClearCellsCommand<W>> {
   alreadyEmpty(state: S, cells: readonly BlockId[]): boolean;
   witness(state: S, cells: readonly BlockId[]): W;
 }
@@ -141,16 +137,7 @@ export function planNavigateCell<S extends TableState>(
       selection: captureTableBoundary(state, view, table.id),
     };
   }
-  function firstText(id: BlockId): BlockId | undefined {
-    const n = state.nodes[id];
-    if (!n?.live) return;
-    if (n.text) return id;
-    for (const child of n.children || []) {
-      const found = firstText(child);
-      if (found) return found;
-    }
-  }
-  const block = firstText(target);
+  const block = firstTextDescendant(state, target);
   if (!block)
     throw new ReviewRequired(
       "Destination has no editable text; creating a paragraph is not qualified yet",

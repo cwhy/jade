@@ -731,6 +731,23 @@ were added or removed. The focused run passes 162 behavioral checks and the exis
 import regression (26 paths); a one-time comparison matches 192 exact states and
 receipts across independent births and both Undo/Redo orders, including Unicode.
 
+## T2 continued — table selection exit and boundary planning
+
+Table selection capture/resolution, exit-to-text and boundary paragraph planning
+now use checked algorithms and narrow view/apply ports. Cell rectangles, boundary
+selections and text ranges are distinct inputs. The planner submits only its
+boundary creation command and returns an exclusive caret-result shape.
+
+Cell Tab navigation and selection exit share the first-editable-descendant reader.
+View construction stays lazy where the original path rejected missing text first;
+review errors include view construction failures without changing error categories.
+State-to-view/apply wiring remains a small JS adapter.
+
+Four selection/command obligations use compile checks. No runtime cases were added
+or removed. The focused run passes 128 table-selection/navigation/boundary/insertion
+checks plus the existing import regression (29 paths). A probe matches 472 exact
+selection, rejection and planner outcomes, including malformed/stale structures.
+
 ## Remaining stages and exit gates
 
 All stages are implementation-owned and remain open until their evidence passes.

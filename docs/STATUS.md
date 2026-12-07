@@ -1,11 +1,16 @@
 # Current draft status — December 7, 2026
 
 Jade remains an experimental prototype toward the agreed behavior and architecture.
-Current draft package: `0.1.0-experiment.types.30`, document codec **65**, wire **71**.
+Current draft package: `0.1.0-experiment.types.31`, document codec **65**, wire **71**.
 This stage does not change the persisted representation, rewrite receipts, merge
 the draft PR or deploy a host application.
 
 ## Qualified local scope
+
+- Table selection exit and boundary paragraph planning are checked. A shared
+  first-editable-descendant query replaces duplicate cell traversal. Selection
+  variants and narrow planner ports prevent cross-kind commands; lazy view reads
+  preserve existing rejection order and ReviewRequired categories.
 
 - Table-boundary paragraph birth and Undo/Redo have checked commands, node-specific
   retained metadata, shape witnesses and an ordered text/paragraph inverse tuple.
@@ -150,15 +155,15 @@ the draft PR or deploy a host application.
 - A shallow-frozen root no longer permits stale ownership-index caching. Only
   Jade's transitive immutability certificate authorizes that cache. The preserved
   regression first failed and now passes.
-- Exact installed package run `verify-gTyvTt`: **4,960 contracts / 129 roots**, **48
+- Exact installed package run `verify-SydTty`: **4,960 contracts / 129 roots**, **48
   internal checks**, strict workspace and installed-consumer type checks. The existing 500-round point-map oracle and 40,000-character interning check pass.
   A separate 500-schedule comparison retained byte-identical formatting JSON against types.2.
   Rich-grid JSON/HTML/text also match types.3 across 300 generated schedules.
   All five static-demo checks pass after a fresh site build. The focused run
-  passes 162 boundary/adjacent/table-insertion checks and the existing import
-  regression (26 paths). A probe matches 192 exact full-state and receipt checkpoints
-  across birth, independent Undo/Redo and Unicode cases. Five additional obligations
-  use compile checks; no runtime cases were added or removed.
+  passes 128 selection/navigation/boundary/insertion checks plus the import
+  regression (29 paths). A probe matches 472 exact selection, rejection and
+  planner outcomes. Four new obligations use compile checks; no runtime cases
+  were added or removed.
   The report derives checked-core inventory from installed package sources.
   CI evidence belongs to exact PR heads.
 
