@@ -17,8 +17,8 @@ const wrongHome:FlowRegion={id:block,source:block,kind:'prose',parent:block,orde
 region.layout.blocks.push(block);
 void [partial,list,empty,wrongHome];
 
-import {planFlowEnter} from '../packages/document-core/src/model/flow-enter-plan.js';
-import type {FlowEnterPlan} from '../packages/document-core/src/model/flow-enter-plan.js';
+import {planFlowEnter} from '../packages/document-core/src/model/boundary-enter-plan.js';
+import type {FlowEnterPlan} from '../packages/document-core/src/model/boundary-enter-plan.js';
 declare const enter:FlowEnterPlan;
 // @ts-expect-error Both retained and display insertion positions are required.
 const incomplete:FlowEnterPlan={localIndex:0};

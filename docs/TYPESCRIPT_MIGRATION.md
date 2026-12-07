@@ -2378,3 +2378,19 @@ All 210 focused checks pass. Exact artifact `verify-zbYZD8` passes 4,951 contrac
 129 roots, 48 internal checks, strict source/installed-consumer types, 114 import
 initialization paths and five demo checks. Runtime case counts are unchanged.
 Codec 65 / wire 71 unchanged; ordinary-list execution remains partly JavaScript.
+
+
+## types.116 — shared Enter ordering
+
+The ordinary-list executor and mixed-container flow now share local Enter bounds
+and marker tie-breaking. The callers retain their grammar-specific home policy,
+including creation-after-start handling. Marker recording still precedes comparison;
+flow's separate global insertion calculation remains explicit. The private module
+was renamed from flow-enter-plan to boundary-enter-plan, without a duplicate shim.
+
+Comparison checks preserve 13,392 flow local/global plans and 14,904 ordinary
+indices with exact tie-break call sequences. Existing compile obligations follow
+the renamed implementation. All 210 focused checks pass. Exact installed artifact
+`verify-YEjsrs` passes 4,951 contracts / 129 roots, 48 internal checks, strict
+source/installed-consumer types, 114 initialization paths and five demo checks.
+No runtime tests added or removed. Codec 65 / wire 71 unchanged.

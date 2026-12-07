@@ -40,7 +40,7 @@ test("retained-content adapters initialize from model, grid and placement entry 
     "model/list-affinity.js",
     "model/flow-separation-plan.js",
     "model/flow-restoration-plan.js",
-    "model/flow-enter-plan.js",
+    "model/boundary-enter-plan.js",
     "model/flow-publication-plan.js",
     "model/boundary-order-query.js",
     "model/boundary-recording.js",

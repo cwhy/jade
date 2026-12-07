@@ -1,15 +1,16 @@
 # Current draft status — December 8, 2026
 
 Jade remains an experimental prototype toward the agreed behavior and architecture.
-Current draft package: `0.1.0-experiment.types.115`, document codec **65**, wire **71**.
+Current draft package: `0.1.0-experiment.types.116`, document codec **65**, wire **71**.
 This stage does not change the persisted representation, rewrite receipts, merge
 the draft PR or deploy a host application.
 
 ## Latest verified checkpoint
 
-Exact installed artifact `verify-zbYZD8` passes 4,951 contracts / 129 roots,
+Exact installed artifact `verify-YEjsrs` passes 4,951 contracts / 129 roots,
 48 internal checks, strict workspace and installed-consumer types, and five demo
-checks. All 114 import initialization paths and 210 focused checks pass. Comparisons preserve 6,400 affinity reads and 1,984 sibling-slot rewrites. The preceding admission repair adds one corruption matrix for
+checks. All 114 import initialization paths and 210 focused checks pass. Comparisons preserve 13,392 mixed-container Enter plans and 14,904 ordinary
+Enter indices, including the exact tie-break call sequences. The preceding admission repair adds one corruption matrix for
 untrusted checkpoints; all its assertions remain. Package versions are experimental
 checkpoints, not deployed application upgrades.
 
@@ -26,6 +27,10 @@ are historical evidence, not the current checkpoint; the migration log records
 the subsequent slices in order.
 
 ## Qualified local scope
+
+- Ordinary and mixed-container Enter share one local insertion-order planner.
+  Each caller retains its own home/creation policy; markers are still remembered
+  before tie-breaking. The private module is renamed to boundary-enter-plan.
 
 - Ordinary and mixed-container prose share one typed sibling-slot rewrite.
   Foreign paragraphs retain their positions through Enter and Undo. The scoped

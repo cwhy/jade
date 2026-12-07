@@ -10,7 +10,7 @@ import { indexPartitionText } from "./partition-text-index.js";
 import { planBoundaryRepartition } from "./boundary-repartition-plan.js";
 import { planFlowSeparation } from "./flow-separation-plan.js";
 import { planFlowPublication } from "./flow-publication-plan.js";
-import { planFlowEnter } from "./flow-enter-plan.js";
+import { planFlowEnter } from "./boundary-enter-plan.js";
 import { planFlowRestoration } from "./flow-restoration-plan.js";
 import { compareErasedBoundaries } from "./boundary-order-query.js";
 import type {

@@ -25,6 +25,7 @@ import { compareErasedBoundaries } from "./boundaries.js";
 // Shared paragraph partitions. A cut has identity and activation independent
 // of prose adjacency or a list wrapper. The registry/Undo names are retained
 // internally; family.kind distinguishes prose from legacy list families.
+import { planPartitionEnter } from "./boundary-enter-plan.js";
 import { planBoundaryRepartition } from "./boundary-repartition-plan.js";
 import { indexPartitionText } from "./partition-text-index.js";
 const isList = (n) => ["bullet_list", "ordered_list"].includes(n?.type);
@@ -245,34 +246,15 @@ function projectListBoundary(state, intent, action, host) {
       part = layout.blocks.indexOf(at.block);
     if (part < 0) throw fail("List Enter left its source partitions");
     const position = textIndex.position(at),
-      previous = part ? activeIds[part - 1] : null,
-      next = activeIds[part] ?? null;
-    let lo = previous ? family.order.indexOf(previous) + 1 : 0,
-      hi = next ? family.order.indexOf(next) : family.order.length;
-    const homeIndex = family.order.indexOf("home"),
-      beforeHome =
-        !prose &&
-        (part < layout.home ||
-          (part === layout.home &&
-            at.offset === 0 &&
-            !creationGapAfterStart(state, intent.at)));
-    if (beforeHome) hi = Math.min(hi, homeIndex);
-    else lo = Math.max(lo, homeIndex + 1);
+      beforeHome = !prose &&
+        (part < layout.home || (part === layout.home && at.offset === 0 &&
+          !creationGapAfterStart(state, intent.at)));
     const id = `${action}:cut`,
       marker = `${action}:${prose ? "prose" : "list"}-cut`;
     remember(marker, at.block, at.offset, intent.at);
-    let index = lo;
-    while (index < hi) {
-      const prior = family.cuts[family.order[index]].marker,
-        offset = absolute(prior);
-      if (
-        offset > position ||
-        (offset === position &&
-          compareErasedBoundaries(state, prior, marker) > 0)
-      )
-        break;
-      index++;
-    }
+    const index = planPartitionEnter(family, part, position, beforeHome, {
+      absolute, compare: prior => compareErasedBoundaries(state, prior, marker), fail,
+    });
     cut = {
       id,
       marker,

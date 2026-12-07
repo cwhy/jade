@@ -27,33 +27,20 @@ export function planFlowEnter(
   position: number,
   { absolute, compare, fail }: EnterOrdering,
 ): FlowEnterPlan {
-  const cut = (id: string | undefined) => {
-    const value = id === undefined ? undefined : family.cuts[id];
-    if (!value) throw fail("Flow cut is unavailable");
-    return value;
-  };
-  const active = region.order.filter((id) => id !== "home" && cut(id).active);
+  const cut = (id: string | undefined) => requiredCut(family, id, fail);
   const part = region.layout.blocks.indexOf(at.block);
   if (part < 0) throw fail("Flow Enter left its placement region");
-  const previous = part ? active[part - 1] : null;
-  const next = active[part] ?? null;
-  let lo = previous ? region.order.indexOf(previous) + 1 : 0;
-  let hi = next ? region.order.indexOf(next) : region.order.length;
-  const home = region.order.indexOf("home");
   const beforeHome =
     region.kind === "list" &&
     (part < region.layout.home ||
       (part === region.layout.home && at.offset === 0));
-  if (beforeHome) hi = Math.min(hi, home);
-  else lo = Math.max(lo, home + 1);
-  let localIndex = lo;
-  while (localIndex < hi) {
-    const marker = cut(region.order[localIndex]).marker;
-    const offset = absolute(marker);
-    if (offset > position || (offset === position && compare(marker) > 0))
-      break;
-    localIndex++;
-  }
+  const localIndex = planPartitionEnter(
+    { order: region.order, cuts: family.cuts },
+    part,
+    position,
+    beforeHome,
+    { absolute, compare, fail },
+  );
   // Find the next retained cut without allocating a suffix array.
   let after: string | undefined;
   for (let i = localIndex; i < region.order.length; i++) {
@@ -76,4 +63,43 @@ export function planFlowEnter(
         ? family.order.indexOf(end)
         : family.order.length,
   };
+}
+
+function requiredCut(
+  family: Pick<BoundaryPartitionFamily, "order" | "cuts">,
+  id: string | undefined,
+  fail: (message: string) => Error,
+) {
+  const cut = id === undefined ? undefined : family.cuts[id];
+  if (!cut) throw fail("Flow cut is unavailable");
+  return cut;
+}
+// Shared local ordering for ordinary and mixed-container Enter. Callers decide
+// which side of home is allowed from their own grammar/creation context. Marker
+// tie-breaking runs after the new marker is remembered, just as before.
+export function planPartitionEnter(
+  family: Pick<BoundaryPartitionFamily, "order" | "cuts">,
+  part: number,
+  position: number,
+  beforeHome: boolean,
+  { absolute, compare, fail }: EnterOrdering,
+): number {
+  const cut = (id: string | undefined) => requiredCut(family, id, fail);
+  const active = family.order.filter((id) => id !== "home" && cut(id).active);
+  const previous = part ? active[part - 1] : null;
+  const next = active[part] ?? null;
+  let lo = previous ? family.order.indexOf(previous) + 1 : 0;
+  let hi = next ? family.order.indexOf(next) : family.order.length;
+  const home = family.order.indexOf("home");
+  if (beforeHome) hi = Math.min(hi, home);
+  else lo = Math.max(lo, home + 1);
+  let index = lo;
+  while (index < hi) {
+    const marker = cut(family.order[index]).marker;
+    const offset = absolute(marker);
+    if (offset > position || (offset === position && compare(marker) > 0))
+      break;
+    index++;
+  }
+  return index;
 }
