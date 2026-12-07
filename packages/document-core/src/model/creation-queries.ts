@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 import { treeParent } from "./tree.js";
+import type { StableGap } from "../types/selection.js";
 import type { BlockId } from "../types/text.js";
 import type { DocumentTopologyNode } from "../types/document.js";
 import type { Placement } from "../types/commands.js";
@@ -239,4 +240,35 @@ export function creationProseParent(
     family.layout.blocks.every((id) => parent(id)?.id === owner.id)
     ? owner
     : null;
+}
+
+export interface CreationGapRead {
+  readonly deleted: Readonly<Record<string, unknown>>;
+  readonly replicas: Readonly<Record<string, { readonly owner: BlockId }>>;
+  readonly nodes: Readonly<
+    Record<string, { readonly id: BlockId; readonly creation?: string }>
+  >;
+  readonly creations: Readonly<
+    Record<
+      string,
+      { readonly active: boolean; readonly members: readonly BlockId[] }
+    >
+  >;
+}
+// A query over admitted creation lineage, not validation of a saved gap/state.
+export function creationGapAfterStart(
+  state: CreationGapRead,
+  gap: StableGap | null | undefined,
+): boolean {
+  if (gap?.codec !== 2 || !gap.left || !state.deleted[gap.left]) return false;
+  const source = state.replicas[gap.text];
+  const node = source === undefined ? undefined : state.nodes[source.owner];
+  if (!node?.creation) return false;
+  const creation = state.creations[node.creation];
+  return (
+    !!creation &&
+    !creation.active &&
+    gap.offset > 0 &&
+    creation.members.includes(node.id)
+  );
 }

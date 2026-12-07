@@ -2394,3 +2394,21 @@ the renamed implementation. All 210 focused checks pass. Exact installed artifac
 `verify-YEjsrs` passes 4,951 contracts / 129 roots, 48 internal checks, strict
 source/installed-consumer types, 114 initialization paths and five demo checks.
 No runtime tests added or removed. Codec 65 / wire 71 unchanged.
+
+
+## types.117 — retained marker publication and creation-gap reads
+
+Ordinary and flow partitioning publish structural marker starts through the same
+typed function. Active cuts acquire the partition start; inactive cuts lose only
+the structural edge, preserving retained metadata. The write capability only
+exposes the marker table; semantic ordinal preservation remains a behavior rule.
+Creation-after-start queries now live with the typed creation readers and use
+StableGap discrimination and narrow lineage records. The old lifecycle export
+routes to this implementation; the list executor imports the typed reader directly.
+
+Comparisons preserve 1,800 creation-gap outcomes and 96 marker states/write traces
+across eager/COW staging. All 252 focused checks pass. Exact artifact `verify-6rfowT`
+passes 4,951 contracts / 129 roots, 48 internal checks, strict source/installed types,
+114 initialization paths and five demo checks. No runtime test count change.
+Codec 65 / wire 71 unchanged. Complete creation lifecycle and ordinary-list
+orchestration remain migration work.

@@ -89,3 +89,27 @@ export function clearRecordedErasure(
 ): void {
   if (Object.hasOwn(state.erasures, key)) delete write("erasures")[key];
 }
+
+// Publish structural starts after repartition. Inactive cuts keep their retained
+// positions but lose the structural edge; independent marker metadata survives.
+export function publishBoundaryStarts(
+  state: Pick<BoundaryRecordingRead, "boundaries">,
+  cuts: Readonly<
+    Record<string, { readonly id: string; readonly marker: string }>
+  >,
+  activeBlocks: ReadonlyMap<string, BlockId>,
+  write: BoundaryRecordingWrite<"boundaries">,
+  fail: (message: string) => Error,
+  missingMessage = "Partition marker left its lineage",
+): void {
+  for (const cut of Object.values(cuts)) {
+    const retained = state.boundaries[cut.marker];
+    if (!retained) throw fail(missingMessage);
+    const { edge, ...marker } = retained;
+    const activeBlock = activeBlocks.get(cut.id);
+    write("boundaries")[cut.marker] =
+      activeBlock === undefined
+        ? marker
+        : { ...marker, block: activeBlock, offset: 0, edge: "start" };
+  }
+}

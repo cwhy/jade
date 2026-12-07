@@ -453,13 +453,7 @@ export function validateCreations(state) {
   if (stable) checkedCreations.set(state.creations, state.nodes);
 }
 
-export function creationGapAfterStart(state, gap) {
-  if (gap?.codec !== 2 || !gap.left || !state.deleted[gap.left]) return false;
-  const source = state.replicas[gap.text],
-    n = state.nodes[source?.owner],
-    r = n?.creation && state.creations[n.creation];
-  return !!r && !r.active && gap.offset > 0 && r.members.includes(n.id);
-}
+export { creationGapAfterStart } from "./creation-queries.js";
 
 // Visibility of a retained, inactive birth is derived from its unjoined
 // partitions. A rendered join may hide a live independent cut; do not use that

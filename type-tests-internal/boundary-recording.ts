@@ -23,3 +23,14 @@ import type {BoundaryInsertionContext} from '../packages/document-core/src/model
 declare const insertion:BoundaryInsertionContext;
 // @ts-expect-error An insertion reader cannot change retained predecessor membership.
 insertion.preceding(undefined).add(1);
+
+import {publishBoundaryStarts} from '../packages/document-core/src/model/boundary-recording.js';
+import {creationGapAfterStart} from '../packages/document-core/src/model/creation-queries.js';
+import type {CreationGapRead} from '../packages/document-core/src/model/creation-queries.js';
+declare const query:CreationGapRead;
+// @ts-expect-error Creation-gap reads cannot change activity.
+if(query.creations['birth'])query.creations['birth'].active=true;
+// @ts-expect-error A marker gap cannot carry text lineage fields.
+creationGapAfterStart(query,{codec:3,boundary:'marker',offset:1});
+// @ts-expect-error Structural start publication requires a marker-table write port.
+publishBoundaryStarts(state,{},new Map(),() => [],message => Error(message));

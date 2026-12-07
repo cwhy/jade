@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { publishBoundaryStarts } from "./boundary-recording.js";
 import { storeNeighbours } from "./neighbor-storage.js";
 import { familyForBoundary } from "./flow-family-query.js";
 export { needsFlow } from "./flow-family-query.js";
@@ -229,16 +230,14 @@ export function executeFlowBoundary(
     if (!state.nodes[id])
       write("nodes")[id] = { id, type: "paragraph", live: false };
   repartition(oldLayout.blocks, plan.segments, action, plan.markers);
-  for (const c of Object.values(family.cuts)) {
-    const retainedMarker = state.boundaries[c.marker];
-    if (!retainedMarker) throw fail("Flow marker left its lineage");
-    const { edge, ...marker } = retainedMarker,
-      activeBlock = plan.activeBlocks.get(c.id);
-    write("boundaries")[c.marker] =
-      activeBlock === undefined
-        ? marker
-        : { ...marker, block: activeBlock, offset: 0, edge: "start" };
-  }
+  publishBoundaryStarts(
+    state,
+    family.cuts,
+    plan.activeBlocks,
+    write,
+    fail,
+    "Flow marker left its lineage",
+  );
   for (const id of oldLayout.blocks)
     if (!blocks.includes(id)) {
       const prior = state.nodes[id];

@@ -7,7 +7,7 @@ import {
   creationProseContainer,
   creationProseParent,
 } from "./creation-extent.js";
-import { creationGapAfterStart } from "./creation-lifecycle.js";
+import { creationGapAfterStart } from "./creation-queries.js";
 
 export { paragraphForEnter } from "./boundary-retention.js";
 import { executeBoundaryActivity, executeBoundaryHold } from "./boundary-retention.js";
@@ -25,6 +25,7 @@ import { compareErasedBoundaries } from "./boundaries.js";
 // Shared paragraph partitions. A cut has identity and activation independent
 // of prose adjacency or a list wrapper. The registry/Undo names are retained
 // internally; family.kind distinguishes prose from legacy list families.
+import { publishBoundaryStarts } from "./boundary-recording.js";
 import { planPartitionEnter } from "./boundary-enter-plan.js";
 import { planBoundaryRepartition } from "./boundary-repartition-plan.js";
 import { indexPartitionText } from "./partition-text-index.js";
@@ -282,14 +283,7 @@ function projectListBoundary(state, intent, action, host) {
   // An active cut is the structural start of its right partition, not a
   // right-affine text cursor. Insertions in that partition must stay after it.
   // Inactive cuts become ordinary retained positions until reactivation.
-  for (const c of Object.values(family.cuts)) {
-    const { edge, ...marker } = state.boundaries[c.marker];
-    const activeBlock = plan.activeBlocks.get(c.id);
-    write("boundaries")[c.marker] =
-      activeBlock === undefined
-        ? marker
-        : { ...marker, block: activeBlock, offset: 0, edge: "start" };
-  }
+  publishBoundaryStarts(state, family.cuts, plan.activeBlocks, write, fail);
   const blockSet = new Set(blocks);
   for (const block of layout.blocks)
     if (!blockSet.has(block)) set(block, { live: false });
