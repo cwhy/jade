@@ -1,21 +1,21 @@
 # Current draft status — December 8, 2026
 
 Jade remains an experimental prototype toward the agreed behavior and architecture.
-Current draft package: `0.1.0-experiment.types.130`, document codec **65**, wire **71**.
+Current draft package: `0.1.0-experiment.types.131`, document codec **65**, wire **71**.
 This stage does not change the persisted representation, rewrite receipts, merge
 the draft PR or deploy a host application.
 
 ## Latest verified checkpoint
 
-Exact installed artifact `verify-O1aOb8` passes 4,952 contracts / 129 roots,
-48 internal checks, strict workspace/installed-consumer types, 122 import
-initialization paths and five demo checks. All 277 focused checks pass. Source
-reconciliation preserves 336 baseline state, effect-order, error and identity
-schedules, including nested record replacements and legacy batch replay. Its
-opaque inverse input/result stays paired by the replay port; old payload meaning
-remains with the existing interpreter. The ownership corruption matrix covers 16
-mutable/sealed cases. Full saved inverse schemas remain outside these partial
-working capabilities.
+Exact installed artifact `verify-bT5ADr` passes 4,952 contracts / 129 roots,
+48 internal checks, strict workspace/installed-consumer types, 123 import
+initialization paths and five demo checks. All 277 focused checks pass. Content
+restoration preserves 432 baseline reducer schedules, plus 51 engine Undo/Redo
+schedules and 276 byte-identical checkpoints. Pending registration remains distinct
+from finalized opaque replay. Source restoration separately preserves 336 baseline
+schedules. Older payload interpretation stays with the existing dispatcher.
+The ownership corruption matrix covers 16 mutable/sealed cases. These partial
+working capabilities do not certify full saved inverse or tombstone schemas.
 Stored-record and flow-family mutation remain compile-checked; readonly projection
 preserves branded IDs. The preceding admission repair adds one corruption matrix for
 untrusted checkpoints; all its assertions remain. Package versions are experimental
@@ -34,6 +34,11 @@ are historical evidence, not the current checkpoint; the migration log records
 the subsequent slices in order.
 
 ## Qualified local scope
+
+- Content restoration is typed, with pending null kept out of replay, independent
+  resize protection, exact hold/visibility ordering and latest-record preservation.
+  Retired roots can still rebuild children before attachment; full persisted-node
+  typing remains open.
 
 - Source reconciliation is typed, with captured desired activity, latest-record
   preservation and explicit placement suspension/restoration. Compile checks reject

@@ -3,6 +3,8 @@ import {
   reviewCreationOwnership,
 } from "./creation-validation.js";
 import { executeCreationActivity } from "./creation-activity.js";
+import { boundaryHoldHost } from "./boundary-hold-host.js";
+import { reconcileCreationContent as reconcileContent } from "./creation-content.js";
 import { reconcileCreationSource } from "./creation-source.js";
 import {
   attachCreation,
@@ -41,37 +43,15 @@ export { attachCreation, reviveCreationBoundary } from "./creation-geometry.js";
 // Canonical activation is distinct from materialized source and content state.
 export { heldCreation } from "./creation-queries.js";
 export function reconcileCreationContent(state, id, host) {
-  let r = state.creations[id],
-    desired = r.active || heldCreation(r);
-  if (r.contentApplied === desired) return;
-  // Deactivating a pasted attachment must not erase a later sizing edit. This
-  // also applies when the last independent placement hold is being released.
-  if (!desired && r.members.some((key) => state.nodes[key]?.imageSizeOwner))
-    throw host.fail(
-      "Pasted image was resized; Undo cannot remove that contribution",
-    );
-  requireScope(state, r, host.fail);
-  if (desired) {
-    syncSourceEdgeHold(state,r,true,host);
-    syncDisplayHolds(state,state.creations[id],true,host);
-    r=state.creations[id];
-    for (const key of r.members) setVisibility(state, key, true, host);
-    if (!leafCreation(r))
-      host.write("nodes")[r.root] = {
-        ...state.nodes[r.root],
-        children: topology(state, r, host.fail).children,
-      };
-    attachCreation(state, r, host);
-  }
-  const inverse = host.execute(
-    r.contentInverse,
-    `${host.action}:content:${id}`,
-  );
-  host.write("creations")[id] = {
-    ...state.creations[id],
-    contentApplied: desired,
-    contentInverse: inverse,
-  };
+  reconcileContent(state, id, {
+    get action() {
+      return host.action;
+    },
+    fail: host.fail,
+    write: (field) => host.write(field),
+    holdHost: () => boundaryHoldHost(state, host),
+    replayContent: (inverse, action) => host.execute(inverse, action),
+  });
 }
 export function executeCreationActive(state, intent, action, host) {
   return executeCreationActivity(state, intent, action, {

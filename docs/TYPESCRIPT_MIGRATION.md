@@ -2681,3 +2681,32 @@ checks, strict workspace/installed-consumer types, 122 initialization paths and
 five demo checks. All 277 focused checks pass.
 Codec 65 / wire 71 unchanged. Full content reconciliation, registration and saved
 inverse certification remain open.
+
+
+## types.131 — typed content restoration and pending registration
+
+Content restoration now has a checked implementation with an existing-null pending
+phase (active and content already applied) and a non-null opaque replay payload.
+The replay port cannot accept pending null or widen a known owned inverse. Image
+resize protection, scope review, per-call source/display hold adapters, visibility
+and attachment remain ordered before replay. Writable node/creation maps are still
+acquired before the root/latest-record read, preserving copy-on-write sequencing.
+
+All 432 baseline reducer schedules preserve serialized state, write/action order,
+errors and record identity. Coverage includes 72 pending no-ops, 36 reconstructed
+retired roots without children, 46 nested batch replays and 39 map-acquisition record
+replacements. Three malformed conditions now report explicit conflicts: missing
+record, invalid root and pending registration reaching replay. An isolated engine
+comparison passes 51 Undo/Redo schedules and 276 identical checkpoints, including
+34 nonempty-source, 24 placement-hold and three historical-record schedules.
+
+The local root read omits old container children, then reconstructs them before
+attachment. Shared geometry input types still require children on typed containers;
+the legacy adapter continues to handle older tombstones. This extraction does not
+certify the full persisted node schema or old inverse grammar.
+
+Exact artifact `verify-bT5ADr` passes 4,952 contracts / 129 roots, 48 internal checks,
+strict workspace/installed-consumer types, 123 initialization paths and five demo
+checks. All 277 focused checks pass. New phase/port obligations are compile-only;
+no runtime case added or removed. Codec 65 / wire 71 unchanged. Registration,
+remaining projection and broader engine/session/app migration remain unfinished.
