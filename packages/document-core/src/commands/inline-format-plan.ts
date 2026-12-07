@@ -2,7 +2,7 @@
 import { compactIdentities } from "../text/identity-spans.js";
 import type { CompactedIdentities } from "../text/identity-spans.js";
 import { marks } from "../text/marks.js";
-import type { Mark, MarkType, SimpleMarkType } from "../text/marks.js";
+import type { Mark, MarkType } from "../text/marks.js";
 import { propertyOf } from "../text/formatting-contributions.js";
 import type { StoredMark } from "../types/formatting.js";
 import type { CharacterId } from "../types/text.js";
@@ -20,40 +20,14 @@ export interface FormattingAtom {
   readonly id: CharacterId;
   readonly marks: readonly StoredMark[];
 }
-export type InlineFormatOptions =
-  | {
-      readonly property: SimpleMarkType | "resetColors" | "clearFormat";
-      readonly value?: undefined;
-    }
-  | {
-      readonly property: "color";
-      readonly value: {
-        readonly type: "color";
-        readonly attrs: { readonly color: string };
-      } | null;
-    }
-  | {
-      readonly property: "highlight";
-      readonly value: {
-        readonly type: "highlight";
-        readonly attrs: { readonly color: string };
-      } | null;
-    }
-  | {
-      readonly property: "link";
-      readonly value: {
-        readonly type: "link";
-        readonly attrs: { readonly href: string };
-      } | null;
-    };
-export interface FormatSummary {
-  readonly ids: readonly CharacterId[];
-  readonly enabled: boolean;
-  readonly mixed: boolean;
-  readonly empty: boolean;
-  // Keep historical marks intact; normalized clipboard marks are only for comparison.
-  readonly value: StoredMark | null;
-}
+export type {
+  InlineFormatOptions,
+  FormatSummary,
+} from "../types/text-formatting.js";
+import type {
+  InlineFormatOptions,
+  FormatSummary,
+} from "../types/text-formatting.js";
 export type InlineFormatCommand = CompactedIdentities<CharacterId> & {
   readonly kind: "format";
   readonly property: MarkType;

@@ -1037,3 +1037,17 @@ range-rejection outcomes and verifies at most one view per query; two inconsiste
 read capabilities fail closed. Three compile obligations reject cell selections,
 unvalidated mark readers and target-list mutation. No runtime cases added or
 removed. Codec 65 / wire 71 unchanged; remaining migration stays open.
+
+## T2 continued — shared host formatting vocabulary
+
+Formatting options and readonly summaries now have one canonical public type
+vocabulary under the existing types entry. The checked planner imports it and
+retains its internal type re-exports. Hosts can type controls without importing
+private model state or copying option unions. This adds no runtime API or complete
+session/command certification. Two installed-consumer compile obligations cover
+property/value mismatch and readonly captured targets.
+
+Exact artifact `verify-MuSSEm` passes 4,960 contracts / 129 roots, 48 internal checks,
+strict workspace/installed-consumer types and five demo checks. This is a type-only
+extraction; runtime cases and codec 65 / wire 71 remain unchanged. The existing
+formatting behavior and targeting contracts remain the evidence for runtime logic.

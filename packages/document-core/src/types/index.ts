@@ -126,6 +126,23 @@ export type {
   RestoreTableOrder,
 } from "./table-order.js";
 
-export type {TableDeletionAxis, TableGeometry, TableDeletionScope, TableDeletionPlan, TableDeleteCommand} from "./table-deletion.js";
+export type {
+  TableDeletionAxis,
+  TableGeometry,
+  TableDeletionScope,
+  TableDeletionPlan,
+  TableDeleteCommand,
+} from "./table-deletion.js";
 
-export type { PlainTextInsert, DeleteCharacters, TextDeleteDirection } from "./text-commands.js";
+export type {
+  PlainTextInsert,
+  DeleteCharacters,
+  TextDeleteDirection,
+} from "./text-commands.js";
+
+export type {
+  InlineFormatOptions,
+  FormatSummary,
+  InlineFormatProperty,
+  ToggleFormatProperty,
+} from "./text-formatting.js";
