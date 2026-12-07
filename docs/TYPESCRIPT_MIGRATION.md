@@ -1000,3 +1000,21 @@ error improvement. Three new compile obligations prevent treating validated
 storage as executable inverses, using a nonnumeric epoch or mutating effects.
 No runtime cases added or removed; the existing trust-boundary case gains malformed
 batch assertions. Codec 65 / wire 71 unchanged; draft only, migration remains open.
+
+## T2 continued — shared formatting command planning
+
+Text and cell formatting share one checked planner. Toggle/clear controls accept
+no value; color, highlight and link options require their corresponding payload or
+explicit null. Captured identities and historical marks remain readonly. Formatting
+summaries normalize the first comparison value once and reuse the mixed-state
+result, preserving short-circuit rejection behavior and the original stored value.
+The shared mark-property reader replaces duplicate discrimination. The JS adapter
+only combines the prepared command with the legacy operation/state application.
+Complete formatting admission and effect execution remain separate boundaries.
+
+Exact artifact `verify-DeCAkC` passes 4,960 contracts / 129 roots, 48 internal checks,
+strict workspace/installed-consumer types and five demo checks. The focused run
+passes 58 checks (import regression: 52 paths). A probe matches 6,084 exact summaries,
+commands, no-ops and rejections. Six compile obligations cover option/value mismatch,
+missing values and readonly identity results; no runtime cases added or removed.
+Codec 65 / wire 71 unchanged; final migration and product qualification stay open.
