@@ -32,3 +32,14 @@ declare const group:import('../packages/document-core/src/types/read-view.js').D
 // @ts-expect-error Display text is not a mutable source array.
 conversionDisplayTokens(group,tokenPort).push(character);
 void [separator,character];
+import type {ConversionLayoutPort,LayoutConversion,LayoutPlacement} from '../packages/document-core/src/model/conversion-display-plan.js';
+declare const layout:ConversionLayoutPort<LayoutConversion,LayoutPlacement>;
+// @ts-expect-error Placement roots cannot be replica identities.
+const badPlacement:LayoutPlacement={scope:block,roots:[replica]};
+// @ts-expect-error Projection owners resolve sources to blocks, not replicas.
+const badOwners:typeof layout.directOwners=()=>new Map([[block,replica]]);
+// @ts-expect-error Display joins cannot return retained state records.
+const badJoin:typeof layout.join=()=>[{id:block,active:true}];
+// @ts-expect-error Projection input is readonly and does not grant mutation rights.
+layout.directOwners().set(block,block);
+void [badPlacement,badOwners,badJoin];

@@ -1,4 +1,8 @@
 // SPDX-License-Identifier: MPL-2.0
+import { originScopes } from "./conversion-origin-plan.js";
+import type { OriginScopes } from "./conversion-origin-plan.js";
+import { projectContainerHomes } from "./container-placement-query.js";
+import type { HomePlacement } from "./container-placement-state.js";
 import type { Atom, BlockId } from "../types/text.js";
 import type {
   DisplayToken,
@@ -131,4 +135,102 @@ export function conversionDisplayTokens(
       for (const atom of host.text(id)) tokens.push({ ...atom, source: id });
   }
   return tokens;
+}
+
+// The coordinator owns temporary projection maps. Ports expose read capabilities,
+// not writable document state or an assertion that legacy reducers are migrated.
+export interface LayoutConversion
+  extends OriginScopes, Omit<DisplayConversionEffect, "members"> {
+  readonly active: boolean;
+  readonly parent: BlockId;
+}
+export interface LayoutPlacement extends HomePlacement {
+  readonly scope: BlockId;
+}
+export type ProjectedConversion<C> = C & {
+  readonly rawMembers: ReadonlySet<BlockId>;
+  readonly members: ReadonlySet<BlockId | undefined>;
+};
+export interface ConversionLayoutPort<
+  C extends LayoutConversion,
+  P extends LayoutPlacement,
+> {
+  children(): readonly BlockId[] | undefined;
+  ledger(): readonly C[];
+  retired(entry: C): boolean;
+  retainsList(entry: C): boolean;
+  placements(): readonly P[];
+  directOwners(): ReadonlyMap<BlockId, BlockId>;
+  scopedOwners(scope: string | null | undefined): ReadonlyMap<BlockId, BlockId>;
+  members(entry: C): readonly BlockId[];
+  projectScope(
+    scope: BlockId,
+    effects: readonly ProjectedConversion<C>[],
+    structural: readonly C[],
+    owner: ReadonlyMap<BlockId, BlockId>,
+    placements: readonly P[],
+  ): readonly (BlockId | DocumentViewNode)[];
+  moveSections(
+    children: readonly BlockId[],
+    placements: readonly P[],
+  ): readonly BlockId[];
+  readonly display: ConversionDisplayPort;
+  join(groups: readonly DisplayGroup[]): readonly DisplayGroup[];
+  fail(message: string): never;
+}
+export function planConversionLayout<
+  C extends LayoutConversion,
+  P extends LayoutPlacement,
+>(parent: BlockId, host: ConversionLayoutPort<C, P>): readonly DisplayGroup[] {
+  const initial = host.children();
+  if (!initial) host.fail("missing container");
+  const entries = host.ledger();
+  const active = entries.filter(
+    (entry) => entry.active && !host.retired(entry) && entry.parent === parent,
+  );
+  // Text retirement suspends style, but original list ownership can survive.
+  const structural = entries.filter(
+    (entry) => entry.parent === parent && host.retainsList(entry),
+  );
+  const allPlacements = host.placements(),
+    placements = allPlacements.filter((p) => !p.outer);
+  const rawChildren = projectContainerHomes(initial, allPlacements);
+  const displaced = new Set(placements.flatMap((p) => p.roots));
+  const scopes = new Set([
+    ...active.flatMap(originScopes),
+    ...structural.map((entry) => entry.scope),
+    ...placements.map((p) => p.scope),
+  ]);
+  const owner = new Map(host.directOwners());
+  for (const scope of scopes)
+    for (const [source, block] of host.scopedOwners(scope))
+      owner.set(source, block);
+  const effects = projectConversionEffects(active, owner, (entry) =>
+    host.members(entry),
+  );
+  const virtual = new Map<BlockId, DocumentViewNode>();
+  const children = rawChildren.flatMap((id) => {
+    if (displaced.has(id)) return [];
+    if (!scopes.has(id)) return [id];
+    return host
+      .projectScope(
+        id,
+        effects,
+        structural,
+        owner,
+        placements.filter((p) => p.scope === id),
+      )
+      .map((node) => {
+        if (typeof node === "string") return node;
+        virtual.set(node.id, node);
+        return node.id;
+      });
+  });
+  const ordered = host.moveSections(children, placements);
+  return host.join(
+    planConversionDisplay(ordered, rawChildren, virtual, effects, {
+      ...host.display,
+      kind: (id) => virtual.get(id)?.type ?? host.display.kind(id),
+    }),
+  );
 }

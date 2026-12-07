@@ -1635,3 +1635,21 @@ valid outcomes and checks the explicit missing-boundary rejection. Four compile
 obligations cover newline-only separators, character identities, source block
 identities and readonly output. Runtime test counts, codec 65 and wire 71 remain
 unchanged. Full display coordinator/session/app migration remains open; no deployment.
+
+## T2 continued — checked conversion display coordinator
+
+The existing display module now coordinates active styles, retained list ownership,
+container homes, scoped ownership, virtual nodes, section movement and display
+joins through typed readonly ports. One placed-ledger read replaces two identical
+reads. Combining scope ownership now copies the borrowed map, preventing this
+query from modifying another projection's result. Legacy placement/list reducers
+remain explicit adapters; this is not a claim their implementation is strictly typed.
+
+Exact artifact `verify-zWMlnu` passes 4,960 contracts / 129 roots, 48 internal checks,
+strict workspace/installed-consumer types and five demo checks. Focused checks: 286;
+import initialization remains 81 paths. A temporary comparison matches 2,048 exact
+layout, placement, retirement, virtual-node and failure outcomes. Main ledger reads
+fall 4,092 to 2,046 and borrowed ownership maps remain unchanged. Four compile
+obligations cover block placement, owner identities, display-join results and
+readonly projection input. No new runtime family/module; codec 65 / wire 71 and
+runtime case counts unchanged. Legacy reducers/session/app migration remains open.

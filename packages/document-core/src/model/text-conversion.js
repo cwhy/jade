@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 import {planScopedConversionGroups} from "./conversion-list-groups.js";
 import {captureTextConversion, captureScopedConversion} from "./conversion-capture-plan.js";
-import {planConversionDisplay, projectConversionEffects, conversionDisplayTokens} from "./conversion-display-plan.js";
+import {planConversionLayout, conversionDisplayTokens} from "./conversion-display-plan.js";
 import {executeConversionEffect} from "./conversion-effects.js";
 import {reviewConversionLedger} from "./conversion-ledger-review.js";
 import {validateConversionLanguages} from "./conversion-language-review.js";
@@ -23,7 +23,6 @@ export {sourceWindowMembers as members} from "./source-edge-query.js";
 import {projectDisplaySlots} from './display-slot.js';
 import {sectionRetainsGroup,projectSectionMoves} from "./section-placement.js";
 import { placedConversionLedger } from "./conversion-placement.js";
-import { projectContainerHomes } from "./container-home.js";
 import { containerPlacements } from "./container-edge.js";
 import { sourceRecordRetired } from "./source-lifecycle.js";
 // Experimental conversion ledger. Canonical text and cut identities survive
@@ -166,67 +165,41 @@ export function validateConversions(state) {
   reviewConversionLedger(state, conversionLedgerPort);
 }
 export function conversionLayout(state, parent) {
-  let rawChildren = state.nodes[parent]?.children;
-  if (!rawChildren) fail("missing container");
-  const active = ledger(state).filter(
-    (e) => e.active && !sourceRecordRetired(state, e) && e.parent === parent,
-  );
-  // Text retirement suspends its style, not an active original conversion's
-  // ownership of the remaining item. Whole-container retirement drops both.
-  const structural = ledger(state).filter(
-    (e) => e.parent === parent && retainsListStructure(state, e),
-  );
-  const allPlacements = containerPlacements(state, parent),
-    placements = allPlacements.filter((p) => !p.outer);
-  rawChildren = projectContainerHomes(rawChildren, allPlacements);
-  const displaced = new Set(placements.flatMap((p) => p.roots));
-  const scopes = new Set([
-    ...active.flatMap(originScopes),
-    ...structural.map((e) => e.scope),
-    ...placements.map((p) => p.scope),
-  ]);
-  const projected = proseProjectionSources(state, parent);
-  for (const scope of scopes)
-    for (const [id, owner] of scopeProjection(state, parent, scope).owner)
-      projected.owner.set(id, owner);
-  const effects = projectConversionEffects(active, projected.owner,
-    entry => contributionMembers(state, entry));
-  const virtual = new Map();
-  let children = rawChildren.flatMap((id) => {
-    if (displaced.has(id)) return [];
-    if (!scopes.has(id)) return [id];
-    const groups = planScopedConversionGroups(id, effects, structural, projected.owner, {
-      originals: entry => originalBases(state, entry),
-      members: entry => contributionMembers(state, entry),
-      order: () => scopeProjection(state, parent, id).children,
-      ledger: () => ledger(state),
-      retainedItems: numbering => retainedConversionItems(state, id, numbering),
-      retainItem: members => retainedItemMembers(state, id, members),
-      retainedNumbering: (numbering, members) => retainedNumbering(state, numbering, members, projected.owner),
-      fail,
-    });
-    return projectListScope(
-      state,
-      parent,
-      id,
-      groups,
-      placements.filter((p) => p.scope === id),
-    ).map((n) => {
-      if (typeof n === "string") return n;
-      virtual.set(n.id, n);
-      return n.id;
-    });
-  });
-  children=projectSectionMoves(state,parent,children,(ordered,through)=>projectDisplaySlots(state,ordered,placements,through));
-  const result = planConversionDisplay(children, rawChildren, virtual, effects, {
-    kind(id) { return (virtual.get(id) || state.nodes[id]).type; },
-    boundary(id) { return boundaryBefore(state, id); },
-    nativeCodeFamily(id) {
-      const family = familyFor(state, id);
-      return family?.textType === "code" ? family.id : null;
+  return planConversionLayout(parent, {
+    children: () => state.nodes[parent]?.children,
+    ledger: () => ledger(state),
+    retired: entry => sourceRecordRetired(state, entry),
+    retainsList: entry => retainsListStructure(state, entry),
+    placements: () => containerPlacements(state, parent),
+    directOwners: () => proseProjectionSources(state, parent).owner,
+    scopedOwners: scope => scopeProjection(state, parent, scope).owner,
+    members: entry => contributionMembers(state, entry),
+    projectScope(id, effects, structural, owner, placements) {
+      const groups = planScopedConversionGroups(id, effects, structural, owner, {
+        originals: entry => originalBases(state, entry),
+        members: entry => contributionMembers(state, entry),
+        order: () => scopeProjection(state, parent, id).children,
+        ledger: () => ledger(state),
+        retainedItems: numbering => retainedConversionItems(state, id, numbering),
+        retainItem: members => retainedItemMembers(state, id, members),
+        retainedNumbering: (numbering, members) => retainedNumbering(state, numbering, members, owner),
+        fail,
+      });
+      return projectListScope(state, parent, id, groups, placements);
     },
+    moveSections: (children, placements) => projectSectionMoves(state, parent, children,
+      (ordered, through) => projectDisplaySlots(state, ordered, placements, through)),
+    display: {
+      kind: id => state.nodes[id].type,
+      boundary: id => boundaryBefore(state, id),
+      nativeCodeFamily(id) {
+        const family = familyFor(state, id);
+        return family?.textType === "code" ? family.id : null;
+      },
+    },
+    join: result => projectDisplayJoins(state, parent, result),
+    fail,
   });
-  return projectDisplayJoins(state, parent, result);
 }
 export function conversionTokens(state, group) {
   return conversionDisplayTokens(group, {
