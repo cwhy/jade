@@ -18,3 +18,8 @@ import type {BoundaryDeletionContext} from '../packages/document-core/src/model/
 declare const deletion:BoundaryDeletionContext;
 // @ts-expect-error A deletion pass can read, but cannot edit, indexed marker membership.
 deletion.cuts(block).push('marker');
+
+import type {BoundaryInsertionContext} from '../packages/document-core/src/model/boundary-insertion.js';
+declare const insertion:BoundaryInsertionContext;
+// @ts-expect-error An insertion reader cannot change retained predecessor membership.
+insertion.preceding(undefined).add(1);

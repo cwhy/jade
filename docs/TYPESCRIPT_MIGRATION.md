@@ -2282,3 +2282,21 @@ contracts / 129 roots, 48 internal checks, strict workspace/installed-consumer
 types, 108 initialization paths and five demo checks. Codec 65 / wire 71 remain
 unchanged. Insertion/repartition writers and ordinary-list orchestration remain
 open migration work.
+
+
+## types.111 — typed boundary insertion
+
+Insertion/restoration offset updates now use canonical structural-boundary and
+stable-gap types, readonly context membership and a marker-table-only write port.
+The port does not expose the ordinal registry or erasure chains; preserving each
+marker's stored ordinal remains a behavioral invariant, not a claimed field-level
+write restriction. Paragraph-start and authored-side handling are unchanged. One
+compile obligation extends recording checks for readonly predecessor membership.
+
+A temporary comparison preserves 5,184 exact states and write sequences across
+paragraph edges, retained affinity, restoration, both gap codecs, indexed/full
+scans and eager/copy-on-write staging. All 209 focused checks pass. Exact installed
+artifact `verify-09XBao` passes 4,950 contracts / 129 roots, 48 internal checks,
+strict workspace/installed-consumer types, 109 initialization paths and five demo
+checks. Codec 65 / wire 71 remain unchanged. Repartition writers, unknown boundary
+admission and ordinary-list orchestration remain migration work.

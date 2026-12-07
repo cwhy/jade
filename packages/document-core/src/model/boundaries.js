@@ -4,6 +4,7 @@ export { members, compareErasedBoundaries } from "./boundary-order-query.js";
 import { recordBoundary, recordErasureBoundary } from "./boundary-recording.js";
 import { deleteRecordedBoundaries } from "./boundary-deletion.js";
 export { deletionBoundaryContext } from "./boundary-deletion.js";
+import { insertRecordedBoundaries } from "./boundary-insertion.js";
 import { writable, erase } from "./draft.js";
 // Exact erasure membership as immutable, interned prefix chains. Each erasure
 // has one head; a link records a cut ordinal, its erased offset and its prefix.
@@ -84,27 +85,7 @@ export function insertAtBoundaries(
   restoration = false,
   context = null,
 ) {
-  const earlier =
-    restoration && gap?.codec === 3
-      ? context ? context.preceding(state.boundaries[gap.boundary]) : preceding(state, state.boundaries[gap.boundary])
-      : new Set();
-  for (const id of context?context.cuts(block):Object.keys(state.boundaries)) {
-    const cut=state.boundaries[id];
-    if (
-      cut.block === block &&
-      cut.offset >= at &&
-      // A logical paragraph start can sit inside a joined paragraph. Typing
-      // before it must move the marker; only typing exactly at that start
-      // stays on its right. Otherwise expanding the join restores a stale cut.
-      (cut.edge !== "start" || cut.offset > at) &&
-      !(cut.offset === at && earlier.has(cut.ordinal)) &&
-      !(cut.offset === at && gap?.listAffinity?.[id] === "right")
-    )
-      writable(state, "boundaries")[id] = {
-        ...cut,
-        offset: cut.offset + length,
-      };
-  }
+  return insertRecordedBoundaries(state, block, at, length, gap, restoration, context, field => writable(state, field));
 }
 export function deleteAtBoundaries(state, block, from, length, erasure, batch) {
   return deleteRecordedBoundaries(state, block, from, length, erasure, batch, field => writable(state, field));
