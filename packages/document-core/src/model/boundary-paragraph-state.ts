@@ -6,6 +6,7 @@ import type {
   CharacterId,
 } from "../types/text.js";
 import type { DocumentTopologyNode } from "../types/document.js";
+import type { PlainTextInsert } from "../types/text-commands.js";
 import type { TableBoundary } from "./table-state.js";
 
 type BoundaryMetadata<N extends DocumentTopologyNode> = N & {
@@ -66,12 +67,10 @@ export interface BoundaryParagraphActive extends BoundaryTarget {
 }
 export type BoundaryParagraphIntent =
   InsertBoundaryParagraph | BoundaryParagraphActive;
-export interface BoundaryTextInsert {
-  readonly kind: "insert";
-  readonly at: { readonly codec: 3; readonly boundary: string };
-  readonly text: string;
-  readonly marks: readonly [];
-}
+export type BoundaryTextInsert = PlainTextInsert<{
+  readonly codec: 3;
+  readonly boundary: string;
+}>;
 // The boundary reducer forwards the text inverse unchanged. Its generic keeps
 // text-layer metadata intact without claiming to own the full text command schema.
 export interface BoundaryTextInverse {

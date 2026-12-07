@@ -829,3 +829,25 @@ The static demo also builds the typed sources and resolves runtime export target
 separately from declaration targets. PR CI builds and tests the Pages output,
 including a runtime import of the emitted protocol, so engine-only checks cannot
 miss a broken demo import map.
+
+## T2 continued — code indentation and plain-text edits
+
+Code indentation now has one checked planner. Its port separates view reads,
+command application and literal insertion; selected lines use a single document
+view. The result explicitly retains both selection identities/direction and its
+fallback gap. No-op and collapsed insertion keep their original result shapes.
+PlainTextInsert is shared by field setup and boundary paragraph creation, and
+DeleteCharacters requires at least one character identity. Neither contract claims
+the complete rich-text/restoration command payload. Structural separators cannot
+be passed as deletable character identities; existing runtime selection admission
+remains mandatory.
+
+Exact artifact `verify-rYZRZW` passes 4,960 contracts / 129 roots, 48 internal
+checks, strict workspace/installed-consumer types and five freshly built demo
+checks. The focused run passes 43 checks (including the import regression across
+36 entries). A differential probe matches 1,136 exact indentation plans, selection,
+state, Undo and rejection outcomes in body/cell code with Unicode, reversed
+selections and literal tabs. Four compile obligations cover impossible shapes;
+no runtime cases were added or removed. General Enter/Delete/replacement and the
+complete retained-state/session migration remain unfinished. Codec 65 / wire 71
+unchanged; draft only, no deployment or registry publication.

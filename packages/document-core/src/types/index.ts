@@ -127,3 +127,5 @@ export type {
 } from "./table-order.js";
 
 export type {TableDeletionAxis, TableGeometry, TableDeletionScope, TableDeletionPlan, TableDeleteCommand} from "./table-deletion.js";
+
+export type { PlainTextInsert, DeleteCharacters } from "./text-commands.js";

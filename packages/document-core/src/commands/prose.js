@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { planCodeIndent as codeIndent } from "./code-indent-plan.js";
 import {documentView} from "../document/read.js";
 import {planLogicalEnter,planLogicalDelete} from "../logical-text.js";
 import {paragraphForEnter} from "../model/list-boundary.js";
@@ -175,44 +176,11 @@ export function planEnter(
   });
 }
 
-export function planCodeIndent(state, range, op, { outdent = false } = {}) {
-  validateDestination(state, range);
-  if (range.slices.length !== 1 || range.slices[0].type !== "code")
-    throw new ReviewRequired("Indent requires a single code block");
-  if (range.collapsed && !outdent)
-    return planReplace(state, range, literal("  "), op);
-  const slice = range.slices[0],
-    atoms = documentView(state).text(slice.block),
-    starts = [0];
-  for (let i = 0; i < atoms.length; i++)
-    if (atoms[i].char === "\n") starts.push(i + 1);
-  const first = starts.findLastIndex((p) => p <= slice.from),
-    end = range.collapsed ? slice.to : Math.max(slice.from, slice.to - 1),
-    last = starts.findLastIndex((p) => p <= end),
-    intents = [];
-  for (const offset of starts.slice(first, last + 1)) {
-    if (outdent) {
-      const ids = [];
-      for (let i = offset; i < offset + 2 && atoms[i]?.char === " "; i++)
-        ids.push(atoms[i].id);
-      if (ids.length) intents.push({ kind: "delete", ids });
-    } else
-      intents.push({
-        kind: "insert",
-        at: documentView(state).gapAt(slice.block, offset),
-        text: "  ",
-        marks: [],
-      });
-  }
-  if (!intents.length) return noop(state, range);
-  const intent = { kind: "batch", intents },
-    next = apply(state, { ...op, intent });
-  // Preserve selected identities and direction, not stale offsets. Inserted
-  // indentation at a selection endpoint lies before the original first atom.
-  return {
-    intent,
-    state: next,
-    selection: { epoch: range.epoch, anchor: range.anchor, focus: range.focus },
-    after: range.start,
-  };
+// Keep model application and replacement behind the checked planner's ports.
+export function planCodeIndent(state, range, op, options) {
+  return codeIndent(state, range, {
+    view: documentView,
+    apply: (current, intent) => apply(current, { ...op, intent }),
+    insertLiteral: (current, selection) => planReplace(current, selection, literal("  "), op),
+  }, options);
 }

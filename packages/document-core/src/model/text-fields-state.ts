@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 import type { BlockId, ReplicaId, Replica } from "../types/text.js";
 import type { DocumentTopologyNode } from "../types/document.js";
+import type { PlainTextInsert } from "../types/text-commands.js";
 import type { StableGap } from "../types/selection.js";
 // Stored field metadata is untrusted until fieldEntries/content admission runs.
 // Other node metadata survives whole-record copies; this is a read capability.
@@ -43,14 +44,6 @@ export interface FieldCreateHost {
   replica(id: ReplicaId, owner: BlockId): Replica;
   boundary(key: string, owner: BlockId): void;
   gap(owner: BlockId): StableGap;
-  execute(
-    intent: {
-      readonly kind: "insert";
-      readonly at: StableGap;
-      readonly text: string;
-      readonly marks: readonly [];
-    },
-    action: string,
-  ): void;
+  execute(intent: PlainTextInsert, action: string): void;
   fail(message: string): Error;
 }
