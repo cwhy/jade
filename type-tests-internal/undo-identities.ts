@@ -20,3 +20,15 @@ validateIdentitySpans({runs},raw);
 raw.pop();
 if(isNonEmpty(ids)){const first:CharacterId=ids[0];void first;}
 void retained;
+
+import {validateUndoStorage} from '../packages/document-core/src/model/undo-validation.js';
+import type {UndoStorageState} from '../packages/document-core/src/model/undo-validation.js';
+declare const stored: UndoStorageState;
+validateUndoStorage(stored);
+// @ts-expect-error Storage-specific validation does not certify executable inverses.
+const executable: {kind:'delete'} = stored.effects['action']?.inverse;
+// @ts-expect-error The admitted document epoch is numeric.
+validateUndoStorage({epoch:'1',runs,effects:{}});
+// @ts-expect-error Validation does not grant write access to retained effects.
+stored.effects['action'] = {inverse:raw};
+void executable;

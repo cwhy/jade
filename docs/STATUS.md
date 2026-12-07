@@ -1,7 +1,7 @@
 # Current draft status — December 7, 2026
 
 Jade remains an experimental prototype toward the agreed behavior and architecture.
-Current draft package: `0.1.0-experiment.types.42`, document codec **65**, wire **71**.
+Current draft package: `0.1.0-experiment.types.43`, document codec **65**, wire **71**.
 This stage does not change the persisted representation, rewrite receipts, merge
 the draft PR or deploy a host application.
 
@@ -10,7 +10,8 @@ the draft PR or deploy a host application.
 - Undo identity compression/expansion has checked mutually exclusive identity
   payloads, nonempty compressed spans and preserved origin metadata. A shared
   nonempty guard removes casts from selection, movement, deletion and replacement.
-  Recursive Undo dispatch and retained validation remain explicit legacy boundaries.
+  Recursive Undo dispatch remains an explicit legacy boundary; stored Undo spans
+  and retired epochs are checked through a readonly capability with unknown inverses.
 
 - Replacement review commands distinguish One/All options and guarantee nonempty
   previews. Preview construction counts changed matches in the same pass and uses
@@ -206,15 +207,16 @@ the draft PR or deploy a host application.
 - A shallow-frozen root no longer permits stale ownership-index caching. Only
   Jade's transitive immutability certificate authorizes that cache. The preserved
   regression first failed and now passes.
-- Exact installed package run `verify-pbN9eZ`: **4,960 contracts / 129 roots**, **48
+- Exact installed package run `verify-3vVUmn`: **4,960 contracts / 129 roots**, **48
   internal checks**, strict workspace and installed-consumer type checks. The existing 500-round point-map oracle and 40,000-character interning check pass.
   A separate 500-schedule comparison retained byte-identical formatting JSON against types.2.
   Rich-grid JSON/HTML/text also match types.3 across 300 generated schedules.
-  All five static-demo checks pass after a fresh site build. The 140 focused
-  formatting/replacement/movement/deletion/import checks pass; import regression
-  covers 49 paths. A probe matches 632 exact identity encoding/expansion outcomes,
-  including nested batches and metadata. Five new obligations use compile checks;
-  no runtime cases were added or removed. Complete Undo grammar, projection and
+  All five static-demo checks pass after a fresh site build. The 16 focused
+  retention/formatting/import checks pass, including 100,000-word growth and reload.
+  A probe matches 2,232 storage-validation outcomes; malformed batches now receive
+  an explicit error rather than an incidental TypeError. Three new obligations
+  use compile checks; no runtime cases were added or removed. Existing persistence
+  assertions now cover malformed batches. Full Undo grammar, projection and
   text/restoration remain unfinished.
   The report derives checked-core inventory from installed package sources.
   CI evidence belongs to exact PR heads.

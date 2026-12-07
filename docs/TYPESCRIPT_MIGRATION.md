@@ -980,3 +980,23 @@ expansion, nested-batch and metadata outcomes. Five compile obligations exclude
 mixed representations, empty compressed spans, missing ownership, unsupported
 commands and mutation of validated span arrays. No runtime cases added or removed.
 Codec 65 / wire 71 unchanged; remaining migration and final qualification stay open.
+
+## T2 continued — retained Undo storage validation
+
+Undo storage validation is now checked TypeScript with a narrow readonly state
+capability. Retired epochs and inverse payloads enter as unknown; checking spans
+and retirement does not certify the complete command grammar. Nested batch
+children are checked individually without an `any` payload or assertion cast.
+Malformed batch collections now receive an explicit stored-Undo error instead of
+an incidental forEach TypeError. The existing packed-Undo persistence contract
+also covers that rejection. Recursive encoding/dispatch and replacement merging
+remain legacy boundaries.
+
+Exact artifact `verify-3vVUmn` passes 4,960 contracts / 129 roots, 48 internal checks,
+strict workspace/installed-consumer types and five demo checks. The focused run
+passes 16 checks, including 100,000-word growth and reload. A probe matches 2,232
+storage-validation outcomes; five malformed-batch shapes confirm the deliberate
+error improvement. Three new compile obligations prevent treating validated
+storage as executable inverses, using a nonnumeric epoch or mutating effects.
+No runtime cases added or removed; the existing trust-boundary case gains malformed
+batch assertions. Codec 65 / wire 71 unchanged; draft only, migration remains open.
