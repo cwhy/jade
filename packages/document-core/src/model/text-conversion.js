@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import {assertTextConversionShape} from "./conversion-command-shape.js";
 import {conversionStylesJoin} from "./conversion-join-query.js";
 import {
   displayedSourceFamily as familyFor,
@@ -41,11 +42,7 @@ import {
   validateOrigins,
 } from "./conversion-origins.js";
 import { text, resolveGap } from "./engine.js";
-import {
-  validateIdentitySpans,
-} from "../text/identity-spans.js";
 import { identities } from "../text/pieces.js";
-import { checkFormat } from "../text/formatting-contributions.js";
 import { proseProjectionSources } from "./join-ledger.js";
 const keys = (o, allowed) =>
   o &&
@@ -163,79 +160,7 @@ export function captureConversion(
   return intent;
 }
 export function validateConversion(state, intent) {
-  if (
-    !keys(intent, [
-      "kind",
-      "parent",
-      "target",
-      "windows",
-      "edges",
-      "loss",
-      "scope",
-      "origins",
-      "basis",
-      "bases",
-      "languageSource",
-      "languageOrigins",
-    ]) ||
-    intent.kind !== "textConvert" ||
-    (intent.scope !== undefined &&
-      (typeof intent.scope !== "string" ||
-        (intent.target !== "code" && !hasBasis(intent)))) ||
-    !["code", "paragraph"].includes(intent.target) ||
-    typeof intent.parent !== "string" ||
-    !Array.isArray(intent.windows) ||
-    !intent.windows.length ||
-    !Array.isArray(intent.edges) ||
-    intent.edges.some((x) => typeof x !== "string") ||
-    new Set(intent.edges).size !== intent.edges.length ||
-    (intent.target === "code" && intent.edges.length)
-  )
-    fail("invalid conversion");
-  if (
-    intent.basis !== undefined &&
-    (typeof intent.basis !== "string" || (!intent.scope && !intent.origins))
-  )
-    fail("Invalid conversion basis");
-  if (
-    intent.bases !== undefined &&
-    (intent.basis !== undefined ||
-      (!intent.scope && !intent.origins) ||
-      !Array.isArray(intent.bases) ||
-      intent.bases.length < (intent.origins ? 1 : 2) ||
-      intent.bases.some((id) => typeof id !== "string") ||
-      new Set(intent.bases).size !== intent.bases.length)
-  )
-    fail("Invalid shared conversion bases");
-  for (const w of intent.windows)
-    if (
-      !keys(w, ["source", "left", "right"]) ||
-      typeof w.source !== "string" ||
-      !state.nodes[w.source] ||
-      ![w.left, w.right].every((x) => x === null || typeof x === "string")
-    )
-      fail("invalid partition extent");
-  if (intent.loss !== undefined) {
-    if (intent.target !== "code" || !Array.isArray(intent.loss))
-      fail("invalid loss review");
-    for (const entry of intent.loss) {
-      if (
-        !keys(entry, ["property", "value", "ids", "idSpans"]) ||
-        entry.value === null ||
-        Object.hasOwn(entry, "ids") === Object.hasOwn(entry, "idSpans")
-      )
-        fail("invalid formatting loss witness");
-      if (entry.idSpans) validateIdentitySpans(state, entry.idSpans);
-      else if (
-        !Array.isArray(entry.ids) ||
-        !entry.ids.length ||
-        entry.ids.some((id) => typeof id !== "string") ||
-        new Set(entry.ids).size !== entry.ids.length
-      )
-        fail("invalid formatting loss witness");
-      checkFormat(entry.property, entry.value);
-    }
-  }
+  assertTextConversionShape(state, intent, fail);
   validateOrigins(state, intent);
   const ids = contributionMembers(state, intent),
     possible = new Set(ids.slice(1).map((id) => boundaryBefore(state, id)));

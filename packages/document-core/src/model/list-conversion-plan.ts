@@ -28,6 +28,7 @@ export type ListConversionState = ListScopeProjectionState &
   ConversionNumberingState;
 export type CapturedListPart = ConversionReviewSource & {
   readonly kind: "textConvert";
+  readonly loss?: readonly FormattingLoss[];
   readonly scope: BlockId;
   readonly target: "code";
 };

@@ -51,7 +51,8 @@ export type FormattingLoss = CompactedIdentities<CharacterId> & {
 };
 export interface ConversionReviewSource extends ConversionSource {
   readonly target: "code" | "paragraph";
-  readonly loss?: readonly FormattingLoss[];
+  // Structural admission does not certify a witness against current content.
+  readonly loss?: unknown;
 }
 export interface ConversionContentPort<S> extends ConversionMembershipPort<S> {
   text(state: S, block: BlockId): readonly FormattingAtom[];

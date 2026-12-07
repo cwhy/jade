@@ -71,6 +71,7 @@ test("retained-content adapters initialize from model, grid and placement entry 
     "model/conversion-content.js",
     "model/list-conversion-plan.js",
     "model/conversion-join-query.js",
+    "model/conversion-command-shape.js",
     "model/conversion-sections.js",
     "model/body-sections.js",
     "model/code-language.js",

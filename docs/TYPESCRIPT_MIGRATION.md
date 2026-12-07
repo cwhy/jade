@@ -1395,3 +1395,26 @@ in that synthetic workload. Four compile obligations protect identity shapes,
 source-block use, membership authority and nullable remembered results. Runtime
 case counts and codec 65 / wire 71 unchanged. Full conversion admission/effects,
 session and app migration remain open. No merge, deployment or publication.
+
+## T2 continued — explicit conversion command shape boundary
+
+Structural text-conversion admission now has a canonical checked implementation.
+Its UnreviewedConversionShape distinguishes Code/Body edges and loss fields,
+nonempty source windows and mutually exclusive single/shared bases. It validates
+raw window identities and loss-witness structure, while preserving the original
+payload. The parent remains a raw string and formatting values/character IDs are
+not misrepresented as certified current content. Full semantic ownership and
+fresh-loss comparison still run afterward in the existing authority path.
+
+ConversionReviewSource.loss now stays unknown before comparison with current
+content. Captured list parts retain their narrower generated loss type. This is a
+correction to type authority, not a serialized input or behavior change.
+
+Exact artifact `verify-Zo3CSD` passes 4,960 contracts / 129 roots, 48 internal checks,
+strict workspace/installed-consumer types and five demo checks. Focused checks: 133;
+import initialization: 74 paths. A temporary probe matches 18,014 exact structural
+admission outcomes, rejection precedence and unchanged payloads. Six compile
+obligations reject premature parent/character certification, Code boundary edges,
+Body loss, conflicting bases and unreviewed loss use. Runtime case counts and
+codec 65 / wire 71 unchanged. Full semantic conversion/effect/session migration
+remains unfinished; this is still an unmerged, undeployed, unpublished prototype.
