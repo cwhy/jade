@@ -961,3 +961,22 @@ review, preview, no-op and rejection results. Four compile obligations cover mis
 or extraneous target, mixed identities and empty previews. No runtime cases were
 added or removed. Full text reducers, retained projection/conversion and session
 migration remain open; codec 65 / wire 71 unchanged, draft only.
+
+## T2 continued — Undo identity payloads and shared nonempty checks
+
+Identity Undo encoding now separates expanded IDs from nonempty compressed spans.
+Formatting activity requires its contribution and active flag; generic results
+preserve caller origin metadata and fallback identity subtypes. Expanded internal
+inverse IDs may be empty, distinct from authored nonempty deletion commands.
+A shared nonempty guard replaces repeated casts in block selection/movement,
+table deletion and replacement matching without copying arrays. The recursive
+Undo dispatcher, storage validation and replacement merging remain explicit JS;
+this slice does not certify the complete inverse grammar or persisted state.
+
+Exact artifact `verify-pbN9eZ` passes 4,960 contracts / 129 roots, 48 internal checks,
+strict workspace/installed-consumer types and five demo checks. The focused run
+passes 140 checks (import regression: 49 paths). A probe matches 632 exact encoding,
+expansion, nested-batch and metadata outcomes. Five compile obligations exclude
+mixed representations, empty compressed spans, missing ownership, unsupported
+commands and mutation of validated span arrays. No runtime cases added or removed.
+Codec 65 / wire 71 unchanged; remaining migration and final qualification stay open.

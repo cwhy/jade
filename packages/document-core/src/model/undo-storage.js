@@ -1,11 +1,8 @@
 // SPDX-License-Identifier: MPL-2.0
 // A private Undo payload names immutable backing characters, not visible offsets.
 // Consecutive identities can share one descriptor without changing ownership.
-import {
-  compactIdentities,
-  validateIdentitySpans,
-} from "../text/identity-spans.js";
-import { identities } from "../text/pieces.js";
+import { validateIdentitySpans } from "../text/identity-spans.js";
+import { compactIdentityUndo, expandIdentityUndo } from "./undo-identities.js";
 export function compactUndo(intent) {
   if (intent.kind === "batch")
     return { ...intent, intents: intent.intents.map(compactUndo) };
@@ -14,17 +11,12 @@ export function compactUndo(intent) {
     !Array.isArray(intent.ids)
   )
     return intent;
-  const { ids, ...rest } = intent;
-  return {
-    ...rest,
-    ...compactIdentities(ids, { unordered: intent.kind === "formatActive" }),
-  };
+  return compactIdentityUndo(intent);
 }
 export function expandUndo(intent) {
   if (!["delete", "formatActive"].includes(intent.kind) || !intent.idSpans)
     return intent;
-  const { idSpans, ...rest } = intent;
-  return { ...rest, ids: [...identities(idSpans)] };
+  return expandIdentityUndo(intent);
 }
 export function validateUndoStorage(state) {
   function check(i) {

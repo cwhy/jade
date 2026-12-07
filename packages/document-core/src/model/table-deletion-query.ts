@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { isNonEmpty } from "../collections/non-empty.js";
 import type { BlockId } from "../types/text.js";
 import type { NonEmpty } from "../types/content.js";
 import type { CellSelection } from "../types/selection.js";
@@ -34,8 +35,8 @@ export interface TableDeletionReadPort<S extends DeletionReadState, W> {
   empty(state: S, cells: readonly BlockId[]): boolean;
 }
 function nonEmpty<T>(values: readonly T[]): NonEmpty<T> {
-  if (!values.length) throw Error("Selected cell is no longer in this table");
-  return values as NonEmpty<T>;
+  if (!isNonEmpty(values)) throw Error("Selected cell is no longer in this table");
+  return values;
 }
 const same = (a: unknown, b: unknown) =>
   JSON.stringify(a) === JSON.stringify(b);

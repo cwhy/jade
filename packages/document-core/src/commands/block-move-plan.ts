@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { isNonEmpty } from "../collections/non-empty.js";
 import {
   resolveBlockRange,
   captureBlockRange,
@@ -34,9 +35,9 @@ export interface BlockMovePlanPort<S extends State>
   apply(state: S, intent: BlockMoveCommand): S;
 }
 function nonEmpty<T>(values: readonly T[]): NonEmpty<T> {
-  if (!values.length)
+  if (!isNonEmpty(values))
     throw new ReviewRequired("Selected blocks are unavailable");
-  return values as NonEmpty<T>;
+  return values;
 }
 const same = (a: unknown, b: unknown) =>
   JSON.stringify(a) === JSON.stringify(b);

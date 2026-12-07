@@ -1,14 +1,17 @@
 // SPDX-License-Identifier: MPL-2.0
+import { isNonEmpty } from "../collections/non-empty.js";
+import type { NonEmpty } from "../types/content.js";
 import { characterAddress } from "./identity.js";
 import type { BackingRuns, Piece } from "../types/text.js";
 // Lossless references to immutable backing characters. Ordered consumers keep
 // their order; set-valued consumers may sort before compacting.
-export function compactIdentities(
-  ids: readonly string[],
+export type CompactedIdentities<I extends string = string> =
+  | { ids: readonly I[]; idSpans?: never }
+  | { idSpans: NonEmpty<Piece>; ids?: never };
+export function compactIdentities<I extends string>(
+  ids: readonly I[],
   { unordered = false } = {},
-):
-  | { ids: readonly string[]; idSpans?: never }
-  | { idSpans: Piece[]; ids?: never } {
+): CompactedIdentities<I> {
   if (ids.length < 16) return { ids };
   const parsed = [];
   for (const id of ids) {
@@ -27,7 +30,8 @@ export function compactIdentities(
     if (last?.run === run && last.from + last.length === from) last.length++;
     else idSpans.push({ run, from, length: 1 });
   }
-  return JSON.stringify(idSpans).length < JSON.stringify(ids).length
+  return isNonEmpty(idSpans) &&
+    JSON.stringify(idSpans).length < JSON.stringify(ids).length
     ? { idSpans }
     : { ids };
 }
@@ -35,7 +39,7 @@ export function validateIdentitySpans(
   state: { readonly runs: BackingRuns },
   spans: unknown,
   { unique = false } = {},
-): asserts spans is Piece[] {
+): asserts spans is NonEmpty<Piece> {
   if (!Array.isArray(spans) || !spans.length)
     throw Error("Invalid stored identity spans");
   const candidates: unknown[] = spans;

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { isNonEmpty } from "../collections/non-empty.js";
 import { fieldEntries } from "./text-fields.js";
 import { literalMatches, validateQuery } from "../search/literal.js";
 import { slicePieces } from "../text/pieces.js";
@@ -22,7 +23,7 @@ import type {
 function requireMatchContent<T>(
   values: readonly T[],
 ): asserts values is NonEmpty<T> {
-  if (!values.length)
+  if (!isNonEmpty(values))
     throw Error("Replacement match has no character identities");
 }
 const same = (a: unknown, b: unknown) =>

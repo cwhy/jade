@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { isNonEmpty } from "../collections/non-empty.js";
 import { treeParent } from "../model/tree.js";
 import type { BlockId } from "../types/text.js";
 import type {
@@ -23,8 +24,8 @@ function fail(message: string): never {
 }
 
 function nonEmpty<T>(values: readonly T[]): NonEmpty<T> {
-  if (!values.length) fail("Selected blocks are unavailable");
-  return values as NonEmpty<T>;
+  if (!isNonEmpty(values)) fail("Selected blocks are unavailable");
+  return values;
 }
 
 // Whole blocks have structural endpoints. In particular, an image-ending item
