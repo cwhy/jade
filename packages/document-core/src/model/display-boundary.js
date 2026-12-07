@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { reviewDisplayLedger } from "./conversion-ledger-review.js";
 import { joinedConversionDisplay } from "./conversion-display-plan.js";
 import { sourceRecordRetired } from "./source-lifecycle.js";
 // A visible cut can connect retained sources without reparenting either source.
@@ -163,19 +164,10 @@ export function projectDisplayJoins(state, parent, input) {
   });
 }
 export function validateDisplayLedger(state) {
-  const ids = new Set();
-  for (const e of entries(state)) {
-    if (
-      !e ||
-      Object.keys(e).sort().join(",") !== "active,id,kind,left,parent,right" ||
-      typeof e.id !== "string" ||
-      ids.has(e.id) ||
-      typeof e.active !== "boolean" ||
-      e.kind !== "displayJoin" ||
-      !["doc", "cell"].includes(state.nodes[e.parent]?.type)
-    )
-      throw Error("Invalid display boundary ledger");
-    ids.add(e.id);
-    if (e.active && !sourceRecordRetired(state,e)) endpoints(state, e);
-  }
+  reviewDisplayLedger(state, {
+    entries,
+    parentKind: (state, parent) => state.nodes[parent]?.type,
+    retired: sourceRecordRetired,
+    endpoints,
+  });
 }

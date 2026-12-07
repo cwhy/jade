@@ -12,3 +12,12 @@ const {retired,...missingLifecycle}=port;
 // @ts-expect-error Lifecycle review is required before semantic admission.
 reviewConversionLedger({},missingLifecycle);
 void [incomplete,retired];
+import type {StoredDisplayJoinEnvelope,DisplayLedgerPort} from '../packages/document-core/src/model/conversion-ledger-review.js';
+declare const display:StoredDisplayJoinEnvelope,displayHost:DisplayLedgerPort<unknown>;
+// @ts-expect-error Inactive edge payloads remain unknown until semantic review.
+display.left.extent.source;
+// @ts-expect-error Validated envelope reads do not permit contribution mutation.
+display.active=false;
+// @ts-expect-error Current endpoint validation cannot be omitted from ledger review.
+const incompleteDisplay:DisplayLedgerPort<unknown>={entries:displayHost.entries,parentKind:displayHost.parentKind,retired:displayHost.retired};
+void incompleteDisplay;

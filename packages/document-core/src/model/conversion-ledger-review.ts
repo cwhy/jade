@@ -115,3 +115,47 @@ export function reviewConversionLedger<S>(
   );
   for (const parent of parents) host.layout(state, parent);
 }
+
+// Inactive display joins retain opaque edges. Envelope admission certifies only
+// identity/activity/kind; current-source checks belong to the lifecycle reviewer.
+export interface StoredDisplayJoinEnvelope
+  extends Contribution, Readonly<Record<string, unknown>> {
+  readonly kind: "displayJoin";
+}
+export interface DisplayLedgerPort<S> {
+  entries(state: S): readonly unknown[];
+  parentKind(state: S, parent: unknown): string | undefined;
+  retired(state: S, entry: StoredDisplayJoinEnvelope): boolean;
+  endpoints(state: S, entry: StoredDisplayJoinEnvelope): void;
+}
+function displayEnvelope(value: unknown): value is StoredDisplayJoinEnvelope {
+  return (
+    !!value &&
+    (typeof value === "object" || typeof value === "function") &&
+    Object.keys(value).sort().join(",") ===
+      "active,id,kind,left,parent,right" &&
+    "id" in value &&
+    typeof value.id === "string" &&
+    "active" in value &&
+    typeof value.active === "boolean" &&
+    "kind" in value &&
+    value.kind === "displayJoin"
+  );
+}
+export function reviewDisplayLedger<S>(
+  state: S,
+  host: DisplayLedgerPort<S>,
+): void {
+  const ids = new Set<string>();
+  for (const entry of host.entries(state)) {
+    if (
+      !displayEnvelope(entry) ||
+      ids.has(entry.id) ||
+      !["doc", "cell"].includes(host.parentKind(state, entry.parent) ?? "")
+    )
+      throw Error("Invalid display boundary ledger");
+    ids.add(entry.id);
+    if (entry.active && !host.retired(state, entry))
+      host.endpoints(state, entry);
+  }
+}

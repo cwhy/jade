@@ -1725,3 +1725,19 @@ join projections, callback order, metadata and clone/identity outcomes, and chec
 the missing-boundary rejection. Three compile obligations cover empty groups,
 endpoint identity and readonly boundary metadata. No runtime test family/module
 added; codec 65 / wire 71 and runtime case counts unchanged. Migration remains open.
+
+## T2 continued — checked stored display-join envelopes
+
+The shared ledger-review module now checks display-join identity, activity, kind,
+exact outer fields and parent kind before lifecycle-specific source checks.
+Inactive/retired edge payloads remain unknown; envelope admission does not certify
+the complete endpoint grammar. Duplicate-ID and nested-review failure order remain
+unchanged, and existing runtime validation is retained for persisted input.
+
+Exact artifact `verify-d84gbw` passes 4,960 contracts / 129 roots, 48 internal checks,
+strict workspace/installed-consumer types and five demo checks. Focused checks: 256;
+all 81 initialization paths pass. A temporary comparison matches 1,088 exact ledger
+and rejection outcomes, including inactive/retired payloads and duplicate IDs.
+Three compile obligations cover opaque nested input, readonly lifecycle state and
+required endpoint review. No runtime test family/module added; codec 65 / wire 71
+and runtime case counts unchanged. Migration and final qualification remain open.
