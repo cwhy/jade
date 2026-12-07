@@ -1759,3 +1759,20 @@ child-hold, state, Undo and rejection outcomes, plus explicit missing-family fai
 Three compile obligations cover activation, owner-first inverse order and inverse
 kind. No runtime test family/module added; codec 65 / wire 71 and runtime case counts
 unchanged. Capture/admission and broader migration remain open.
+
+## T2 continued — typed display ancestry and capture
+
+Display ancestry and join capture now use typed parent/projection/extent ports in
+the existing capture module. Captured joins keep only each side's exterior cut,
+matching the authored DisplayJoin type. Capturing creates separate extent values
+instead of mutating a borrowed window; immutable/shared extent readers are safe.
+An empty projected source sequence now has an explicit integrity error.
+
+Exact artifact `verify-Jy4MSN` passes 4,960 contracts / 129 roots, 48 internal checks,
+strict workspace/installed-consumer types and five demo checks. Focused checks: 256;
+all 81 initialization paths pass. A temporary comparison matches 3,072 exact
+ancestry/capture outcomes and verifies frozen shared extents remain unchanged.
+Three negative compile obligations and two positive exterior-null checks cover
+review, source identity and read ownership. No runtime test family/module added;
+codec 65 / wire 71 and runtime case counts unchanged. Endpoint/admission and broader
+migration remain open.

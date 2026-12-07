@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 import { isNonEmpty } from "../collections/non-empty.js";
+import type { DisplayJoin } from "../types/display-join.js";
 import type { Contribution } from "../types/contribution.js";
 import type { DisplayGroup } from "../types/read-view.js";
 import type { OriginScopes } from "./conversion-origin-plan.js";
@@ -285,4 +286,88 @@ export function captureScopedConversion<S, E extends ScopedCaptureEntry>(
     basis: ordered.map((entry) => entry.id),
     origins,
   });
+}
+
+export interface DisplayAncestor {
+  readonly id: BlockId;
+  readonly type: string;
+}
+export type DisplayParentRead<S> = (
+  state: S,
+  block: BlockId,
+) => DisplayAncestor | undefined;
+export interface DisplayBoundaryCapturePort<S> {
+  parent: DisplayParentRead<S>;
+  projection(
+    state: S,
+    parent: BlockId,
+    scope: BlockId | null,
+  ): {
+    readonly sources: ReadonlyMap<BlockId, readonly BlockId[]>;
+  };
+  extent(state: S, block: BlockId): SourceWindow;
+  review(state: S, intent: DisplayJoin): void;
+}
+function retainedDisplayHome<S>(
+  state: S,
+  block: BlockId,
+  parentOf: DisplayParentRead<S>,
+) {
+  let parent = parentOf(state, block),
+    scope: BlockId | null = null;
+  while (parent && parent.type !== "doc" && parent.type !== "cell") {
+    scope = parent.id;
+    parent = parentOf(state, parent.id);
+  }
+  return { parent: parent?.id, scope };
+}
+export function displayOriginsDiffer<S>(
+  state: S,
+  left: BlockId,
+  right: BlockId,
+  parentOf: DisplayParentRead<S>,
+): boolean {
+  const a = retainedDisplayHome(state, left, parentOf),
+    b = retainedDisplayHome(state, right, parentOf);
+  return a.parent !== b.parent || a.scope !== b.scope;
+}
+function capturedDisplayOrigin<S>(
+  state: S,
+  parent: BlockId,
+  block: BlockId,
+  side: "left" | "right",
+  host: DisplayBoundaryCapturePort<S>,
+) {
+  let node = host.parent(state, block),
+    scope: BlockId | null = null;
+  while (node && node.id !== parent) {
+    scope = node.id;
+    node = host.parent(state, node.id);
+  }
+  if (!node) throw Error("Display source left its visible parent");
+  const sources = host.projection(state, parent, scope).sources.get(block) || [
+    block,
+  ];
+  const source = side === "left" ? sources.at(-1) : sources[0];
+  if (source === undefined) throw Error("Missing displayed source extent");
+  return { scope, extent: host.extent(state, source) };
+}
+export function captureDisplayBoundary<S>(
+  state: S,
+  parent: BlockId,
+  left: BlockId,
+  right: BlockId,
+  host: DisplayBoundaryCapturePort<S>,
+): DisplayJoin {
+  const a = capturedDisplayOrigin(state, parent, left, "left", host),
+    b = capturedDisplayOrigin(state, parent, right, "right", host);
+  // Each side keeps its exterior cut only; never mutate a borrowed extent.
+  const intent: DisplayJoin = {
+    kind: "displayJoin",
+    parent,
+    left: { ...a, extent: { ...a.extent, left: null } },
+    right: { ...b, extent: { ...b.extent, right: null } },
+  };
+  host.review(state, intent);
+  return intent;
 }

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { captureDisplayBoundary, displayOriginsDiffer } from "./conversion-capture-plan.js";
 import { executeDisplayJoinEffect } from "./conversion-effects.js";
 import { reviewDisplayLedger } from "./conversion-ledger-review.js";
 import { joinedConversionDisplay } from "./conversion-display-plan.js";
@@ -9,48 +10,17 @@ import { conversionProjection } from "./conversion-origins.js";
 import { treeParent } from "./tree.js";
 const entries = (s) => s.nodes[s.root].displayJoins || [];
 
-function retainedContainer(state, block) {
-  let n = treeParent(state, block),
-    scope = null;
-  while (n && !["doc", "cell"].includes(n.type)) {
-    scope = n.id;
-    n = treeParent(state, n.id);
-  }
-  return { parent: n?.id, scope };
-}
+const capturePort = {
+  parent: (state, block) => treeParent(state, block),
+  projection: (state, parent, scope) => conversionProjection(state, {parent,scope}),
+  extent: (state, block) => windowFor(state, block),
+  review: (state, intent) => validateDisplayJoin(state, intent),
+};
 export function needsDisplayBoundary(state, left, right) {
-  const a = retainedContainer(state, left),
-    b = retainedContainer(state, right);
-  return a.parent !== b.parent || a.scope !== b.scope;
-}
-function origin(state, parent, block, side) {
-  let n = treeParent(state, block),
-    scope = null;
-  while (n && n.id !== parent) {
-    scope = n.id;
-    n = treeParent(state, n.id);
-  }
-  if (!n) throw Error("Display source left its visible parent");
-  const projection = conversionProjection(state, { parent, scope }),
-    sources = projection.sources.get(block) || [block];
-  const extent = windowFor(
-    state,
-    side === "left" ? sources.at(-1) : sources[0],
-  );
-  // An edge depends on its exterior cut only, not the source's other end.
-  if (side === "left") extent.left = null;
-  else extent.right = null;
-  return { scope, extent };
+  return displayOriginsDiffer(state,left,right,capturePort.parent);
 }
 export function captureDisplayJoin(state, parent, left, right) {
-  const intent = {
-    kind: "displayJoin",
-    parent,
-    left: origin(state, parent, left, "left"),
-    right: origin(state, parent, right, "right"),
-  };
-  validateDisplayJoin(state, intent);
-  return intent;
+  return captureDisplayBoundary(state,parent,left,right,capturePort);
 }
 function endpoint(state, parent, edge, side) {
   if (

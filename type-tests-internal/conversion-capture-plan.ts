@@ -21,3 +21,18 @@ const missingScope:typeof scoped={...scoped,originals:()=>[{...entry,scope:null}
 // @ts-expect-error Direct projection owners use block identities.
 const wrongOwners:typeof scoped={...scoped,directOwners:()=>new Map([[block,replica]])};
 void [missingScope,wrongOwners];
+import {captureDisplayBoundary,displayOriginsDiffer} from '../packages/document-core/src/model/conversion-capture-plan.js';
+import type {DisplayBoundaryCapturePort} from '../packages/document-core/src/model/conversion-capture-plan.js';
+declare const displayPort:DisplayBoundaryCapturePort<unknown>;
+// @ts-expect-error Capture requires semantic review after choosing source extents.
+const unreviewedDisplay:DisplayBoundaryCapturePort<unknown>={parent:displayPort.parent,projection:displayPort.projection,extent:displayPort.extent};
+declare const displayBlock:import('../packages/document-core/src/types/text.js').BlockId;
+declare const displayReplica:import('../packages/document-core/src/types/text.js').ReplicaId;
+// @ts-expect-error Display ancestry follows block identities, not text replicas.
+displayOriginsDiffer({},displayBlock,displayReplica,displayPort.parent);
+const displayJoin=captureDisplayBoundary({},displayBlock,displayBlock,displayBlock,displayPort);
+const leftExterior:null=displayJoin.left.extent.left;
+const rightExterior:null=displayJoin.right.extent.right;
+// @ts-expect-error Capture has no authority to mutate a borrowed extent.
+displayPort.extent({},displayBlock).left=null;
+void [unreviewedDisplay,leftExterior,rightExterior];
