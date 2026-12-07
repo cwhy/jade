@@ -1,10 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 import { rewritePartitionSiblings } from "./partition-siblings.js";
-import {continuationItem} from "./list-continuation.js";
 import { retainedScopedBody } from "./text-conversion.js";
-import { isRetainedListSuffix } from "./list-suffix.js";
 import {
-  creationProseContainer,
   creationProseParent,
 } from "./creation-extent.js";
 import { creationGapAfterStart } from "./creation-queries.js";
@@ -30,7 +27,7 @@ import { publishListPartition } from "./list-publication.js";
 import { planPartitionEnter } from "./boundary-enter-plan.js";
 import { planBoundaryRepartition } from "./boundary-repartition-plan.js";
 import { indexPartitionText } from "./partition-text-index.js";
-const isList = (n) => ["bullet_list", "ordered_list"].includes(n?.type);
+import { reviewPartitionStart, startPartitionFamily } from "./list-family-start.js";
 import { reviewListBoundaryPlacement, reviewProseBoundaryPlacement } from "./list-placement-review.js";
 function projectListBoundary(state, intent, action, host) {
   const { resolve, fail, write, remember, repartition } = host;
@@ -72,83 +69,18 @@ function projectListBoundary(state, intent, action, host) {
     if (!cut || cut.active === intent.active)
       throw fail("List boundary activation changed");
   } else {
-    const at = resolve(intent.at),
-      p = node(at.block),
-      item = parent(p.id),
-      list = item && parent(item.id);
-    const scopedBody = intent.kind === "logicalEnter" && retainedScopedBody(state,p.id);
-    const prose = ["proseEnter","logicalEnter"].includes(intent.kind) && !(scopedBody && item?.type === "list_item" && item.children[0] === p.id);
-    if (
-      (p.type !== "paragraph" && !(intent.kind === "logicalEnter" && p.type === "code")) ||
-      (prose
-        ? !(
-            ["doc", "cell"].includes(item?.type) ||
-            creationProseContainer(state, p.id, item) ||
-            continuationItem(state,p.id,item) ||
-            (scopedBody && item?.type === "list_item")
-          )
-        : item?.type !== "list_item" ||
-          !isList(list) ||
-          item.children[0] !== p.id)
-    )
-      throw fail("Paragraph Enter context changed");
+    const at = resolve(intent.at), p = node(at.block);
+    const context = reviewPartitionStart(state, intent.kind, p, {
+      parent, fail, scopedBody: block => retainedScopedBody(state, block),
+    });
     const existing = Object.values(state.listFamilies).find((f) =>
       f.layout.blocks.includes(p.id),
     );
     if (existing) {
-      if ((existing.kind === "prose") !== prose)
+      if ((existing.kind === "prose") !== (context.kind === "prose"))
         throw fail("Paragraph family grammar changed");
       family = structuredClone(existing);
-    } else if (prose)
-      family = {
-        id: `${action}:family`,
-        kind: "prose",
-        ...(p.type === "code" ? {textType:"code"} : {}),
-        source: p.id,
-        parent: item.id,
-        order: ["home"],
-        cuts: {},
-        layout: { blocks: [p.id], home: 0 },
-      };
-    else {
-      const child = state.nodes[item.children[1]];
-      const attachments = item.children.slice(1);
-      const generated = attachments.length && !isList(child);
-      if (
-        generated &&
-        !isRetainedListSuffix(state, attachments)
-      )
-        throw fail("List Enter beside mixed content requires review");
-      const generatedId = generated ? `${action}:attachment-children` : null;
-      if (generated) {
-        if (state.nodes[generatedId])
-          throw fail("Attachment child identity reused");
-        write("nodes")[generatedId] = {
-          id: generatedId,
-          type: list.type,
-          live: false,
-          children: [],
-        };
-      }
-      family = {
-        id: `${action}:family`,
-        source: p.id,
-        homeItem: item.id,
-        list: list.id,
-        childList: isList(child) ? child.id : generatedId,
-        ...(generated ? { generatedChildList: true } : {}),
-        rest: item.children.slice(1),
-        order: ["home"],
-        cuts: {},
-        layout: {
-          blocks: [p.id],
-          parentItems: [item.id],
-          childItems: [],
-          home: 0,
-        },
-        placements: { [item.id]: item.placement ?? null },
-      };
-    }
+    } else family = startPartitionFamily(state, context, action, host);
   }
   if (family.kind === "prose") {
     const owner = creationProseParent(state, family, parent);

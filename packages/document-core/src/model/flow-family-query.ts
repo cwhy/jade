@@ -12,6 +12,11 @@ import type { DocumentTopologyNode } from "../types/document.js";
 export type PartitionCommand =
   | BoundaryActive
   | ListEnterCommand
+  | {
+      readonly kind: "logicalEnter";
+      readonly at: StableGap;
+      readonly conversion: string;
+    }
   | { readonly kind: "proseEnter"; readonly at: StableGap };
 interface FlowQueryFamily extends CreationFamily {
   readonly parent?: BlockId;

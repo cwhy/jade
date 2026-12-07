@@ -2527,3 +2527,26 @@ input state. All 276 focused checks pass. Exact artifact `verify-FVgw7I` passes
 fixture omitted prose order/cuts and failed in the baseline; correcting that
 incomplete fixture produced the reported pass without changing engine behavior.
 Codec 65 / wire 71 unchanged. Full ordinary-list orchestration remains unfinished.
+
+
+## types.124 — initial partition context and family construction
+
+Context review now distinguishes prose and list ownership before constructing an
+initial family. Fresh families start with home and no cuts. Generated child-list
+identity is required together with its ownership flag; the construction write
+port can stage nodes only. This removes another block of unchecked orchestration
+without treating the partial seed as the complete stored family schema.
+
+The canonical partition-command union was missing logicalEnter even though the
+runtime supported it. It now includes that variant and requires its conversion
+witness. Positive and negative compile obligations cover the command and fresh
+family invariants. No runtime unit tests were added for these static guarantees.
+
+All 4,320 comparison cases preserve state, result/error and write traces (948
+accepted, 3,372 rejected), including mixed suffixes, context grammar and generated
+identity collisions. All 276 focused checks pass. Exact artifact `verify-nZGIY4`
+passes 4,951 contracts / 129 roots, 48 internal checks, strict workspace/installed
+consumer types, 118 initialization paths and five demo checks. The temporary
+baseline extraction initially had a duplicate local name; that harness syntax
+error was corrected before the comparison ran. Codec 65 / wire 71 unchanged.
+Routing, activation orchestration and some retained lifecycle mutation remain JS.
