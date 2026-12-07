@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import {validateConversionLanguages} from "./conversion-language-review.js";
 import {conversionBasisIds as basisIds, conversionHasBasis as hasBasis, lookupConversionBases, validateConversionOwners} from "./conversion-bases.js";
 import {assertTextConversionShape} from "./conversion-command-shape.js";
 import {conversionStylesJoin} from "./conversion-join-query.js";
@@ -164,74 +165,20 @@ const conversionOwnerPort = {
   directOwners(state, parent) { return proseProjectionSources(state, parent).owner; },
   fail,
 };
+const conversionLanguagePort = {
+  matchesOwner(state, input, ids, subset) { return sameLanguageExtent(state, languageOwner(state, input), ids, subset); },
+  subsetOrigins(origins, windows) { return subsetOrigins(origins, windows); },
+  bases(state) { return ledger(state); },
+  admitMembers(state, section) { validateConversion(state, section); return contributionMembers(state, section); },
+  fail,
+};
 export function validateConversion(state, intent) {
   assertTextConversionShape(state, intent, fail);
   validateOrigins(state, intent);
   const ids = contributionMembers(state, intent),
     possible = new Set(ids.slice(1).map((id) => boundaryBefore(state, id)));
   validateConversionOwners(state, intent, ids, conversionOwnerPort);
-  if (intent.languageSource !== undefined) {
-    if (intent.target !== "code") fail("Only code may remember a language");
-    const owner = languageOwner(state, intent);
-    if (!sameLanguageExtent(state, owner, ids))
-      fail("Remembered language source changed scope");
-  }
-  if (intent.languageOrigins !== undefined) {
-    if (
-      intent.target !== "code" ||
-      intent.languageSource ||
-      !Array.isArray(intent.languageOrigins) ||
-      intent.languageOrigins.length < 1
-    )
-      fail("Invalid merged language origins");
-    const covered = [];
-    for (const origin of intent.languageOrigins) {
-      if (
-        !keys(origin, ["windows", "source"]) ||
-        !Array.isArray(origin.windows) ||
-        !origin.windows.length ||
-        !Object.hasOwn(origin, "source")
-      )
-        fail("Invalid language origin");
-      // Reuse the source-window validator without recursively retaining origins.
-      const section = {
-        kind: "textConvert",
-        parent: intent.parent,
-        target: "code",
-        windows: origin.windows,
-        edges: [],
-        ...(intent.scope ? { scope: intent.scope } : {}),
-        ...(intent.origins
-          ? { origins: subsetOrigins(intent.origins, origin.windows) }
-          : {}),
-        ...(intent.basis ? { basis: intent.basis } : {}),
-        ...(intent.bases ? { bases: intent.bases } : {}),
-      };
-      if (section.origins && section.bases) {
-        section.bases = section.bases.filter((id) =>
-          originScopes(section).includes(
-            ledger(state).find((e) => e.id === id)?.scope,
-          ),
-        );
-        if (!section.bases.length) delete section.bases;
-      }
-      validateConversion(state, section);
-      const members = contributionMembers(state, section);
-      if (
-        origin.source !== null &&
-        !sameLanguageExtent(
-          state,
-          languageOwner(state, { languageSource: origin.source }),
-          members,
-          true,
-        )
-      )
-        fail("Merged language origin left its source");
-      covered.push(...members);
-    }
-    if (JSON.stringify(covered) !== JSON.stringify(ids))
-      fail("Merged language origins do not cover selected text exactly");
-  }
+  validateConversionLanguages(state, intent, ids, conversionLanguagePort);
   if (intent.edges.some((id) => !possible.has(id)))
     fail("unavailable conversion edge");
 }

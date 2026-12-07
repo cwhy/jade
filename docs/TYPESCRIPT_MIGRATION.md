@@ -1436,3 +1436,20 @@ projection reads decrease 2,194 to 1,848 in that workload. Four compile obligati
 cover missing roots, source/owner identity and readonly query output. Runtime case
 counts and codec 65 / wire 71 remain unchanged. Full conversion language admission,
 effects, session and app migration remain unfinished; no merge/deploy/publication.
+
+## T2 continued — checked remembered-language admission
+
+Remembered-language source/origin admission now has a checked input and a required
+recursive-admission port. Unreviewed child windows remain unknown until that port
+runs full conversion admission. Source coverage, first-match basis scopes and the
+serialized child-section field order remain unchanged. Basis scopes are indexed
+once per review instead of repeatedly searching the retained ledger.
+
+Exact artifact `verify-DuP99i` passes 4,960 contracts / 129 roots, 48 internal checks,
+strict workspace/installed-consumer types and five demo checks. Focused checks: 185;
+import initialization: 76 paths. A temporary probe matches 3,600 exact outcomes,
+recursive serialized sections and unchanged inputs; ledger reads fall 160 to 64
+in that workload. Four compile obligations protect unreviewed windows, required
+recursive admission, nonempty sections and the read-only input. Runtime case counts
+and codec 65 / wire 71 are unchanged. Full effects/session/app migration remains
+open; this remains a draft prototype without merge, deployment or publication.
