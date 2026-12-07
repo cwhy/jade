@@ -2,6 +2,9 @@
 // Shape predicates only: these do not certify ownership or a stored schema.
 export const isUnknownArray: (value: unknown) => value is readonly unknown[] =
   Array.isArray;
+export function isStringArray(value: unknown): value is readonly string[] {
+  return isUnknownArray(value) && value.every((id) => typeof id === "string");
+}
 export function isRecord(
   value: unknown,
 ): value is Readonly<Record<string, unknown>> {

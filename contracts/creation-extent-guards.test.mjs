@@ -68,21 +68,43 @@ for (const type of ["image", "code"])
       assert.equal(JSON.stringify(s), before);
     });
 
-test('Decoded creation dictionaries reject arrays before certifying retained ownership', () => {
-  const source = fixture(), withCreation = apply(source, paste(source, 'image', 2));
-  for (const field of ['creations', 'creationPlacements', 'holds']) {
+test("Decoded creation ownership rejects malformed dictionaries and child identities", () => {
+  const source = fixture(),
+    withCreation = apply(source, paste(source, "image", 2));
+  const corruptions = [
+    { field: "creations", value: [], expected: /Missing creation registry/ },
+    {
+      field: "creationPlacements",
+      value: [],
+      expected: /Missing creation placements/,
+    },
+    {
+      field: "holds",
+      value: [],
+      expected: /Invalid creation topology lifetime/,
+    },
+    ...[null, 0, false, {}, []].map((child) => ({
+      field: "children",
+      value: [child],
+      expected: /Invalid creation ownership/,
+    })),
+  ];
+  for (const { field, value, expected } of corruptions) {
     for (const sealed of [false, true]) {
-      const mutable = structuredClone(field === 'holds' ? withCreation : source);
-      if (field === 'holds') {
+      const nested = field === "holds" || field === "children",
+        mutable = structuredClone(nested ? withCreation : source);
+      if (nested) {
         const records = Object.values(mutable.creations);
         assert.ok(records.length > 0);
-        for (const record of records) record.holds = [];
-      } else mutable[field] = [];
+        for (const record of records) record[field] = structuredClone(value);
+      } else mutable[field] = structuredClone(value);
       const state = sealed ? immutable(mutable) : mutable;
       const before = JSON.stringify(state);
-      assert.throws(() => validate(state),
-        /Missing creation registry|Missing creation placements|Invalid creation topology lifetime/,
-        `${field}, sealed=${sealed}`);
+      assert.throws(
+        () => validate(state),
+        expected,
+        `${field}=${JSON.stringify(value)}, sealed=${sealed}`,
+      );
       assert.equal(JSON.stringify(state), before);
     }
   }

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
-import { isRecord as record } from "../validation/primitives.js";
+import { isRecord as record, isStringArray } from "../validation/primitives.js";
 import { identities } from "../text/pieces.js";
 import { validateIdentitySpans } from "../text/identity-spans.js";
 import type { BackingRuns, LocationIndex } from "../types/text.js";
@@ -9,11 +9,6 @@ export interface TextClaimStorageRead {
   readonly textMasks?: unknown;
   readonly deleted: Readonly<Record<string, unknown>>;
   readonly runs: BackingRuns;
-}
-function strings(value: unknown): value is readonly string[] {
-  return (
-    Array.isArray(value) && value.every((id: unknown) => typeof id === "string")
-  );
 }
 function restoredIdentities(
   state: TextClaimStorageRead,
@@ -65,7 +60,7 @@ export function reviewTextClaimStorage<S extends TextClaimStorageRead>(
       !record(entry) ||
       entry.id !== id ||
       typeof entry.active !== "boolean" ||
-      !strings(entry.ids) ||
+      !isStringArray(entry.ids) ||
       new Set(entry.ids).size !== entry.ids.length
     )
       throw Error("Invalid text deletion claim");
@@ -83,7 +78,7 @@ export function reviewTextClaimStorage<S extends TextClaimStorageRead>(
   for (const mask of Object.values(state.textMasks)) {
     if (
       !record(mask) ||
-      !strings(mask.ids) ||
+      !isStringArray(mask.ids) ||
       !record(mask.inverse) ||
       mask.inverse.kind !== "batch"
     )

@@ -2608,3 +2608,27 @@ contracts / 129 roots, 48 internal checks, strict workspace/installed types,
 by one for the demonstrated admission bug; no existing behavior assertion was
 removed. Codec 65 / wire 71 unchanged. Full ownership metadata and inverse schema
 migration remain open; this rejects array dictionaries, not every malformed ledger.
+
+
+## types.128 — canonical ownership metadata review
+
+Creation ownership metadata now has one checked implementation. Its dictionary
+entries remain unknown; readonly source-edge, display and container hooks are all
+required and run in their original order. The legacy adapter retains the existing
+immutable cache. Creation ownership and text claims share one string-array guard,
+which still permits empty arrays and empty strings where the caller allows them.
+This review does not certify stored inverse payloads or the complete ledger.
+
+The previous validator accepted non-string child identities. The existing single
+corruption matrix now covers 16 mutable/sealed cases, including all five demonstrated
+child values; no extra runtime test was added. Differential checks preserve exact
+outcomes and hook traces for 11 valid snapshots and 21 established rejection cases
+in both mutability modes, plus eight cache schedules. Eight formerly accepted
+malformed identity cases (children, array-coerced parent/scope and numeric membership)
+now reject; two incidental malformed-input TypeErrors become explicit ownership
+errors. These are deliberate admission repairs, not claimed identical behavior.
+
+All 277 focused checks pass. Exact artifact `verify-3XwTWu` passes 4,952 contracts /
+129 roots, 48 internal checks, strict workspace/installed types, 120 initialization
+paths and five demo checks. Compile obligations preserve unknown inverse fields,
+readonly review input and mandatory semantic hooks. Codec 65 / wire 71 unchanged.

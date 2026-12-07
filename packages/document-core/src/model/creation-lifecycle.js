@@ -1,4 +1,7 @@
-import { isRecord } from "../validation/primitives.js";
+import {
+  creationRecords,
+  reviewCreationOwnership,
+} from "./creation-validation.js";
 import { executeCreationActivity } from "./creation-activity.js";
 import {
   heldCreation, reviewCreationScope as requireScope, reviewRetainedCreationPlacement,
@@ -339,45 +342,18 @@ export function projectCreations(state, host) {
     syncDisplayHolds(state,state.creations[r.id],keep.size>0,host);
   }
 }
+const creationOwnershipReview = {
+  sourceEdge: validateSourceEdgeHold,
+  display: (state, record) =>
+    validateDisplayHolds(state, record, validateSourceEdgeHold),
+  container: validateContainerRecord,
+};
 export function validateCreations(state) {
-  if (!isRecord(state.creations))
-    throw Error("Missing creation registry");
-  const stable = isImmutable(state.creations) && isImmutable(state.nodes);
-  if (stable && checkedCreations.get(state.creations) === state.nodes) return;
-  for (const [key, r] of Object.entries(state.creations)) {
-    if (
-      r.id !== key ||
-      typeof r.active !== "boolean" ||
-      new Set(r.members).size !== r.members.length ||
-      !r.members.includes(r.root) ||
-      !Array.isArray(r.children) ||
-      r.members.some((id) => state.nodes[id]?.creation !== key) ||
-      !state.nodes[r.scope] ||
-      !state.nodes[r.parent]
-    )
-      throw Error("Invalid creation ownership");
-    if (
-      r.kind !== undefined &&
-      (!leafCreation(r) ||
-        state.nodes[r.root]?.type !== r.kind ||
-        r.children.length ||
-        !r.boundary ||
-        typeof r.boundary.anchor !== "string" ||
-        !["before", "after"].includes(r.boundary.side) ||
-        !Number.isSafeInteger(r.acceptedAt))
-    )
-      throw Error("Invalid paragraph creation ownership");
-    validateSourceEdgeHold(state,r);
-    validateDisplayHolds(state,r,validateSourceEdgeHold);
-    validateContainerRecord(state,r);
-    if (
-      r.members.some(
-        (id) => state.nodes[id].creationHidden && state.nodes[id].live,
-      )
-    )
-      throw Error("Hidden creation is live");
-  }
-  if (stable) checkedCreations.set(state.creations, state.nodes);
+  const records = creationRecords(state.creations);
+  const stable = isImmutable(records) && isImmutable(state.nodes);
+  if (stable && checkedCreations.get(records) === state.nodes) return;
+  reviewCreationOwnership(state, records, creationOwnershipReview);
+  if (stable) checkedCreations.set(records, state.nodes);
 }
 
 export { creationGapAfterStart } from "./creation-queries.js";
