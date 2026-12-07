@@ -5,7 +5,7 @@ import {planConversionLayout, conversionDisplayTokens} from "./conversion-displa
 import {executeConversionEffect} from "./conversion-effects.js";
 import {reviewConversionLedger} from "./conversion-ledger-review.js";
 import {validateConversionLanguages} from "./conversion-language-review.js";
-import {conversionBasisIds as basisIds, conversionHasBasis as hasBasis, lookupConversionBases, validateConversionOwners} from "./conversion-bases.js";
+import {retainsOriginalList, originalConversionBases, validateConversionOwners} from "./conversion-bases.js";
 import {assertTextConversionShape, reviewLogicalEnter} from "./conversion-command-shape.js";
 import {conversionStylesJoin} from "./conversion-join-query.js";
 import {
@@ -28,7 +28,6 @@ import { sourceRecordRetired } from "./source-lifecycle.js";
 // presentation changes; the shared document reader supplies effective blocks.
 import {
   scopeProjection,
-  listScopeLeaves,
   projectListScope,
   retainedItemMembers,
   retainedConversionItems,
@@ -55,18 +54,10 @@ const fail = (message) => {
 const ledger = placedConversionLedger;
 // Structural ownership stays with each original conversion. A later style may
 // depend on several originals without combining their marker slots or Undo.
-const retainsListStructure = (state, entry) => Boolean(
-  (entry.active || sectionRetainsGroup(state,entry.listGroup)) &&
-  entry.scope &&
-  !hasBasis(entry) &&
-  state.nodes[entry.scope]?.live &&
-  state.nodes[entry.parent]?.live &&
-  state.nodes[entry.parent].children?.includes(entry.scope));
-
+const retainsListStructure = (state, entry) =>
+  retainsOriginalList(state, entry, group => sectionRetainsGroup(state, group));
 const originalBases = (state, entry) =>
-  hasBasis(entry)
-    ? lookupConversionBases(ledger(state), basisIds(entry))
-    : [entry];
+  originalConversionBases(entry, () => ledger(state));
 export { windowFor, boundaryBefore };
 const contentPort = {
   projection(state, entry) { return conversionProjection(state, entry); },

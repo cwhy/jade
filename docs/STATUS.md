@@ -1,9 +1,28 @@
 # Current draft status — December 7, 2026
 
 Jade remains an experimental prototype toward the agreed behavior and architecture.
-Current draft package: `0.1.0-experiment.types.48`, document codec **65**, wire **71**.
+Current draft package: `0.1.0-experiment.types.86`, document codec **65**, wire **71**.
 This stage does not change the persisted representation, rewrite receipts, merge
 the draft PR or deploy a host application.
+
+## Latest verified checkpoint
+
+Exact installed artifact `verify-PiYZcd` passes 4,960 contracts / 129 roots,
+48 internal checks, strict workspace and installed-consumer types, and five demo
+checks. The focused conversion suite passes 256 checks, including all 83 import
+initialization paths. Package versions are experimental checkpoints, not deployed
+application upgrades.
+
+Conversion capture, admission, retained ownership queries, display planning,
+numbering and owned effects now have checked implementations. Legacy graph readers
+and adapters remain explicit migration boundaries. Retained list eligibility and
+original-owner lookup distinguish stored metadata from projected views and reuse
+readonly state reads. Full persisted-state/command contracts, remaining reducers,
+collaboration, browser and host migration still need work.
+
+The scope entries below record earlier migration slices. Their named artifacts
+are historical evidence, not the current checkpoint; the migration log records
+the subsequent slices in order.
 
 ## Qualified local scope
 

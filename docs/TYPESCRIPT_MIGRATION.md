@@ -1794,3 +1794,20 @@ shape/membership/adjacency/rejection outcomes and unchanged input, plus the expl
 missing-owner rejection. Four compile obligations cover opaque input, resolved
 identities, required structural review and readonly endpoints. Runtime test family
 counts and codec 65 / wire 71 unchanged; broader migration remains open.
+
+## T2 continued — retained list eligibility and original-owner reads
+
+Retained-list eligibility now consumes readonly topology and explicit contribution
+lifecycle fields. It remains a boolean query, not certification of the original
+list grammar. Original-owner lookup distinguishes the requesting projection from
+stored entries, which may have different metadata. It extracts reference IDs once,
+reads the ledger lazily, preserves borrowed identities and avoids repeated parent
+reads. An unused scope helper import is removed.
+
+Exact artifact `verify-PiYZcd` passes 4,960 contracts / 129 roots, 48 internal checks,
+strict workspace/installed-consumer types and five demo checks. Focused checks: 256;
+all 83 initialization paths pass. A temporary comparison matches 1,024 exact
+eligibility/lookup outcomes and callback order; node reads decrease from 198 to 180.
+Five compile obligations cover lifecycle, readonly topology/results, required owner
+identity and distinct view/stored metadata. No runtime test cases added or removed.
+Codec 65 / wire 71 unchanged; broader migration remains open.

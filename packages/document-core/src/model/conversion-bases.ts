@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 import { originScopes } from "./conversion-origin-plan.js";
 import type { ConversionSource } from "./conversion-content.js";
+import type { Contribution } from "../types/contribution.js";
 import type { BlockId } from "../types/text.js";
 
 // Retained read capability. Authored-command shape validation separately enforces
@@ -78,4 +79,44 @@ export function validateConversionOwners<S, C extends OriginalConversionClaim>(
   }
   if (input.origins && originScopes(input).length && !references.length)
     host.fail("Cross-origin style requires original conversion owners");
+}
+
+// Eligibility is a boolean query, not proof of an original group's full grammar.
+export interface RetainedListClaim
+  extends ConversionBasisRead, Pick<Contribution, "active"> {
+  readonly parent: string;
+  readonly scope?: string | null | undefined;
+  readonly listGroup?: string | undefined;
+}
+export interface RetainedListState {
+  readonly nodes: Readonly<
+    Record<
+      string,
+      | { readonly live: boolean; readonly children?: readonly string[] }
+      | undefined
+    >
+  >;
+}
+export function retainsOriginalList(
+  state: RetainedListState,
+  entry: RetainedListClaim,
+  held: (group: string | undefined) => boolean,
+): boolean {
+  if (
+    !(entry.active || held(entry.listGroup)) ||
+    !entry.scope ||
+    conversionHasBasis(entry)
+  )
+    return false;
+  if (!state.nodes[entry.scope]?.live) return false;
+  const parent = state.nodes[entry.parent];
+  return !!(parent?.live && parent.children?.includes(entry.scope));
+}
+// The requesting projection and stored original may carry different metadata.
+export function originalConversionBases<
+  E extends ConversionBasisRead & { readonly id: string },
+  C extends { readonly id: string },
+>(entry: E, read: () => readonly C[]): readonly (E | C | undefined)[] {
+  const ids = conversionBasisIds(entry);
+  return ids.length ? lookupConversionBases(read(), ids) : [entry];
 }
