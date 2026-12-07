@@ -869,3 +869,21 @@ target/grammar/contribution/activity/rejection results and records. Five compile
 obligations cover missing parent/creator/owner and invalid mutation access. No runtime
 cases were added or removed. Full join projection, retained conversion and session
 migration remain open; codec 65 / wire 71 unchanged, draft only and undeployed.
+
+## T2 continued — literal code paste planning
+
+Code paste eligibility, automatic language batching and result preservation have a
+checked planner. The batch tuple requires language before text; no-op replacement
+cannot create a language-only action. Literal/strict flags are required at the
+replacement port. Supported new language choices are bounded, while legacy local
+marks are explicitly opaque and forwarded unchanged. Replacement result metadata
+is preserved generically; this does not claim the complete replacement command model.
+The JS adapter supplies operation envelopes and the existing replacement/apply paths.
+
+Exact artifact `verify-NwIFWi` passes 4,960 contracts / 129 roots, 48 internal checks,
+strict workspace/installed-consumer types and five demo checks. The focused run
+passes 89 checks (import regression: 39 paths). A probe matches 480 exact paste,
+language, selection, state, Undo and rejection outcomes. Four new compile obligations
+reject unsupported language, reversed batch order, nonliteral settings and no-op
+batch payloads. No runtime cases were added or removed. Full replacement and
+retained/session migration remain open; codec 65 / wire 71 unchanged, draft only.
