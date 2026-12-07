@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { mediaContentShape } from "./media.js";
 import { pasteCellContent } from "./cell-paste-content.js";
 import { validateGridFragment } from "../grid-fragment.js";
 import { createReplica } from "../text/pieces.js";
@@ -23,15 +24,14 @@ import {
 const same = (a: unknown, b: unknown) =>
   JSON.stringify(a) === JSON.stringify(b);
 const clone = <T>(value: T): T => structuredClone(value);
-function sameWitness<S extends CellState, P>(
+function sameWitness<P>(
   a: CellWitness<P>,
   b: CellWitness<P>,
   completionOwner: string | undefined,
-  mediaShape: CellPorts<S, P>["mediaShape"],
 ): boolean {
   const shape = (node: CellWitness<P>["nodes"][number]) =>
     completionOwner && node.createdBy === completionOwner
-      ? mediaShape(node)
+      ? mediaContentShape(node)
       : node;
   return same(
     { ...a, nodes: a.nodes.map(shape) },
@@ -111,7 +111,6 @@ export function executeCellClear<S extends CellState, P>(
         cellWitness(state, cells, ports.presentation),
         intent.expected,
         intent.completionOwner,
-        ports.mediaShape,
       )
     )
       throw fail(

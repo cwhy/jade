@@ -323,6 +323,36 @@ including pending-image completion before Undo, nested lists/code, v1/v2 styles,
 repeated Undo/Redo and retained metadata. Full package evidence is in STATUS.md.
 Codec 65 and wire 71 remain unchanged. Complete command/session contracts remain open.
 
+## T2 — retained image lifecycle and commands (December 7, partial)
+
+Types.12 checks image insertion/completion/deletion, presence restoration, pending
+upload fencing, state validation, fragment initialization and content witness
+normalization. Public command variants separate durable completion from user
+presence operations. Insertion admission returns a location; completion/deletion
+admission returns an existing image. Presence commands require an insertion boundary.
+The internal write capability permits only nodes and pending-media records.
+
+Retained image metadata and the pending ledger are shared with cell replacement.
+The ledger correctly allows null for a deleted slot; a live slot needs a string
+generation. Consistency between those collections stays a runtime invariant.
+Normalized clipboard images remain a separate concept from retained images.
+The cell path now calls checked media helpers directly, removing two adapter ports.
+Image dimension validation is shared by insertion and completion. The previous
+media.js is a re-export bridge, not a second implementation.
+
+Ten new invalid-construction cases are compiler obligations: incomplete completion,
+retired completion generations, unsupported MIME variants, missing restoration
+boundaries, mixed command fields, container-shaped images, incorrect collection
+writes, mutable read state and mismatched admission results. No permanent runtime
+tests were added or removed. The 322 existing focused media/ownership/paste checks
+pass. A one-time 120-schedule / 780-comparison probe matches prior saved state,
+inverses and content shapes exactly through insert/delete/Undo/Redo, completion,
+fencing and before/after boundaries. Full package evidence is in STATUS.md.
+
+Codec 65 / wire 71 are unchanged. Source/flow projection adapters, the command-wide
+hidden-content guard, other retained/conversion reducers and the session SDK remain
+open. Host upload authorization and durability proof remain the app's responsibility.
+
 ## Remaining stages and exit gates
 
 All stages are implementation-owned and remain open until their evidence passes.

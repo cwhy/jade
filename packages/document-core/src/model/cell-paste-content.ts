@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { initializeFragmentMedia } from "./media.js";
 import { createReplica, internAtoms } from "../text/pieces.js";
 import type { BlockId, ReplicaId, CharacterId } from "../types/text.js";
 import type { RichContent, GridFragment, CellStyle } from "../types/content.js";
@@ -20,7 +21,7 @@ export function pasteCellContent<S extends CellState, P>(
   table: BlockId,
   action: string,
   { write, remember, fail }: CellHost,
-  ports: Pick<CellPorts<S, P>, "initializeMedia" | "format">,
+  ports: Pick<CellPorts<S, P>, "format">,
 ): readonly TableFormatActive[] {
   const content = fragment.rows.flat(),
     styleInverses: TableFormatActive[] = [];
@@ -43,7 +44,7 @@ export function pasteCellContent<S extends CellState, P>(
             ? { displayWidth: b.displayWidth }
             : {}),
         };
-        ports.initializeMedia(image, b, action, write);
+        initializeFragmentMedia(image, b, action, write);
         n = image;
         break;
       }

@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 import { cellPresentationWitness } from "./source-lifecycle.js";
 import { executeTableFormat } from "./table-format.js";
-import { initializeFragmentMedia, mediaContentShape } from "./media.js";
 import { validateGridAssets } from "../grid-fragment.js";
 import { resolveCellRange } from "../selection/grid.js";
 import { isImmutable } from "./immutable.js";
@@ -15,8 +14,6 @@ const ports = {
   presentation: cellPresentationWitness,
   resolveRange: resolveCellRange,
   validateAssets: validateGridAssets,
-  mediaShape: mediaContentShape,
-  initializeMedia: initializeFragmentMedia,
   format: executeTableFormat,
   hasPendingCreatedBy: (state, action) =>
     Object.keys(state.pendingMedia || {}).some(

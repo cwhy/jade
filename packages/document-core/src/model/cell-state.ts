@@ -7,10 +7,11 @@ import type {
   Replica,
   BackingRun,
 } from "../types/text.js";
+import type { PendingImage, RetainedImageFields } from "../types/media.js";
 import type { FormatStore, FormatCell } from "../types/formatting.js";
 import type { FormatNode, TableFormatActive } from "./table-format-model.js";
 import type { CellSelection } from "../types/selection.js";
-import type { GridFragment, ImageContent } from "../types/content.js";
+import type { GridFragment } from "../types/content.js";
 import type {
   ClearCellsCommand,
   PasteCellsCommand,
@@ -26,15 +27,7 @@ type Owned<N extends FormatNode> = N & {
 } & (N extends { type: "cell" }
     ? { readonly clearOwner?: string }
     : N extends { type: "image" }
-      ? {
-          readonly asset?: string;
-          readonly alt?: string;
-          readonly width?: number;
-          readonly height?: number;
-          readonly displayWidth?: number;
-          readonly mediaSlot?: string;
-          readonly imageOwner?: string;
-        }
+      ? RetainedImageFields
       : N extends { type: "ordered_list" }
         ? { readonly order?: number }
         : N extends { type: "paragraph" | "code" | "text_field" }
@@ -49,7 +42,7 @@ export interface CellJoin {
 }
 export interface CellMaps {
   runs: Record<string, BackingRun>;
-  pendingMedia: Record<string, { readonly generation: string }>;
+  pendingMedia: Record<string, PendingImage>;
   nodes: Record<string, CellNode>;
   replicas: Record<string, Replica>;
   boundaries: Record<string, TableBoundary>;
@@ -124,13 +117,6 @@ export interface CellPorts<S extends CellState, P> {
   presentation(state: S, cells: readonly BlockId[]): P | null;
   resolveRange(state: S, range: CellSelection): CellSelection;
   validateAssets(state: S, fragment: GridFragment): void;
-  mediaShape(node: ContentWitnessNode): ContentWitnessNode;
-  initializeMedia(
-    node: MutableCellImage,
-    block: ImageContent,
-    action: string,
-    write: CellHost["write"],
-  ): void;
   format(
     state: S,
     command: import("../types/table-appearance.js").FormatTableCommand,

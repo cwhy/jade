@@ -1,18 +1,25 @@
-# Current draft status — December 6, 2026
+# Current draft status — December 7, 2026
 
 Jade remains an experimental prototype toward the agreed behavior and architecture.
-Current draft package: `0.1.0-experiment.types.11`, document codec **65**, wire **71**.
+Current draft package: `0.1.0-experiment.types.12`, document codec **65**, wire **71**.
 This stage does not change the persisted representation, rewrite receipts, merge
 the draft PR or deploy a host application.
 
 ## Qualified local scope
+
+- Image insertion/completion/deletion and presence restoration now have checked
+  command variants and implementations, including upload-generation fencing,
+  retained-state validation and paste helpers. The sparse pending ledger shares
+  its string-or-null generation type with cell replacement. Two cell-media
+  adapter ports and duplicated image metadata/dimension validation are removed.
+  Cross-collection liveness and untrusted descriptors still require runtime checks.
 
 - Cell content witnesses/snapshots, clear/paste admission, retirement/restoration
   and rich-cell construction now have checked TypeScript implementations.
   Review witnesses cannot stand in for retained snapshots. Undo batches require
   a content restoration command, and writable collection ports preserve value
   types. Normalized clipboard variants remain distinct from retained nodes.
-  Media/source adapters and the full-command hidden-content guard remain JS.
+  Source/flow adapters and the full-command hidden-content guard remain JS.
 
 - Strict TypeScript: protocol, core fragment normalization/rendering, shared marks,
   backing text pieces, character identities/spans, ownership indexing and
@@ -32,18 +39,17 @@ the draft PR or deploy a host application.
 - A shallow-frozen root no longer permits stale ownership-index caching. Only
   Jade's transitive immutability certificate authorizes that cache. The preserved
   regression first failed and now passes.
-- Exact installed package run `verify-sTvrEw`: **4,960 contracts / 129 roots**, **46
+- Exact installed package run `verify-fbxFcK`: **4,960 contracts / 129 roots**, **46
   internal checks**, strict workspace and installed-consumer type checks. The existing 500-round point-map oracle and 40,000-character interning check pass.
   A separate 500-schedule comparison retained byte-identical formatting JSON against types.2.
   Rich-grid JSON/HTML/text also match types.3 across 300 generated schedules.
-  All five static-demo checks pass after a fresh site build. The 135 existing
-  focused clear/paste/style/expansion/media checks pass. A one-time 120-schedule /
-  720-comparison probe retained byte-identical state, inverse and witness JSON
-  against the previous JS lifecycle, including pending-image completion before
-  Undo, rich lists/code, v1/v2 styles and retained metadata. Ten new invalid-shape
-  obligations use compiler checks; no runtime tests or behavior assertions were
-  added or removed. Existing concurrency and untrusted-input checks remain.
-  CI evidence belongs to the exact PR head.
+  All five static-demo checks pass after a fresh site build. The 322 existing
+  focused media/ownership/paste checks pass. A one-time 120-schedule /
+  780-comparison probe retained byte-identical state, inverse and content-shape
+  JSON through image insert/delete/Undo/Redo, upload fencing/completion and
+  before/after boundaries. Ten new invalid-shape obligations use compiler checks;
+  no runtime tests or behavior assertions were added or removed. Existing
+  concurrency and untrusted-input checks remain. CI evidence belongs to the exact PR head.
 
 See [TypeScript stages and boundaries](TYPESCRIPT_MIGRATION.md). Same-container
 rich text/image movement and insertion behavior remain covered by the existing

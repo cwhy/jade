@@ -73,3 +73,15 @@ export type {
   TableStylePatch,
   FormatTableCommand,
 } from "./table-appearance.js";
+
+export type {
+  ImageMime,
+  ImageInsert,
+  ImageComplete,
+  ImageDelete,
+  ImagePresence,
+  MediaCommand,
+  MediaIntent,
+  MediaInverse,
+  PendingImage,
+} from "./media.js";
