@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
-import type { BlockId } from "../types/text.js";
+import type { Atom, BlockId } from "../types/text.js";
 import type {
+  DisplayToken,
   DisplayGroup,
   DisplayBoundary,
   DocumentViewNode,
@@ -106,4 +107,28 @@ export function projectConversionEffects<
       members: new Set(ids.map((id) => owner.get(id))),
     };
   });
+}
+
+export interface ConversionTokenPort {
+  kind(block: BlockId): DisplayGroup["type"];
+  text(block: BlockId): readonly Atom[];
+}
+export function conversionDisplayTokens(
+  group: DisplayGroup,
+  host: ConversionTokenPort,
+): readonly DisplayToken[] {
+  if (group.type !== "paragraph" && group.type !== "code") return [];
+  const tokens: DisplayToken[] = [];
+  for (const [index, id] of group.blocks.entries()) {
+    if (index) {
+      const boundary = group.boundaries[index - 1];
+      if (!boundary) throw Error("Missing displayed text boundary");
+      if (!boundary.hidden)
+        tokens.push({ ...boundary, char: "\n", marks: [], boundary: true });
+    }
+    const kind = host.kind(id);
+    if (kind === "paragraph" || kind === "code")
+      for (const atom of host.text(id)) tokens.push({ ...atom, source: id });
+  }
+  return tokens;
 }

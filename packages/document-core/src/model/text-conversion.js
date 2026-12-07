@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 import {planScopedConversionGroups} from "./conversion-list-groups.js";
 import {captureTextConversion, captureScopedConversion} from "./conversion-capture-plan.js";
-import {planConversionDisplay, projectConversionEffects} from "./conversion-display-plan.js";
+import {planConversionDisplay, projectConversionEffects, conversionDisplayTokens} from "./conversion-display-plan.js";
 import {executeConversionEffect} from "./conversion-effects.js";
 import {reviewConversionLedger} from "./conversion-ledger-review.js";
 import {validateConversionLanguages} from "./conversion-language-review.js";
@@ -229,24 +229,10 @@ export function conversionLayout(state, parent) {
   return projectDisplayJoins(state, parent, result);
 }
 export function conversionTokens(state, group) {
-  if (!["paragraph", "code"].includes(group.type)) return [];
-  const tokens = [];
-  for (const [i, id] of group.blocks.entries()) {
-    if (i && !group.boundaries[i - 1]?.hidden)
-      tokens.push({
-        ...group.boundaries[i - 1],
-        char: "\n",
-        marks: [],
-        boundary: true,
-      });
-    if (["paragraph", "code"].includes(state.nodes[id].type))
-      for (const atom of text(state, id))
-        tokens.push({
-          ...atom,
-          source: id,
-        });
-  }
-  return tokens;
+  return conversionDisplayTokens(group, {
+    kind: id => state.nodes[id].type,
+    text: id => text(state, id),
+  });
 }
 export function conversionView(state, parent) {
   return conversionLayout(state, parent).map((group) => {

@@ -1618,3 +1618,20 @@ fall 4,288 to 2,048; ledger reads fall 1,120 to 720. Four compile obligations co
 original scope/group, owner identities, required numbering and readonly members.
 Runtime case counts and codec 65 / wire 71 unchanged. Full display coordinator,
 session/app migration and final qualification remain open; no deployment.
+
+## T2 continued — typed displayed text tokens
+
+The existing display plan now assembles typed character and separator tokens.
+Physical characters retain their source and character identities; synthetic
+newlines carry boundary identities and cannot be treated as owned characters.
+Hidden separators, metadata, ordering and non-text groups preserve valid behavior.
+A malformed projected group missing its required boundary now rejects explicitly
+instead of emitting a newline without a usable boundary identity.
+
+Exact artifact `verify-UbZOA2` passes 4,960 contracts / 129 roots, 48 internal checks,
+strict workspace/installed-consumer types and five demo checks. Focused checks: 332;
+import initialization remains 81 paths. A temporary comparison matches 1,024 exact
+valid outcomes and checks the explicit missing-boundary rejection. Four compile
+obligations cover newline-only separators, character identities, source block
+identities and readonly output. Runtime test counts, codec 65 and wire 71 remain
+unchanged. Full display coordinator/session/app migration remains open; no deployment.

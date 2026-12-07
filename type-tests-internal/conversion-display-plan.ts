@@ -19,3 +19,16 @@ projectConversionEffects([effect],new Map(),()=>[replica]);
 const projected=projectConversionEffects([effect],new Map<BlockId,BlockId>(),()=>[block]);
 // @ts-expect-error Projected membership is a readonly view, not mutable retained state.
 projected[0]!.rawMembers.add(block);
+import type {DisplayToken} from '../packages/document-core/src/types/read-view.js';
+import type {ConversionTokenPort} from '../packages/document-core/src/model/conversion-display-plan.js';
+import {conversionDisplayTokens} from '../packages/document-core/src/model/conversion-display-plan.js';
+// @ts-expect-error Projected separators are newline tokens, not arbitrary text.
+const separator:DisplayToken={boundary:true,id:'cut:x',right:block,char:'x',marks:[]};
+// @ts-expect-error A physical character must carry a character identity.
+const character:DisplayToken={id:'cut:x',char:'\n',marks:[]};
+// @ts-expect-error Stored atom reads cannot supply replica identities as characters.
+const tokenPort:ConversionTokenPort={kind:()=> 'code',text:()=>[{id:replica,char:'x',marks:[]}]};
+declare const group:import('../packages/document-core/src/types/read-view.js').DisplayGroup;
+// @ts-expect-error Display text is not a mutable source array.
+conversionDisplayTokens(group,tokenPort).push(character);
+void [separator,character];
