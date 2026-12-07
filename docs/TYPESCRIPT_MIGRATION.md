@@ -1376,3 +1376,22 @@ input remains unchanged. Four compile obligations protect block/owner identity,
 required retirement checks and readonly topology. Runtime cases and codec 65 /
 wire 71 unchanged. Complete conversion/effect/session migration remains open;
 this checkpoint is not merged, deployed or published.
+
+## T2 continued — typed remembered-language ownership
+
+The existing language-owner module now also owns checked extent matching and
+remembered-language lookup. Native block records and conversion contributions use
+distinct identity shapes; only conversion records read retained membership. The
+lookup walks the ledger backwards without copying it and caches resolved extents
+within that one read. Released candidate extents are still skipped, while errors
+from a resolved owner's extent still propagate. Whole/subset membership and native
+code-family fallback retain the previous semantics; no language history is cloned.
+
+Exact artifact `verify-53Yq4k` passes 4,960 contracts / 129 roots, 48 internal checks,
+strict workspace/installed-consumer types and five demo checks. Focused checks: 185;
+import initialization remains 73 paths. A temporary probe matches 3,360 exact extent,
+owner, native fallback and error outcomes; membership reads decrease 2,240 to 2,148
+in that synthetic workload. Four compile obligations protect identity shapes,
+source-block use, membership authority and nullable remembered results. Runtime
+case counts and codec 65 / wire 71 unchanged. Full conversion admission/effects,
+session and app migration remain open. No merge, deployment or publication.

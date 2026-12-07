@@ -9,7 +9,7 @@ import {
 } from "./source-edge-query.js";
 import {captureListCode, validateListCode} from "./list-conversion-plan.js";
 import {conversionMembers, conversionFormattingLoss, reviewConversionContent} from "./conversion-content.js";
-import {resolveLanguageOwner} from "./language-owner.js";
+import {resolveLanguageOwner, matchesLanguageExtent, rememberedCodeLanguage} from "./language-owner.js";
 export {sourceWindowMembers as members} from "./source-edge-query.js";
 import {projectDisplaySlots} from './display-slot.js';
 import {sectionRetainsGroup,projectSectionMoves} from "./section-placement.js";
@@ -899,44 +899,17 @@ const languageOwnerPort = {
 };
 export const languageOwner = (state, record) =>
   resolveLanguageOwner(state, record, languageOwnerPort);
+const languageMemoryPort = {
+  ledger(state) { return ledger(state); },
+  members(state, entry) { return contributionMembers(state, entry); },
+  owner(state, entry) { return languageOwner(state, entry); },
+  family(state, block) { return familyFor(state, block); },
+};
 function sameLanguageExtent(state, owner, ids, subset = false) {
-  let source;
-  if (owner.kind === "textConvert") source = contributionMembers(state, owner);
-  else {
-    const family = familyFor(state, owner.id);
-    source = family?.source === owner.id ? family.layout.blocks : [owner.id];
-  }
-  return subset
-    ? ids.every((id) => source.includes(id))
-    : source.length === ids.length && source.every((id) => ids.includes(id));
+  return matchesLanguageExtent(state, owner, ids, languageMemoryPort, subset);
 }
 function rememberedLanguageSource(state, parent, blocks, subset = false) {
-  for (const entry of [...ledger(state)].reverse()) {
-    if (entry.target !== "code" || entry.parent !== parent) continue;
-    // An undone, released exterior fence no longer describes this whole block.
-    let matches;
-    try {
-      matches = sameLanguageExtent(state, entry, blocks, subset);
-    } catch {
-      continue;
-    }
-    if (!matches) continue;
-    const owner = languageOwner(state, entry);
-    if (sameLanguageExtent(state, owner, blocks, subset))
-      return {
-        kind: owner.kind === "textConvert" ? "conversion" : "block",
-        id: owner.id,
-      };
-  }
-  const native = state.nodes[blocks[0]],
-    family = native && familyFor(state, native.id),
-    owner = family?.textType === "code" ? state.nodes[family.source] : native;
-  if (
-    owner?.type === "code" &&
-    sameLanguageExtent(state, owner, blocks, subset)
-  )
-    return { kind: "block", id: owner.id };
-  return null;
+  return rememberedCodeLanguage(state, parent, blocks, languageMemoryPort, subset);
 }
 
 function rememberedLanguageOrigins(
