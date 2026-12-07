@@ -764,6 +764,21 @@ removed. The focused run passes 312 adjacent/source/section/code checks plus the
 import regression (31 paths). A probe matches 216 exact insertion/reuse/rejection
 plans across ordinary and converted rich items, including table cells.
 
+## T2 continued — adjacent paragraph/code birth
+
+Adjacent leaf creation now has a checked reducer and an initial-birth contract:
+one block member, no children, empty initial text/source inverses, active content
+projection and no existing dependency holds. The command family shares its witness
+contract with planning; code insertion owns an after position. Node/replica writes
+are typed, while narrow register/attach/revive ports delegate full retained creation
+reconciliation and container admission to the existing legacy implementation.
+
+Source/display hold capture and source-fence resolution use their checked modules
+directly. The retained boundary and record order are preserved. Five birth/command/
+port obligations use compile checks; no runtime cases were added or removed. The
+focused run passes 312 behavioral checks plus the import regression (33 paths).
+A probe matches 218 exact paragraph/code birth, Undo/Redo and rejection outcomes.
+
 ## Remaining stages and exit gates
 
 All stages are implementation-owned and remain open until their evidence passes.

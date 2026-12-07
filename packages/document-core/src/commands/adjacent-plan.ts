@@ -14,14 +14,8 @@ import type {
 } from "../types/document.js";
 import type { StableGap, TextSelection } from "../types/selection.js";
 import type { CaretCommandPlan } from "../types/table-commands.js";
-export type AdjacentParagraphIntent = {
-  readonly kind: "insertAdjacentParagraph";
-  readonly block: BlockId;
-  readonly side: SourceSide;
-} & (
-  | { readonly sourceEdge?: never; readonly containerEdge?: never }
-  | { readonly sourceEdge: SourceEdge; readonly containerEdge?: ContainerEdge }
-);
+import type { AdjacentParagraphIntent } from "../model/adjacent-creation-state.js";
+export type { AdjacentParagraphIntent } from "../model/adjacent-creation-state.js";
 export interface AdjacentReadView extends DocumentReadView {
   parent(
     id: BlockId,
