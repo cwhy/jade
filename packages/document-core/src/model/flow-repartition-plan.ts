@@ -30,7 +30,7 @@ export interface FlowRepartitionPlan {
   }[];
   readonly activeBlocks: ReadonlyMap<string, BlockId>;
 }
-// Compute all text ranges before the caller publishes any structural changes.
+// Compute the text ranges together for the next repartition.
 // Marker updates use the same cut/block association as the text partition.
 export function planFlowRepartition(
   family: PartitionFamily,

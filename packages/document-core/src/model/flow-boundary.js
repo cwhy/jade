@@ -8,6 +8,7 @@ import { reviewFlowPlacement } from "./flow-placement-review.js";
 // placement. Public commands still enter through semantic admission.
 import { concatPieces } from "../text/pieces.js";
 import { planFlowRepartition } from "./flow-repartition-plan.js";
+import { planFlowSeparation } from "./flow-separation-plan.js";
 import { compareErasedBoundaries } from "./boundaries.js";
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const isList = (n) => ["ordered_list", "bullet_list"].includes(n?.type);
@@ -69,89 +70,33 @@ export function executeFlowBoundary(state, intent, action, host, ordinary) {
     ) {
       // Cross-region removal may retire only the paragraph and optional wrapper
       // created by this cut. It cannot erase an intervening leaf or foreign item.
-      const i = oldLayout.blocks.indexOf(cut.block),
-        left = oldLayout.blocks[i - 1],
-        right = cut.block,
-        owner = parent(right),
-        wrapper = owner?.type === "list_item" ? owner : null,
-        container = wrapper && parent(wrapper.id),
-        plainRight = ["doc", "cell"].includes(owner?.type);
-      const leaves = [];
-      function walk(id) {
-        const n = node(id);
-        if (n.text || n.type === "image") leaves.push(id);
-        for (const c of n.children || []) walk(c);
-      }
-      walk(state.root);
-      const scope = (id) => {
-        let n = node(id);
-        while (n && !["doc", "cell"].includes(n.type)) n = parent(n.id);
-        return n?.id;
-      };
-      const ownedWrapper =
-        wrapper &&
-        wrapper.id === cut.wrapper &&
-        same(wrapper.children, [right]) &&
-        isList(container) &&
-        container.children.length > 1;
-      const leftOwner = parent(left),
-        leftContainer = leftOwner && parent(leftOwner.id),
-        ownedLeft =
-          leftOwner?.id === cut.wrapper &&
-          same(leftOwner.children, [left]) &&
-          isList(leftContainer) &&
-          leftContainer.children.length > 1 &&
-          wrapper?.children[0] === right;
-
-      if (
-        i < 1 ||
-        !(plainRight || ownedWrapper || ownedLeft) ||
-        leaves[leaves.indexOf(right) - 1] !== left ||
-        scope(left) !== scope(right)
-      )
-        throw fail(
-          "Cross-region Undo would remove intervening content or a foreign wrapper",
-        );
-      const hostNode = ownedLeft
-          ? leftContainer
-          : plainRight
-            ? owner
-            : container,
-        unit = ownedLeft ? leftOwner.id : plainRight ? right : wrapper.id,
-        at = hostNode.children.indexOf(unit);
+      const separation = planFlowSeparation(oldLayout.blocks, cut, {
+        root: state.root, node, parent, fail,
+      });
+      const { host: hostNode, unit, after, before, neighbours } = separation;
       cut.separatedPlacement = {
         parent: hostNode.id,
-        after: hostNode.children[at - 1] ?? null,
-        before: hostNode.children[at + 1] ?? null,
-        neighbours: storeNeighbours(
-          state,
-          {
-            preceding: hostNode.children.slice(0, at),
-            following: hostNode.children.slice(at + 1),
-          },
-          write,
-        ),
-        ...(ownedLeft
+        after,
+        before,
+        neighbours: storeNeighbours(state, neighbours, write),
+        ...(separation.kind === "left-wrapper"
           ? {
-              wrapper: structuredClone(leftOwner),
+              wrapper: structuredClone(separation.leftOwner),
               retirement: action,
               side: "left",
-              left,
-              home: wrapper.id,
+              left: separation.left,
+              home: separation.wrapper.id,
             }
-          : ownedWrapper
-            ? { wrapper: structuredClone(wrapper), retirement: action }
+          : separation.kind === "right-wrapper"
+            ? { wrapper: structuredClone(separation.wrapper), retirement: action }
             : {}),
       };
-      setChildren(
-        hostNode.id,
-        hostNode.children.filter((id) => id !== unit),
-      );
-      if (ownedWrapper)
-        set(wrapper.id, { live: false, children: [], retiredBy: action });
-      if (ownedLeft) {
-        set(leftOwner.id, { live: false, children: [], retiredBy: action });
-        setChildren(wrapper.id, [left, ...wrapper.children.slice(1)]);
+      setChildren(hostNode.id, hostNode.children.filter(id => id !== unit));
+      if (separation.kind === "right-wrapper")
+        set(separation.wrapper.id, { live: false, children: [], retiredBy: action });
+      if (separation.kind === "left-wrapper") {
+        set(separation.leftOwner.id, { live: false, children: [], retiredBy: action });
+        setChildren(separation.wrapper.id, [separation.left, ...separation.wrapper.children.slice(1)]);
       }
       placementOverride = true;
     } else if (intent.active && cut.separatedPlacement) {

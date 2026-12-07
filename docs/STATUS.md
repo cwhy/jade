@@ -1,16 +1,16 @@
 # Current draft status — December 7, 2026
 
 Jade remains an experimental prototype toward the agreed behavior and architecture.
-Current draft package: `0.1.0-experiment.types.100`, document codec **65**, wire **71**.
+Current draft package: `0.1.0-experiment.types.101`, document codec **65**, wire **71**.
 This stage does not change the persisted representation, rewrite receipts, merge
 the draft PR or deploy a host application.
 
 ## Latest verified checkpoint
 
-Exact installed artifact `verify-ZFHM53` passes 4,950 contracts / 129 roots,
+Exact installed artifact `verify-pcClQH` passes 4,950 contracts / 129 roots,
 48 internal checks, strict workspace and installed-consumer types, and five demo
-checks. All 99 import initialization paths pass; 118 focused checks and 2,520
-repartition-plan comparisons preserve the prior behavior. Seven corruption
+checks. All 100 import initialization paths pass; 118 focused checks and 649
+Undo separation-plan comparisons preserve the prior behavior. Seven corruption
 cases share one isolated matrix fixture, keeping all assertions; an additional
 assertion rejects an empty array used as a wrapper ownership map. Package versions are experimental checkpoints, not deployed
 application upgrades.
@@ -29,6 +29,9 @@ the subsequent slices in order.
 
 ## Qualified local scope
 
+- Cross-region Undo placement is planned as one of three typed cases: paragraph,
+  owned right wrapper or owned left wrapper. Required owners and witnesses travel
+  together; consumers cannot mix optional fields from incompatible cases.
 - Text repartitioning has one typed nonempty plan for blocks, text-piece segments
   and marker associations. A shared cut/block map replaces repeated marker
   searches; the execution adapter consumes the same plan for all these effects.

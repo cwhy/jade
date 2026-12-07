@@ -2084,3 +2084,23 @@ pass. Exact installed artifact `verify-ZFHM53` passes 4,950 contracts / 129 root
 initialization paths and five demo checks. Codec 65 / wire 71 and valid stored
 representation remain unchanged. Structural publication and separation/restore
 branches are still legacy execution boundaries.
+
+
+## types.101 — explicit Undo separation plans
+
+Cross-region separation now has a pure typed preflight selecting paragraph,
+owned right-wrapper or owned left-wrapper placement. Each case carries its
+required host/owner identities and neighbor witnesses. The legacy executor
+consumes that discriminant instead of combining overlapping booleans, preserving
+its saved placement and node update order. Shared topology, retained-cut and
+neighbor types are reused. Four compile obligations prevent incompatible owners
+and retargeting. The repartition helper comment is narrowed to its actual scope
+rather than implying it precedes every structural update in the transaction.
+
+A temporary comparison preserves 649 exact plans/errors: 1 plain paragraph, 84
+left-wrapper, 168 right-wrapper and 396 rejected placements. The 118 focused
+checks pass. Exact installed artifact `verify-pcClQH` passes 4,950 contracts /
+129 roots, 48 internal checks, strict workspace/installed-consumer types, all
+100 initialization paths and five demo checks. Codec 65 / wire 71 and valid
+stored representation remain unchanged. Restoration and final structural
+publication still need migration.
