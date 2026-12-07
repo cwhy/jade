@@ -17,7 +17,9 @@ export interface CreationFamily {
   readonly id: string;
   readonly kind?: string;
   readonly source: BlockId;
-  readonly cuts: Readonly<Record<string, { readonly block: BlockId }>>;
+  readonly cuts: Readonly<
+    Record<string, { readonly id: string; readonly block: BlockId }>
+  >;
   readonly layout: {
     readonly blocks: readonly BlockId[];
     readonly parentItems?: readonly BlockId[];

@@ -635,6 +635,28 @@ parent ownership and restoration outcomes, including mixed grammar rejection,
 retired members, independent descendants and no-op identity. Codec 65 and wire 71
 are unchanged.
 
+## T2 continued — paragraph exit commands and structural inverses
+
+Paragraph-exit planning and continuation execution now have canonical checked
+implementations. Owned exits require a creation identity and scope-aware planning;
+baseline exits cannot fabricate that identity or accidentally use the owned mode.
+The plan is a nonempty batch of existing structural commands. Continuation Undo
+contains only structural, boundary-hold and numbering inverses. Its execution port
+cannot admit unrelated text or media commands.
+
+The full structural preflight remains before acquiring a boundary hold; the second
+plan still sees materialization from that hold. This is intentional validation order,
+not removable duplicate work. Temporary tree projection preserves source state.
+The same tree command and inverse types serve both planner and execution ports;
+list cuts now explicitly carry their retained identity in the creation capability.
+
+Four construction/mode/port obligations use compile checks. No runtime cases were
+added or removed. The existing import regression already covers the paragraph-exit
+entry point. The 346 focused checks pass, and a one-time probe matches 1,512 exact
+plans, state changes, inverse payloads, command order and rejection outcomes across
+document/cell/nested-item, numbered/bullet, owned/baseline and following-item cases.
+Codec 65 and wire 71 are unchanged; full creation lifecycle and dispatch remain open.
+
 ## Remaining stages and exit gates
 
 All stages are implementation-owned and remain open until their evidence passes.

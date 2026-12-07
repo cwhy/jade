@@ -1,11 +1,17 @@
 # Current draft status — December 7, 2026
 
 Jade remains an experimental prototype toward the agreed behavior and architecture.
-Current draft package: `0.1.0-experiment.types.25`, document codec **65**, wire **71**.
+Current draft package: `0.1.0-experiment.types.26`, document codec **65**, wire **71**.
 This stage does not change the persisted representation, rewrite receipts, merge
 the draft PR or deploy a host application.
 
 ## Qualified local scope
+
+- Paragraph-exit planning and continuation execution are checked. Owned and
+  baseline exits have distinct command/mode contracts. Plans are nonempty batches
+  of structural commands; Undo and the execution port admit only structural,
+  boundary-hold and numbering operations. Full structural preflight remains before
+  acquiring holds, with placement replanned after materialization.
 
 - Creation extent, paragraph ownership, retained-parent lookup and wrapper
   restoration are checked queries. They follow source/cut lineage and use narrow
@@ -123,15 +129,16 @@ the draft PR or deploy a host application.
 - A shallow-frozen root no longer permits stale ownership-index caching. Only
   Jade's transitive immutability certificate authorizes that cache. The preserved
   regression first failed and now passes.
-- Exact installed package run `verify-2v1kJ2`: **4,960 contracts / 129 roots**, **48
+- Exact installed package run `verify-ExkIYF`: **4,960 contracts / 129 roots**, **48
   internal checks**, strict workspace and installed-consumer type checks. The existing 500-round point-map oracle and 40,000-character interning check pass.
   A separate 500-schedule comparison retained byte-identical formatting JSON against types.2.
   Rich-grid JSON/HTML/text also match types.3 across 300 generated schedules.
-  All five static-demo checks pass after a fresh site build. The 295 focused
-  extent, creation, movement and independent-insertion checks pass. A one-time
-  probe matches 6,408 exact extent/parent/restoration outcomes. Four type obligations
-  cover construction, readonly access and narrowing; no runtime cases were added
-  or removed. The existing import regression covers eighteen entry points.
+  All five static-demo checks pass after a fresh site build. The 346 focused
+  list, source-fence, code and independent-insertion checks pass. A one-time probe
+  matches 1,512 exact exit plan/state/inverse/command-order/rejection outcomes.
+  Four type obligations cover construction, modes and execution ports; no runtime
+  cases were added or removed. The existing import regression covers eighteen
+  entry points, including paragraph exit.
   The report derives checked-core inventory from installed package sources.
   CI evidence belongs to exact PR heads.
 
