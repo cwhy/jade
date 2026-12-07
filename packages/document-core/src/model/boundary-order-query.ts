@@ -78,3 +78,18 @@ export function compareErasedBoundaries(
   }
   return order;
 }
+
+// Resolve retained ordinals only at the read boundary; callers receive marker IDs.
+export function erasureCuts(
+  state: ErasureRead & { readonly boundaryOrder: readonly string[] },
+  key: string,
+): readonly (readonly [marker: string, offset: number])[] {
+  const entry = state.erasures[key];
+  if (!entry) return [];
+  return members(state, entry).map(([ordinal, offset]) => {
+    const marker = state.boundaryOrder[ordinal];
+    if (marker === undefined)
+      throw Error("Erasure marker identity is unavailable");
+    return [marker, offset] as const;
+  });
+}

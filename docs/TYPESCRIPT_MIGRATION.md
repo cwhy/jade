@@ -2344,3 +2344,19 @@ Exact installed artifact `verify-KH5jNg` passes **4,951** contracts / 129 roots
 types, 112 initialization paths and five demo checks. Codec 65 / wire 71 and valid
 stored data remain unchanged. Ordinary-list orchestration and the remaining
 engine/host migration are still open.
+
+
+## types.114 — complete boundary helper migration
+
+Erasure membership resolves to readonly marker/offset tuples. Clearing an erasure
+uses a scoped erasure-table write port and does not stage a write for missing or
+inherited keys. The old query/deletion bodies are removed from boundaries.js;
+that module now only routes legacy staging into checked implementations. This
+does not complete ordinary-list orchestration or the engine-wide migration.
+
+Compile obligations cover readonly results. Temporary comparisons preserve 96
+query/delete schedules and inherited-key no-op behavior, including ordered marker
+identities, empty membership and staged writes. All 210 focused checks pass. Exact
+installed artifact `verify-BJ07ec` passes 4,951 contracts / 129 roots, 48 internal
+checks, strict workspace/installed-consumer types, 112 initialization paths and
+five demo checks. No runtime test is added or removed. Codec 65 / wire 71 unchanged.

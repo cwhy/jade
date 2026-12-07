@@ -81,3 +81,11 @@ export function recordErasureBoundary(
   write("cutLinks").push({ previous: entry.head, ordinal: cut.ordinal, at });
   write("erasures")[key] = { ...entry, head };
 }
+
+export function clearRecordedErasure(
+  state: Pick<BoundaryRecordingRead, "erasures">,
+  key: string,
+  write: BoundaryRecordingWrite<"erasures">,
+): void {
+  if (Object.hasOwn(state.erasures, key)) delete write("erasures")[key];
+}

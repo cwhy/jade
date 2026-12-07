@@ -1,19 +1,19 @@
 # Current draft status — December 8, 2026
 
 Jade remains an experimental prototype toward the agreed behavior and architecture.
-Current draft package: `0.1.0-experiment.types.113`, document codec **65**, wire **71**.
+Current draft package: `0.1.0-experiment.types.114`, document codec **65**, wire **71**.
 This stage does not change the persisted representation, rewrite receipts, merge
 the draft PR or deploy a host application.
 
 ## Latest verified checkpoint
 
-Exact installed artifact `verify-KH5jNg` passes 4,951 contracts / 129 roots,
+Exact installed artifact `verify-BJ07ec` passes 4,951 contracts / 129 roots,
 48 internal checks, strict workspace and installed-consumer types, and five demo
-checks. All 112 import initialization paths pass; 161 focused checks, 330 unchanged admission/error outcomes,
-60 shared-predicate comparisons and two confirmed array-map rejection repairs preserve the prior behavior. Seven corruption
-cases share one isolated matrix fixture, keeping all assertions; an additional
-assertion rejects an empty array used as a wrapper ownership map. Package versions are experimental checkpoints, not deployed
-application upgrades.
+checks. All 112 import initialization paths and 210 focused checks pass. The
+remaining erasure query/delete comparison preserves 96 schedules plus inherited-key
+no-op behavior. The preceding admission repair adds one corruption matrix for
+untrusted checkpoints; all its assertions remain. Package versions are experimental
+checkpoints, not deployed application upgrades.
 
 Conversion capture, admission, retained ownership queries, display planning,
 numbering and owned effects now have checked implementations. Legacy graph readers
@@ -28,6 +28,10 @@ are historical evidence, not the current checkpoint; the migration log records
 the subsequent slices in order.
 
 ## Qualified local scope
+
+- Erasure queries return readonly marker/offset tuples. Clearing a retained
+  erasure uses an erasure-only write port and preserves lazy own-key deletion.
+  Boundary algorithms are now typed; the small staging adapter remains JS.
 
 - Unknown boundary-ledger admission is typed and now rejects arrays in the
   boundary/erasure dictionary fields. One decoded-corruption matrix reproduces

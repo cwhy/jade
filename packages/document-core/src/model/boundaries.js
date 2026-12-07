@@ -1,12 +1,11 @@
 // SPDX-License-Identifier: MPL-2.0
-import { members } from "./boundary-order-query.js";
-export { members, compareErasedBoundaries } from "./boundary-order-query.js";
-import { recordBoundary, recordErasureBoundary } from "./boundary-recording.js";
+export { members, compareErasedBoundaries, erasureCuts } from "./boundary-order-query.js";
+import { recordBoundary, recordErasureBoundary, clearRecordedErasure } from "./boundary-recording.js";
 import { deleteRecordedBoundaries } from "./boundary-deletion.js";
 export { deletionBoundaryContext } from "./boundary-deletion.js";
 import { insertRecordedBoundaries } from "./boundary-insertion.js";
 import { repartitionRecordedBoundaries } from "./boundary-repartition.js";
-import { writable, erase } from "./draft.js";
+import { writable } from "./draft.js";
 // Exact erasure membership as immutable, interned prefix chains. Each erasure
 // has one head; a link records a cut ordinal, its erased offset and its prefix.
 export function rememberBoundary(state, id, block, offset) {
@@ -36,16 +35,8 @@ export function insertAtBoundaries(
 export function deleteAtBoundaries(state, block, from, length, erasure, batch) {
   return deleteRecordedBoundaries(state, block, from, length, erasure, batch, field => writable(state, field));
 }
-export function erasureCuts(state, key) {
-  return state.erasures[key]
-    ? members(state, state.erasures[key]).map(([n, at]) => [
-        state.boundaryOrder[n],
-        at,
-      ])
-    : [];
-}
 export function clearErasure(state, key) {
-  erase(state, "erasures", key);
+  return clearRecordedErasure(state, key, field => writable(state, field));
 }
 export { validateBoundaryLedger as validateBoundaries } from "./boundary-review.js";
 
