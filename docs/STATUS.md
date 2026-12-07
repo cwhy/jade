@@ -1,16 +1,16 @@
 # Current draft status — December 7, 2026
 
 Jade remains an experimental prototype toward the agreed behavior and architecture.
-Current draft package: `0.1.0-experiment.types.97`, document codec **65**, wire **71**.
+Current draft package: `0.1.0-experiment.types.98`, document codec **65**, wire **71**.
 This stage does not change the persisted representation, rewrite receipts, merge
 the draft PR or deploy a host application.
 
 ## Latest verified checkpoint
 
-Exact installed artifact `verify-qDLATm` passes 4,950 contracts / 129 roots,
+Exact installed artifact `verify-Q0DDjd` passes 4,950 contracts / 129 roots,
 48 internal checks, strict workspace and installed-consumer types, and five demo
-checks. All 96 import initialization paths pass; 49 focused checks and 1,557
-routing comparisons preserve the prior behavior. Seven corruption
+checks. All 97 import initialization paths pass; 118 focused checks and 756
+region-construction comparisons preserve the prior stored JSON and outcomes. Seven corruption
 cases share one isolated matrix fixture, keeping all assertions; an additional
 assertion rejects an empty array used as a wrapper ownership map. Package versions are experimental checkpoints, not deployed
 application upgrades.
@@ -29,13 +29,17 @@ the subsequent slices in order.
 
 ## Qualified local scope
 
+- Flow region construction separates temporary assembly from complete prose/list
+  regions. Published region arrays have nonempty members and required ownership
+  fields. Shared topology/cardinality types replace partial objects and cleanup
+  deletes; old/current recorded home pins retain their behavior.
 - Enter/Undo flow routing shares one typed family lookup. Enter resolves its
   stable boundary once per lookup; activation and empty registries do not resolve
   a position. Existing creation-family and boundary/list command types are reused.
 - Flow-family admission checks unknown pin/order/region records in one strict
   implementation, reusing separated-placement admission. Active cuts/home position
   share one order pass; direct equality replaces serialized layout comparisons.
-  Deriving/mutating flow regions remains a legacy boundary.
+  Boundary execution remains a legacy boundary; region construction is checked.
 - Retained separated-placement admission starts unknown, checks node/wrapper
   and neighbor witnesses, and avoids serialized single-child comparisons and
   temporary concatenated neighbor arrays. It does not certify a complete family.
