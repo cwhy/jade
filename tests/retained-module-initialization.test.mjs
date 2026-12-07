@@ -3,13 +3,17 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 
-test("retained-content adapters initialize from model and public grid entry points", () => {
+test("retained-content adapters initialize from model, grid and placement entry points", () => {
   for (const entry of [
     "model/cell-clear.js",
     "model/table-format.js",
     "selection/grid.js",
     "model/table-reorder.js",
     "model/column-distribution.js",
+    "model/container-home.js",
+    "model/container-slot.js",
+    "model/container-extent.js",
+    "model/retained-source-spans.js",
   ]) {
     const url = new URL(
       "../packages/document-core/src/" + entry,

@@ -533,6 +533,28 @@ state/inverse/error/projection results across 16 schedules, and another matches
 1,424 source-fence capture/resolve/validation/equality outcomes. Document codec 65
 and wire 71 are unchanged.
 
+## T2 continued — stationary placement and retained source spans
+
+Container-home and list-slot capture/resolution, stationary projection and ownership
+extent closure now have checked implementations. A position is either a named
+neighbor or a start/end gap; list-relative positions also require their owning
+item. Shared witness construction replaces duplicate home/slot code. Independent
+paragraphs remain at their original location when their source list moves.
+
+Retained source spans share text/replica, join and projection read capabilities
+instead of repeating structural declarations. Returned span maps are readonly and
+keyed by block identities. Missing retained joins now report an explicit invariant
+error instead of an accidental property-access error. Certified cut offsets and
+ordering still require runtime validation. Creation extent and retained home/slot
+admission remain explicit JS adapters; this does not claim the complete creation
+schema is migrated.
+
+Five invalid constructions use compile obligations. The existing fresh-import
+regression now covers nine entry points in the same test case. No runtime cases
+were added or removed. The 481 focused collaboration/conversion checks pass;
+one-time probes match 3,268 placement/extent/projection outcomes and 432 retained
+span/error outcomes. Codec 65 and wire 71 are unchanged.
+
 ## Remaining stages and exit gates
 
 All stages are implementation-owned and remain open until their evidence passes.

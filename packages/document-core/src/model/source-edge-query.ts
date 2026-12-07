@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
-import type { BlockId, ReplicaId } from "../types/text.js";
+import type { RetainedTextReadState } from "../types/retained.js";
+import type { BlockId } from "../types/text.js";
 import type { RetainedBoundaryFamily } from "./boundary-retention-state.js";
 export interface SourceEdge {
   readonly source: BlockId;
@@ -15,8 +16,7 @@ export interface SourceBoundaryFamily extends RetainedBoundaryFamily {
   readonly source: BlockId;
   readonly order: readonly string[];
 }
-export interface SourceBoundaryState {
-  readonly nodes: Readonly<Record<string, { readonly text?: ReplicaId }>>;
+export interface SourceBoundaryState extends Pick<RetainedTextReadState, "nodes"> {
   readonly listFamilies: Readonly<Record<string, SourceBoundaryFamily>>;
 }
 function fail(message: string): never {

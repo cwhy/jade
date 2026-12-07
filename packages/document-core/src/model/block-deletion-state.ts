@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import type { ProjectedJoin } from "../types/retained.js";
 import type { BlockId, Replica } from "../types/text.js";
 import type { Placement } from "../types/commands.js";
 import type { BlockSelection } from "../types/selection.js";
@@ -17,7 +18,7 @@ import type {
 import type { BlockDeleteCommand } from "../types/deletion.js";
 export type BlockDeletionState = CellState & {
   readonly epoch: number;
-  readonly joinProjection: readonly { readonly boundary: string }[];
+  readonly joinProjection: readonly ProjectedJoin[];
   readonly creations: Readonly<
     Record<
       string,

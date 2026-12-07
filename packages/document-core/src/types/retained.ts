@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
-import type { BlockId, CharacterId } from "./text.js";
+import type { BlockId, CharacterId, ReplicaId } from "./text.js";
 import type { StableGap } from "./selection.js";
 // Read capability shared by retained-content consumers, not a complete node schema.
 export interface ContentRetirement {
@@ -21,3 +21,24 @@ export type RetainedAccess =
       readonly targets: readonly RetainedTarget[];
       readonly characters: readonly CharacterId[];
     };
+
+// Shared source-reading capabilities; complete storage/schema validation is separate.
+export interface RetainedTextReadState {
+  readonly nodes: Readonly<Record<string, { readonly text?: ReplicaId }>>;
+  readonly replicas: Readonly<Record<string, { readonly length: number }>>;
+}
+export interface RetainedJoinIdentity {
+  readonly id: string;
+  readonly right: BlockId;
+}
+export interface ProjectedJoin {
+  readonly boundary: string;
+}
+export interface RetainedSourceSpan {
+  readonly block: BlockId;
+  readonly from: number;
+  readonly to: number;
+}
+export interface SourceProjection {
+  readonly sources: ReadonlyMap<BlockId, readonly BlockId[]>;
+}

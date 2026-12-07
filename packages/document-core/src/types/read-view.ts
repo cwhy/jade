@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import type { RetainedTextReadState, ProjectedJoin } from "./retained.js";
 import type { LanguageReadFields } from "./code-language.js";
 import type { Atom, BlockId } from "./text.js";
 import type {
@@ -51,12 +52,11 @@ export interface DisplayGroup {
   readonly conversion?: string;
   readonly projectedParent?: boolean;
 }
-export interface DocumentViewState {
+export interface DocumentViewState extends RetainedTextReadState {
   readonly root: BlockId;
   readonly nodes: Readonly<Record<string, DocumentViewNode>>;
-  readonly replicas: Readonly<Record<string, { readonly length: number }>>;
   readonly listFamilies: object;
-  readonly joinProjection: object;
+  readonly joinProjection: readonly ProjectedJoin[];
   readonly formats: unknown;
 }
 // Legacy storage/projection reducers bind these operations; this interface does

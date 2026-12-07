@@ -8,7 +8,7 @@ import type {
   BackingRun,
 } from "../types/text.js";
 import type { PendingImage, RetainedImageFields } from "../types/media.js";
-import type { ContentRetirement } from "../types/retained.js";
+import type { ContentRetirement, RetainedJoinIdentity } from "../types/retained.js";
 import type { FormatStore, FormatCell } from "../types/formatting.js";
 import type { FormatNode, TableFormatActive } from "./table-format-model.js";
 import type { CellSelection } from "../types/selection.js";
@@ -34,9 +34,7 @@ type Owned<N extends FormatNode> = N &
           : {});
 type Distribute<N extends FormatNode> = N extends FormatNode ? Owned<N> : never;
 export type CellNode = Distribute<FormatNode>;
-export interface CellJoin {
-  readonly id: string;
-  readonly right: BlockId;
+export interface CellJoin extends RetainedJoinIdentity {
   readonly suspendedBy?: string;
 }
 export interface CellMaps {

@@ -1,0 +1,88 @@
+// SPDX-License-Identifier: MPL-2.0
+import type { BlockId } from "../types/text.js";
+import type { DocumentTopologyNode } from "../types/document.js";
+import type { Placement } from "../types/commands.js";
+import type { SourceSide, SourceEdge } from "./source-edge-query.js";
+export interface PlacementNeighbor {
+  readonly id: BlockId;
+  readonly placement: Placement;
+}
+export interface ContainerHome {
+  readonly parent: BlockId;
+  readonly placement: Placement;
+  readonly previous: PlacementNeighbor | null;
+  readonly next: PlacementNeighbor | null;
+}
+export interface ContainerSlot {
+  readonly home?: ContainerHome;
+  readonly item: PlacementNeighbor;
+  readonly previous: PlacementNeighbor | null;
+  readonly next: PlacementNeighbor | null;
+}
+export type HomePosition =
+  | {
+      readonly gap: "start" | "end";
+      readonly target?: never;
+      readonly side?: never;
+    }
+  | {
+      readonly gap?: never;
+      readonly target: BlockId;
+      readonly side: SourceSide;
+    };
+export type ItemPosition =
+  | {
+      readonly gap: "start" | "end";
+      readonly side: SourceSide;
+      readonly item?: never;
+      readonly target?: never;
+    }
+  | {
+      readonly gap?: never;
+      readonly item: BlockId;
+      readonly target: BlockId;
+      readonly side: SourceSide;
+    };
+export interface HomePlacement {
+  readonly roots: readonly BlockId[];
+  readonly outer?: HomePosition | null;
+}
+export interface PlacementCreation {
+  readonly parent: BlockId;
+  readonly root: BlockId;
+  readonly boundary?: {
+    readonly containerEdge?: object;
+    readonly sourceEdge?: Pick<SourceEdge, "source">;
+    readonly anchor?: BlockId;
+  };
+}
+export interface ContainerPlacementState<
+  C extends PlacementCreation = PlacementCreation,
+> {
+  readonly nodes: Readonly<
+    Record<
+      string,
+      DocumentTopologyNode & {
+        readonly listInterruptions?: readonly {
+          readonly roots: readonly BlockId[];
+        }[];
+      }
+    >
+  >;
+  readonly creations?: Readonly<Record<string, C>>;
+  readonly listFamilies?: Readonly<
+    Record<
+      string,
+      {
+        readonly kind?: string;
+        readonly source: BlockId;
+        readonly layout: { readonly blocks: readonly BlockId[] };
+      }
+    >
+  >;
+}
+export type PlacementExtentPort<S extends ContainerPlacementState> = (
+  state: S,
+  parent: BlockId,
+  initial: readonly BlockId[],
+) => readonly BlockId[];
