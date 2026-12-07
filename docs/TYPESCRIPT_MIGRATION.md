@@ -2141,3 +2141,23 @@ installed artifact `verify-S8a1Nc` passes 4,950 contracts / 129 roots, 48 intern
 checks, strict workspace/installed-consumer types, 102 initialization paths and
 five demo checks. Codec 65 / wire 71 remain unchanged. Final region publication
 and the remaining executor/retained-state contracts are still open.
+
+
+## types.104 — typed region publication
+
+Final region publication now returns one immutable region and an ordered list of
+child, wrapper-retirement or item updates. Each update kind requires its own
+fields. The executor replaces its region draft instead of mutating published
+readonly fields. Planning remains per-region and sequential so sibling updates
+from an earlier region remain visible to the next. The existing region and
+retained-cut contracts are reused; no complete stored-state certificate is implied.
+Two compile obligations extend the existing region file rather than adding
+matching runtime shape cases.
+
+A temporary comparison preserves 1,080 exact serialized node/region results: 432
+prose, 432 list and 216 nested-child-list cases, including inactive cuts and
+placement metadata. All 177 focused checks pass. Exact installed artifact
+`verify-zAOZka` passes 4,950 contracts / 129 roots, 48 internal checks, strict
+workspace/installed-consumer types, 103 initialization paths and five demo checks.
+Codec 65 / wire 71 remain unchanged. The executor orchestration, retained boundary
+readers and remaining command/state contracts are still unfinished.

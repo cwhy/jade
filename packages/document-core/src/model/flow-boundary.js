@@ -9,6 +9,7 @@ import { reviewFlowPlacement } from "./flow-placement-review.js";
 import { concatPieces } from "../text/pieces.js";
 import { planFlowRepartition } from "./flow-repartition-plan.js";
 import { planFlowSeparation } from "./flow-separation-plan.js";
+import { planFlowPublication } from "./flow-publication-plan.js";
 import { planFlowEnter } from "./flow-enter-plan.js";
 import { planFlowRestoration } from "./flow-restoration-plan.js";
 import { compareErasedBoundaries } from "./boundaries.js";
@@ -182,86 +183,16 @@ export function executeFlowBoundary(state, intent, action, host, ordinary) {
     family.layout = { blocks, home: 0 };
     deriveFlowRegions(state, family, host);
   } else {
-    for (const r of family.regions) {
-      const active = r.order.filter(
-          (id) => id !== "home" && family.cuts[id].active,
-        ),
-        local = [r.source, ...active.map((id) => family.cuts[id].block)],
-        home = r.order
-          .slice(0, r.order.indexOf("home"))
-          .filter((id) => family.cuts[id].active).length;
-      if (r.kind === "prose") {
-        const old = new Set(r.layout.blocks),
-          groups = new Map();
-        let group;
-        for (const id of local) {
-          if (old.has(id)) {
-            group = [];
-            groups.set(id, group);
-          }
-          group.push(id);
+    for (const [index, region] of family.regions.entries()) {
+      const publication = planFlowPublication(state, family.cuts, region, { node, fail });
+      for (const update of publication.updates) {
+        switch (update.kind) {
+          case "item": set(update.item.id, update.item); break;
+          case "retire": set(update.id, { live: false, children: [] }); break;
+          case "children": setChildren(update.id, update.children); break;
         }
-        setChildren(
-          r.parent,
-          node(r.parent).children.flatMap((id) =>
-            old.has(id) ? groups.get(id) || [] : [id],
-          ),
-        );
-        r.layout = { blocks: local, home: 0 };
-      } else {
-        const owner = node(r.list),
-          homeNode = node(r.homeItem),
-          start = owner.children.indexOf(r.layout.parentItems[0]),
-          before = [],
-          after = [],
-          placements = {};
-        // Repartitioning text is not an explicit move. Preserve the placement
-        // owner so an ordinary Undo/Redo cycle cannot look like a competing drag.
-        for (const [i, block] of local.entries())
-          if (i !== home) {
-            const c = family.cuts[active[i < home ? i : i - 1]],
-              id = r.wrappers[c.id] ?? c.wrapper;
-            r.wrappers[c.id] = id;
-            const placement = state.nodes[id]?.placement ?? c.id;
-            write("nodes")[id] = {
-              ...state.nodes[id],
-              id,
-              type: "list_item",
-              live: true,
-              children: [block],
-              placement,
-            };
-            placements[id] = placement;
-            (i < home ? before : after).push(id);
-          }
-        const retained = new Set([...before, r.homeItem, ...after]);
-        for (const id of [...r.layout.parentItems, ...r.layout.childItems])
-          if (!retained.has(id)) set(id, { live: false, children: [] });
-        const parentItems = [
-          ...before,
-          r.homeItem,
-          ...(r.childList ? [] : after),
-        ];
-        setChildren(r.list, [
-          ...owner.children.slice(0, start),
-          ...parentItems,
-          ...owner.children.slice(start + r.layout.parentItems.length),
-        ]);
-        setChildren(r.homeItem, [local[home], ...r.rest]);
-        placements[r.homeItem] = homeNode.placement ?? null;
-        if (r.childList)
-          setChildren(r.childList, [
-            ...after,
-            ...node(r.childList).children.slice(r.layout.childItems.length),
-          ]);
-        r.layout = {
-          blocks: local,
-          home,
-          parentItems,
-          childItems: r.childList ? after : [],
-        };
-        r.placements = placements;
       }
+      family.regions[index] = publication.region;
     }
   }
   for (const r of family.regions)

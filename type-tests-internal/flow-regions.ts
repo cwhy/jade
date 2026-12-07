@@ -26,3 +26,10 @@ const incomplete:FlowEnterPlan={localIndex:0};
 enter.globalIndex=0;
 planFlowEnter({order:['home'],cuts:{},layout:{blocks:[block]}},region,{block,offset:0},0,{absolute:()=>0,compare:()=>0,fail:host.fail});
 void incomplete;
+
+import type {FlowNodeUpdate} from '../packages/document-core/src/model/flow-publication-plan.js';
+// @ts-expect-error A child replacement requires its complete ordered membership.
+const missingChildren:FlowNodeUpdate={kind:'children',id:block};
+// @ts-expect-error Retiring a wrapper cannot simultaneously publish new children.
+const retireWithChildren:FlowNodeUpdate={kind:'retire',id:block,children:[block]};
+void [missingChildren,retireWithChildren];
