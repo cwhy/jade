@@ -18,6 +18,7 @@ test("retained-content adapters initialize from model, grid and placement entry 
     "model/display-slot.js",
     "model/display-placement-query.js",
     "model/creation-queries.js",
+    "model/creation-activity.js",
     "model/creation-visibility.js",
     "model/creation-extent.js",
     "model/paragraph-exit.js",

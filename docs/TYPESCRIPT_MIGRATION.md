@@ -2570,3 +2570,24 @@ pass after narrowing prose owners. All 276 focused checks pass. Exact artifact
 workspace/installed types, 118 initialization paths and five demo checks.
 No runtime cases added or removed. Codec 65 / wire 71 unchanged; creation mutation
 and inverse orchestration remain partially JavaScript.
+
+
+## types.126 — typed creation activation ordering
+
+Creator-activity orchestration has a canonical TypeScript implementation with
+readonly activity/hold reads and a field-specific activity callback. Scope and
+placement review, source reconciliation and content reconciliation have explicit
+ports; the operation cannot write node/replica tables or mutate independent holds.
+The legacy adapter still owns full creation records and inverse execution.
+CreationActive is a shared command type; adjacent creation's deactivation result
+reuses its false specialization instead of defining another command shape.
+
+All 96 comparison schedules preserve exact state, inverse, failure and effect
+ordering. Both directions, held/unheld creations, missing targets and injected
+failures are included. Restoration still makes content live before repartitioning
+its source; deactivation releases source ownership before content. All 276 focused
+checks pass. Exact artifact `verify-QQt7cm` passes 4,951 contracts / 129 roots,
+48 internal checks, strict source/installed types, 119 initialization paths and
+five demo checks. New command/read obligations are compile checks, including the
+installed type export; no runtime unit cases added. Codec 65 / wire 71 unchanged.
+The complete creation ledger and remaining lifecycle mutation are still untyped.

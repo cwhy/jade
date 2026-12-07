@@ -147,3 +147,5 @@ export type {
   InlineFormatProperty,
   ToggleFormatProperty,
 } from "./text-formatting.js";
+
+export type { CreationActive } from "./creation.js";

@@ -1,3 +1,4 @@
+import { executeCreationActivity } from "./creation-activity.js";
 import {
   heldCreation, reviewCreationScope as requireScope, reviewRetainedCreationPlacement,
 } from "./creation-queries.js";
@@ -212,19 +213,16 @@ function reconcileCreationSource(state, id, host) {
   resumeCreationPlacements(state, placements, host);
 }
 export function executeCreationActive(state, intent, action, host) {
-  const r = state.creations[intent.creation];
-  if (!r || r.active === intent.active)
-    throw host.fail("Creation ownership changed");
-  if (!heldCreation(r)) reviewRetainedCreationPlacement(state, r, host.fail);
-  requireScope(state, r, host.fail);
-  host.write("creations")[r.id] = { ...r, active: intent.active };
-  // Text identity restoration and source-cut ownership are separate transitions.
-  // Birth content must be live before the source inverse can repartition it.
-  if (intent.active) reconcileCreationContent(state, r.id, { ...host, action });
-  reconcileCreationSource(state, r.id, { ...host, action });
-  if (!intent.active)
-    reconcileCreationContent(state, r.id, { ...host, action });
-  return { ...intent, active: !intent.active };
+  return executeCreationActivity(state, intent, action, {
+    fail: message => host.fail(message),
+    reviewPlacement: record => reviewRetainedCreationPlacement(state, record, host.fail),
+    reviewScope: record => requireScope(state, record, host.fail),
+    setActive: (record, active) => {
+      host.write("creations")[record.id] = { ...record, active };
+    },
+    reconcileContent: (id, action) => reconcileCreationContent(state, id, { ...host, action }),
+    reconcileSource: (id, action) => reconcileCreationSource(state, id, { ...host, action }),
+  });
 }
 export function prepareCreationTarget(state, intent, host) {
   if (!["insert", "listEnter", "proseEnter"].includes(intent.kind)) return;

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import type { CreationActive } from "../types/creation.js";
 import type { BlockId, Replica } from "../types/text.js";
 import type { DocumentTopologyNode } from "../types/document.js";
 import type {
@@ -81,8 +82,4 @@ export interface AdjacentCreationHost {
   register(record: AdjacentBirth): void;
   attach(creation: string): void;
 }
-export interface CreationDeactivation {
-  readonly kind: "creationActive";
-  readonly creation: string;
-  readonly active: false;
-}
+export type CreationDeactivation = CreationActive<false>;
