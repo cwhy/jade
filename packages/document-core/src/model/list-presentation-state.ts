@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { isRecord } from "../validation/primitives.js";
 import type { DocumentTopologyNode } from "../types/document.js";
 import type { ContentRetirement } from "../types/retained.js";
 import type {
@@ -43,7 +44,7 @@ export interface UncheckedListState {
   readonly nodes: Readonly<Record<string, unknown>>;
 }
 export function record(value: unknown): Record<string, unknown> {
-  return value && typeof value === "object" && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
+  return isRecord(value)
+    ? value
     : {};
 }

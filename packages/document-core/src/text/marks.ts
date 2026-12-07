@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { objectProperties as record } from "../validation/primitives.js";
 // Shared normalized mark vocabulary. Clipboard and formatting admission consume
 // this module; neither needs to depend on clipboard rendering to validate marks.
 export type SimpleMarkType = "strong" | "em" | "underline" | "strike";
@@ -19,11 +20,7 @@ const supported = new Set<unknown>([
 function isMarkType(value: unknown): value is MarkType {
   return supported.has(value);
 }
-function record(value: unknown): Record<string, unknown> {
-  return value !== null && typeof value === "object"
-    ? (value as Record<string, unknown>)
-    : {};
-}
+
 export const colors =
   /^(#[\da-f]{3,8}|yellow|blue|red|green|pink|orange|purple|gray|grey|transparent|rgb\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*\))$/i;
 export function marks(input: unknown): Mark[] {

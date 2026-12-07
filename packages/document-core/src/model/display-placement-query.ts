@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { isRecord } from "../validation/primitives.js";
 import {
   captureSourceEdge,
   resolveSourceEdge,
@@ -100,8 +101,8 @@ export function captureDisplaySlot(
   return { after: last.id, preferred: "next", previous, next };
 }
 function record(input: unknown): Record<string, unknown> | null {
-  return input !== null && typeof input === "object" && !Array.isArray(input)
-    ? (input as Record<string, unknown>)
+  return isRecord(input)
+    ? input
     : null;
 }
 export function validateDisplaySlot(

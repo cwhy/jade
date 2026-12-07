@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { objectProperties as spanCandidate } from "../validation/primitives.js";
 import { isNonEmpty } from "../collections/non-empty.js";
 import type { NonEmpty } from "../types/content.js";
 import { characterAddress } from "./identity.js";
@@ -77,9 +78,4 @@ export function validateIdentitySpans(
       previous = current;
     }
   }
-}
-function spanCandidate(value: unknown): Record<string, unknown> {
-  return value !== null && typeof value === "object"
-    ? (value as Record<string, unknown>)
-    : {};
 }

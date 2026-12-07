@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { isRecord as object } from "./validation/primitives.js";
 import { CELL_STYLE_PROPERTIES, checkTableStyle } from "./model/table-style.js";
 import { marks, htmlText } from "./fragment.js";
 export const GRID_MIME = "application/x-internal-doc-grid+json";
@@ -18,8 +19,6 @@ export type {
   GridFragment,
   CellStyle,
 } from "./types/content.js";
-const object = (x: unknown): x is Record<string, unknown> =>
-  !!x && typeof x === "object" && !Array.isArray(x);
 function exact(
   x: unknown,
   keys: readonly string[],

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { objectProperties as record } from "../validation/primitives.js";
 // Exact formatting histories are interned once and addressed by immutable run
 // intervals. No visible offsets, lossy hashes, or separate conversion ledger.
 import { requireCharacterAddress } from "./identity.js";
@@ -249,9 +250,4 @@ export function validateFormats(state: {
     [...sources.values()].every((source) => isImmutable(source))
   )
     checked.set(store, [...sources]);
-}
-function record(value: unknown): Record<string, unknown> {
-  return value !== null && typeof value === "object"
-    ? (value as Record<string, unknown>)
-    : {};
 }

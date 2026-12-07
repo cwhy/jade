@@ -12,3 +12,7 @@ if(isRecord(input)){
   const marker:StructuralBoundary=input;
   void marker;
 }
+
+declare let inspection: unknown;
+// @ts-expect-error A dictionary shape guard grants a readonly inspection view.
+if (isRecord(inspection)) inspection['injected'] = true;

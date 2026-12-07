@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { isRecord } from "../validation/primitives.js";
 import { validateSourceEdge } from "./source-edge-query.js";
 import type { SourceBoundaryState, SourceEdge } from "./source-edge-query.js";
 import type {
@@ -15,8 +16,8 @@ function fail(message: string): never {
   throw Error("Source boundary: " + message);
 }
 function record(input: unknown): Record<string, unknown> | undefined {
-  return input !== null && typeof input === "object" && !Array.isArray(input)
-    ? (input as Record<string, unknown>)
+  return isRecord(input)
+    ? input
     : undefined;
 }
 export function holdSourceEdge(

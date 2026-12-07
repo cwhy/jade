@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { objectProperties as record } from "./validation/primitives.js";
 // A clipboard slice is transferable content, never a document/storage snapshot.
 // Reuse the rich-cell content validator so lists, code and asset references have
 // one schema. The temporary one-cell wrapper is not serialized or exposed as UI.
@@ -7,11 +8,7 @@ import { htmlText } from "./fragment.js";
 export const SLICE_MIME = "application/x-internal-doc-slice+json";
 import type { RichSlice, RichContent } from "./types/content.js";
 export type { RichSlice, ContentBlock, RichContent } from "./types/content.js";
-function record(value: unknown): Record<string, unknown> {
-  return value !== null && typeof value === "object"
-    ? (value as Record<string, unknown>)
-    : {};
-}
+
 export function validateRichSlice(input: unknown): RichSlice {
   const value = record(input);
   if (

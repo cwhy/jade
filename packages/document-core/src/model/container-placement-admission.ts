@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { isRecord } from "../validation/primitives.js";
 // Persisted placement witnesses cross an untrusted boundary. Shape checks stay
 // here; callers after admission use the same types as capture and resolution.
 import type { DocumentTopology } from "../types/document.js";
@@ -9,8 +10,8 @@ import type {
   ValidatedLayoutState,
 } from "./container-placement-state.js";
 function record(input: unknown): Record<string, unknown> | null {
-  return input !== null && typeof input === "object" && !Array.isArray(input)
-    ? (input as Record<string, unknown>)
+  return isRecord(input)
+    ? input
     : null;
 }
 function keys(value: Record<string, unknown>): string {

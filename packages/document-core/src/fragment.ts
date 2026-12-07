@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { objectProperties as record } from "./validation/primitives.js";
 // Explicit supported slice: inline marks, paragraphs and literal code destinations.
 // Unsupported structure is reviewed; never flattened by the rich path.
 export const MIME = "application/x-internal-doc-fragment+json";
@@ -18,11 +19,7 @@ export interface Fragment {
   version: 1;
   blocks: readonly FragmentBlock[];
 }
-function record(value: unknown): Record<string, unknown> {
-  return value !== null && typeof value === "object"
-    ? (value as Record<string, unknown>)
-    : {};
-}
+
 export function validateFragment(input: unknown): Fragment {
   const value = record(input);
   if (

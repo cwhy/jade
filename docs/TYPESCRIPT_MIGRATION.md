@@ -2466,3 +2466,21 @@ Exact artifact `verify-b4UL92` passes 4,951 contracts / 129 roots, 48 internal c
 strict source/installed types and 115 initialization paths. The identical runtime's
 276 focused/five demo checks are retained from types.118, not rerun. No runtime
 unit tests added. Codec 65 / wire 71 unchanged; migration remains partial.
+
+
+## types.121 — shared unknown-input inspection
+
+Five identical property-inspection bodies now share objectProperties. The grid
+predicate and four retained validators share isRecord, preserving their existing
+null/undefined/empty-object fallbacks. Arrays remain inspectable in legacy
+clipboard/format paths; dictionary admission still rejects them. No coercion is
+misrepresented as complete schema validation. Generic record guards expose a
+readonly inspection view, enforced by a compile obligation.
+
+Comparison against the installed types.120 package preserves 276 clipboard/mark
+normalization or rejection outcomes. Another 73 comparisons preserve guard results,
+object identity and fresh fallback allocation. Exact artifact `verify-YJ3pqF`
+passes 4,951 contracts / 129 roots, 48 internal checks, strict source/installed
+types and 115 initialization paths; five demo checks pass. No runtime cases
+added or removed; all untrusted-input assertions remain. Codec 65 / wire 71
+unchanged. This removes duplicated predicates/casts without weakening admission.

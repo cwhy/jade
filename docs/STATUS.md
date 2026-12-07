@@ -1,18 +1,18 @@
 # Current draft status — December 8, 2026
 
 Jade remains an experimental prototype toward the agreed behavior and architecture.
-Current draft package: `0.1.0-experiment.types.120`, document codec **65**, wire **71**.
+Current draft package: `0.1.0-experiment.types.121`, document codec **65**, wire **71**.
 This stage does not change the persisted representation, rewrite receipts, merge
 the draft PR or deploy a host application.
 
 ## Latest verified checkpoint
 
-Exact installed artifact `verify-b4UL92` passes 4,951 contracts / 129 roots,
-48 internal checks and strict workspace/installed-consumer types. The 115 import
-initialization paths pass. All 178 emitted runtime JS files are byte-identical to
-types.118; its 276 focused and five demo checks remain applicable and were not
-repeated for this declaration-only change. Stored-record and flow-family mutation is rejected by compile obligations.
-Readonly projection preserves branded IDs, verified from an installed consumer. The preceding admission repair adds one corruption matrix for
+Exact installed artifact `verify-YJ3pqF` passes 4,951 contracts / 129 roots,
+48 internal checks, strict workspace/installed-consumer types, 115 import
+initialization paths and five demo checks. Comparisons preserve 276 clipboard/mark
+outcomes against the installed prior package and 73 guard identity/fallback cases.
+Stored-record and flow-family mutation remain compile-checked; readonly projection
+preserves branded IDs. The preceding admission repair adds one corruption matrix for
 untrusted checkpoints; all its assertions remain. Package versions are experimental
 checkpoints, not deployed application upgrades.
 
@@ -29,6 +29,10 @@ are historical evidence, not the current checkpoint; the migration log records
 the subsequent slices in order.
 
 ## Qualified local scope
+
+- Clipboard/format property inspection shares one implementation. Dictionary
+  admission reuses the stricter record predicate while retaining each caller
+  fallback and array policy. Generic inspection does not certify a schema.
 
 - Flow-family reads are deeply readonly; only the detached structured clone
   is writable during execution. Readonly projection preserves primitive brands,
