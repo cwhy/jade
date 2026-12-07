@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { rewritePartitionSiblings } from "./partition-siblings.js";
 import {continuationItem} from "./list-continuation.js";
 import { retainedScopedBody } from "./text-conversion.js";
 import { isRetainedListSuffix } from "./list-suffix.js";
@@ -313,22 +314,7 @@ function projectListBoundary(state, intent, action, host) {
   if (prose) {
     // Rewrite only family members, preserving every interleaved sibling at its
     // existing slot. New cuts belong immediately after their preceding member.
-    const previous = new Set(layout.blocks),
-      groups = new Map();
-    let group;
-    for (const block of blocks) {
-      if (previous.has(block)) {
-        group = [];
-        groups.set(block, group);
-      }
-      group.push(block);
-    }
-    children(
-      family.parent,
-      list.children.flatMap((id) =>
-        previous.has(id) ? groups.get(id) || [] : [id],
-      ),
-    );
+    children(family.parent, rewritePartitionSiblings(layout.blocks, blocks, list.children, fail));
     family.layout = { blocks, home: 0 };
   } else {
     const before = [],

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { rewritePartitionSiblings } from "./partition-siblings.js";
 import type { FlowRegion } from "./flow-regions.js";
 import type { BoundaryPartitionFamily } from "./boundary-repartition-plan.js";
 import type { RetainedBoundaryCut } from "./boundary-retention-state.js";
@@ -63,21 +64,14 @@ export function planFlowPublication(
   const children = (id: BlockId, values: readonly BlockId[]) =>
     updates.push({ kind: "children", id, children: values });
   if (region.kind === "prose") {
-    const old = new Set(region.layout.blocks),
-      groups = new Map<BlockId, BlockId[]>();
-    let group: BlockId[] | undefined;
-    for (const id of blocks) {
-      if (old.has(id)) {
-        group = [];
-        groups.set(id, group);
-      }
-      if (!group) throw fail("Flow publication source is unavailable");
-      group.push(id);
-    }
     children(
       region.parent,
-      container(region.parent).children.flatMap((id) =>
-        old.has(id) ? (groups.get(id) ?? []) : [id],
+      rewritePartitionSiblings(
+        region.layout.blocks,
+        blocks,
+        container(region.parent).children,
+        fail,
+        "Flow publication source is unavailable",
       ),
     );
     return { region: { ...region, layout: { blocks, home: 0 } }, updates };

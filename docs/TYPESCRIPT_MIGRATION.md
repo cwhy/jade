@@ -2360,3 +2360,21 @@ identities, empty membership and staged writes. All 210 focused checks pass. Exa
 installed artifact `verify-BJ07ec` passes 4,951 contracts / 129 roots, 48 internal
 checks, strict workspace/installed-consumer types, 112 initialization paths and
 five demo checks. No runtime test is added or removed. Codec 65 / wire 71 unchanged.
+
+
+## types.115 — shared sibling publication and typed affinity capture
+
+Ordinary and mixed-container prose publication use one sibling-slot rewrite.
+Unrelated siblings retain their slots; new partitions follow the preceding
+surviving member. Duplicate grouping/flattening code is removed. List affinity
+capture has a canonical TypeScript implementation with readonly family, marker
+and replica reads, typed per-invocation caches and readonly authored-side results.
+No history-wide cache or complete-state certificate is introduced.
+
+Temporary comparison checks preserve 6,400 cached/uncached affinity reads and
+1,984 slot rewrites, covering empty text, inactive/equal cuts, removed members and
+foreign siblings. Compile obligations cover readonly outputs and block identity.
+All 210 focused checks pass. Exact artifact `verify-zbYZD8` passes 4,951 contracts /
+129 roots, 48 internal checks, strict source/installed-consumer types, 114 import
+initialization paths and five demo checks. Runtime case counts are unchanged.
+Codec 65 / wire 71 unchanged; ordinary-list execution remains partly JavaScript.
