@@ -1,11 +1,18 @@
 # Current draft status — December 7, 2026
 
 Jade remains an experimental prototype toward the agreed behavior and architecture.
-Current draft package: `0.1.0-experiment.types.22`, document codec **65**, wire **71**.
+Current draft package: `0.1.0-experiment.types.23`, document codec **65**, wire **71**.
 This stage does not change the persisted representation, rewrite receipts, merge
 the draft PR or deploy a host application.
 
 ## Qualified local scope
+
+- Source and observed-gap hold lifecycles share a checked toggle implementation.
+  Retained activity and the inverse command's activity are opposite by type.
+  A narrow execution port accepts only hold commands; creation writes are limited
+  to hold patches. Unchanged holds preserve record identity and display inverses
+  preserve recorded command order. Source-hold ownership validation is checked.
+  Full display-position and creation/dispatch adapters remain explicitly JS.
 
 - Retained home/slot/layout admission now shares one checked validator module.
   Unknown records narrow to readonly witness and nonempty interruption-root types.
@@ -104,15 +111,15 @@ the draft PR or deploy a host application.
 - A shallow-frozen root no longer permits stale ownership-index caching. Only
   Jade's transitive immutability certificate authorizes that cache. The preserved
   regression first failed and now passes.
-- Exact installed package run `verify-yC8aKK`: **4,960 contracts / 129 roots**, **48
+- Exact installed package run `verify-dvml7S`: **4,960 contracts / 129 roots**, **48
   internal checks**, strict workspace and installed-consumer type checks. The existing 500-round point-map oracle and 40,000-character interning check pass.
   A separate 500-schedule comparison retained byte-identical formatting JSON against types.2.
   Rich-grid JSON/HTML/text also match types.3 across 300 generated schedules.
-  All five static-demo checks pass after a fresh site build. The 275 focused
-  placement, copy, ownership and conversion checks pass. A one-time probe matches
-  550 admission/query outcomes, with four malformed-ID coercions separately rejected.
-  Four shape obligations use compile checks. One compact regression preserves the
-  untrusted-ID validation fix; the existing import test now covers eleven paths.
+  All five static-demo checks pass after a fresh site build. The 359 focused
+  retention, persistence, conversion and independent-insertion checks pass.
+  A one-time probe matches 282 exact state/inverse/order/validation/no-op outcomes.
+  Four type obligations replace runtime shape cases; no runtime cases were added
+  or removed. The existing import regression covers fourteen entry points.
   The report derives checked-core inventory from installed package sources.
   CI evidence belongs to exact PR heads.
 

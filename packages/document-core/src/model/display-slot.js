@@ -5,8 +5,10 @@ import {
   captureSourceEdge,
   resolveSourceEdge,
   validateSourceEdge,
-  holdSourceEdge,
 } from "./source-edge.js";
+import {boundaryHoldHost} from "./boundary-hold-host.js";
+import {syncDisplayHolds as syncHolds} from "./boundary-holds.js";
+export {holdDisplaySlot} from "./boundary-holds.js";
 import { members } from "./text-conversion.js";
 const fail = (m) => {
   throw Error("Display boundary: " + m);
@@ -119,42 +121,7 @@ export function resolveDisplaySlot(state, slot, through = null) {
     }
   );
 }
-export function holdDisplaySlot(state, slot, action, host) {
-  if (!slot) return null;
-  const holds = {};
-  for (const key of ["previous", "next"])
-    if (slot[key]?.edge) {
-      const hold = holdSourceEdge(
-        state,
-        slot[key].edge,
-        `${action}:display-${key}`,
-        host,
-      );
-      if (hold) holds[key] = hold;
-    }
-  return Object.keys(holds).length ? holds : null;
-}
-export function syncDisplayHolds(state, record, active, host) {
-  if (!record.displayHolds) return;
-  const holds = { ...record.displayHolds };
-  let changed = false;
-  for (const [key, hold] of Object.entries(holds))
-    if (hold.active !== active) {
-      holds[key] = {
-        active,
-        inverse: host.execute(
-          hold.inverse,
-          `${host.action}:display-${key}:${record.id}`,
-        ),
-      };
-      changed = true;
-    }
-  if (changed)
-    host.write("creations")[record.id] = {
-      ...state.creations[record.id],
-      displayHolds: holds,
-    };
-}
+export const syncDisplayHolds=(state,record,active,host)=>syncHolds(record,active,boundaryHoldHost(state,host));
 export function validateDisplayHolds(state, record, validateHold) {
   const slot = record.boundary?.containerEdge?.display;
   if (!slot) {

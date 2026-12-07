@@ -32,12 +32,12 @@ export interface HoldBoundary {
   readonly family: string;
   readonly boundary: string;
 }
-export interface BoundaryHoldActive {
+export interface BoundaryHoldActive<A extends boolean = boolean> {
   readonly kind: "listHoldActive";
   readonly family: string;
   readonly boundary: string;
   readonly target: string;
-  readonly active: boolean;
+  readonly active: A;
 }
 export interface BoundaryRetentionHost {
   write(key: "listFamilies"): Record<string, RetainedBoundaryFamily>;

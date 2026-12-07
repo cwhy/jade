@@ -572,6 +572,27 @@ covers eleven entry paths without adding a separate case. A one-time probe match
 coercion rejections. The 275 focused checks pass. No valid document format, editing
 behavior, codec 65 or wire 71 change is intended.
 
+## T2 continued — source and observed-gap boundary holds
+
+Source-fence hold creation, synchronization and ownership validation now use
+checked implementations. Source and displayed-gap holds share one activity toggle
+and inverse pairing: active holds carry a deactivation command, and inactive holds
+carry an activation command. Contradictory pairs cannot be constructed through the
+typed contract. A narrow command port accepts only hold creation/toggle operations;
+a narrow mutation port patches one hold field rather than exposing whole creation
+records. The legacy adapter preserves unrelated creation metadata.
+
+The display lifecycle preserves recorded command enumeration order and unchanged
+record identity when there is no activity change. Its complete observed-gap shape
+and placement reader remain JS; the typed read capability exposes only held source
+fences. The complete creation schema and generic dispatcher are still open.
+
+Four shape/port obligations use compile checks, with no added runtime test cases.
+The existing import regression covers fourteen entry points. The 359 focused
+retention, persistence, conversion and independent-insertion checks pass. One-time
+probes match 282 exact state/inverse/order/validation/no-op outcomes. Codec 65 and
+wire 71 are unchanged.
+
 ## Remaining stages and exit gates
 
 All stages are implementation-owned and remain open until their evidence passes.
