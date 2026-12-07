@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import type { LanguageReadFields } from "./code-language.js";
 import type { Atom, BlockId } from "./text.js";
 import type {
   DocumentTopologyNode,
@@ -27,10 +28,8 @@ export type ListMarker = {
   | { readonly type: "bullet_list"; readonly number?: never }
 );
 // Metadata consumed by projection. Other retained ledgers are deliberately not
-// declared here. Code-language history is transported opaquely, not interpreted.
-interface ViewMetadata {
-  readonly language?: string;
-  readonly codeLanguages?: unknown;
+// declared here. Language reads expose contributions, not the writable ledger.
+interface ViewMetadata extends LanguageReadFields {
   readonly codeConversion?: string;
   readonly fields?: Readonly<Record<string, BlockId>>;
   readonly sourceContainer?: BlockId;
@@ -77,7 +76,7 @@ export interface DocumentReadPort<S extends DocumentViewState> {
   conversionLanguage(
     state: S,
     conversion: string,
-  ): { readonly language?: string; readonly codeLanguages?: unknown };
+  ): LanguageReadFields;
 }
 export interface LogicalDocumentView
   extends DocumentReadView,

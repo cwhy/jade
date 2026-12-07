@@ -102,3 +102,12 @@ export type {
   ImageResizeCommand,
   RestoreImageSize,
 } from "./media.js";
+
+export type {
+  CodeLanguage,
+  CodeLanguageCommand,
+  CodeLanguageAuto,
+  CodeLanguageActive,
+  CodeLanguageIntent,
+  CodeLanguageView,
+} from "./code-language.js";

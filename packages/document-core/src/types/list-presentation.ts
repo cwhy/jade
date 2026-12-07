@@ -1,10 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 import type { BlockId } from "./text.js";
+import type { Contribution } from "./contribution.js";
 export type ListKind = "ordered_list" | "bullet_list";
-export interface Contribution {
-  readonly id: string;
-  readonly active: boolean;
-}
 export interface NumberingLayer extends Contribution {
   readonly value: number;
 }

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
-import type { Contribution } from "../types/list-presentation.js";
+import type { Contribution } from "../types/contribution.js";
 export type LayerChange<L extends Contribution> =
   | { readonly kind: "add"; readonly layer: L }
   | {

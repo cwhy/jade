@@ -410,6 +410,28 @@ restoration after a changed presence generation. Full package evidence is in
 STATUS.md. The app consumes the shared image witness in its typed resize controls;
 its host-specific UI evidence belongs to the app migration document.
 
+## T2 continued — code-language contributions
+
+The language ledger is now a canonical checked implementation. Commands separate
+explicit choice, revision-bound automatic detection and owned Undo. A stored base
+is either present with a string (including imported legacy names) or absent with
+null. Contributions accept only supported language choices; automatic is true or
+absent. The generic contribution identity is shared with list presentation, but
+language toggling retains its existing idempotent behavior instead of adopting the
+list helper's stricter no-op rule.
+
+Read language fields expose the contribution history needed for presentation;
+they do not claim that a derived merged-block default is a persisted ledger.
+Projection preserves extra record metadata but correctly widens a replaced literal
+language. The JS conversion adapter retains source traversal, membership checks,
+revision short-circuiting and owner writeback; it delegates contribution mutation,
+inverse construction and ledger validation to the checked implementation.
+
+Eight shape obligations are compiler checks. Existing behavioral tests remain:
+134 focused language contracts and a one-time 414-comparison differential probe
+cover state, Undo, projection and malformed loaded metadata. No runtime tests were
+added or removed. See STATUS.md for the exact packaged verification artifact.
+
 ## Remaining stages and exit gates
 
 All stages are implementation-owned and remain open until their evidence passes.
