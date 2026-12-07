@@ -2263,3 +2263,22 @@ All 209 focused checks pass. Exact installed artifact `verify-mUQkC8` passes
 types, 107 initialization paths and five demo checks. Codec 65 / wire 71 remain
 unchanged. Boundary deletion/insertion/repartition writers and ordinary-list
 orchestration remain migration work.
+
+
+## types.110 — typed boundary deletion and scratch membership
+
+Deletion now uses the canonical boundary recording records and constrained
+marker/link/erasure write port. Its scratch context exposes readonly marker
+membership, tracks newly appended markers, and retains the existing single-pass
+ownership lifetime. A shared link-key/index helper replaces duplicated map setup;
+one lookup handles prefix reuse rather than separate has/get calls. One compile
+obligation extends the recording checks instead of adding runtime shape cases.
+
+A temporary comparison preserves 540 exact deletion schedules, stored states,
+write sequences and intern indices across eager/copy-on-write and batched/unbatched
+execution, appended markers, prefix reuse and rejected repeated erasures. All
+209 focused checks pass. Exact installed artifact `verify-D1E52V` passes 4,950
+contracts / 129 roots, 48 internal checks, strict workspace/installed-consumer
+types, 108 initialization paths and five demo checks. Codec 65 / wire 71 remain
+unchanged. Insertion/repartition writers and ordinary-list orchestration remain
+open migration work.

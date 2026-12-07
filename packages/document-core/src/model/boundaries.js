@@ -2,6 +2,8 @@
 import { members, preceding } from "./boundary-order-query.js";
 export { members, compareErasedBoundaries } from "./boundary-order-query.js";
 import { recordBoundary, recordErasureBoundary } from "./boundary-recording.js";
+import { deleteRecordedBoundaries } from "./boundary-deletion.js";
+export { deletionBoundaryContext } from "./boundary-deletion.js";
 import { writable, erase } from "./draft.js";
 // Exact erasure membership as immutable, interned prefix chains. Each erasure
 // has one head; a link records a cut ordinal, its erased offset and its prefix.
@@ -104,49 +106,8 @@ export function insertAtBoundaries(
       };
   }
 }
-// Reuse only inside one physical deletion pass: cuts can be appended and moved
-// in offset, but their block ownership is fixed until that pass ends.
-export function deletionBoundaryContext(state) {
-  let indexed=0;const blocks=new Map(),intern=new Map(state.cutLinks.map((link,id)=>[`${link.previous}/${link.ordinal}/${link.at}`,id]));
-  return {intern,cuts(block){
-    while(indexed<state.boundaryOrder.length){const id=state.boundaryOrder[indexed++],owner=state.boundaries[id].block;if(!blocks.has(owner))blocks.set(owner,[]);blocks.get(owner).push(id);}
-    return blocks.get(block)||[];
-  }};
-}
 export function deleteAtBoundaries(state, block, from, length, erasure, batch) {
-  if (erasure && state.erasures[erasure])
-    throw Error("Erasure identity reused");
-  // This index is derived once per deletion, never persisted as another source
-  // of truth. Canonical triples share exact immutable prefixes across erasures.
-  const intern = batch?.intern || new Map(
-    state.cutLinks.map((link, id) => [
-      `${link.previous}/${link.ordinal}/${link.at}`,
-      id,
-    ]),
-  );
-  let head = null;
-  for (const id of batch?batch.cuts(block):state.boundaryOrder) {
-    const cut = state.boundaries[id];
-    if (cut.block !== block || cut.offset < from) continue;
-    if (erasure && cut.offset <= from + length) {
-      const at = cut.offset - from,
-        key = `${head}/${cut.ordinal}/${at}`;
-      if (!intern.has(key)) {
-        intern.set(key, state.cutLinks.length);
-        writable(state, "cutLinks").push({
-          previous: head,
-          ordinal: cut.ordinal,
-          at,
-        });
-      }
-      head = intern.get(key);
-    }
-    writable(state, "boundaries")[id] = {
-      ...cut,
-      offset: Math.max(from, cut.offset - length),
-    };
-  }
-  if (erasure) writable(state, "erasures")[erasure] = { length, head };
+  return deleteRecordedBoundaries(state, block, from, length, erasure, batch, field => writable(state, field));
 }
 export function erasureCuts(state, key) {
   return state.erasures[key]

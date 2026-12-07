@@ -13,3 +13,8 @@ createWrite('cutLinks');
 // @ts-expect-error Recording an erased marker cannot reassign marker ordinals.
 erasureWrite('boundaryOrder');
 void gap;
+
+import type {BoundaryDeletionContext} from '../packages/document-core/src/model/boundary-deletion.js';
+declare const deletion:BoundaryDeletionContext;
+// @ts-expect-error A deletion pass can read, but cannot edit, indexed marker membership.
+deletion.cuts(block).push('marker');

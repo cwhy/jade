@@ -1,16 +1,16 @@
 # Current draft status — December 8, 2026
 
 Jade remains an experimental prototype toward the agreed behavior and architecture.
-Current draft package: `0.1.0-experiment.types.109`, document codec **65**, wire **71**.
+Current draft package: `0.1.0-experiment.types.110`, document codec **65**, wire **71**.
 This stage does not change the persisted representation, rewrite receipts, merge
 the draft PR or deploy a host application.
 
 ## Latest verified checkpoint
 
-Exact installed artifact `verify-mUQkC8` passes 4,950 contracts / 129 roots,
+Exact installed artifact `verify-D1E52V` passes 4,950 contracts / 129 roots,
 48 internal checks, strict workspace and installed-consumer types, and five demo
-checks. All 107 import initialization paths pass; 209 focused checks and 396
-exact recording result/state/write comparisons preserve the prior behavior. Seven corruption
+checks. All 108 import initialization paths pass; 209 focused checks and 540
+exact deletion schedule/state/write comparisons preserve the prior behavior. Seven corruption
 cases share one isolated matrix fixture, keeping all assertions; an additional
 assertion rejects an empty array used as a wrapper ownership map. Package versions are experimental checkpoints, not deployed
 application upgrades.
@@ -29,6 +29,9 @@ the subsequent slices in order.
 
 ## Qualified local scope
 
+- Deletion shares the canonical boundary records and scoped write ports. Its
+  scratch index exposes readonly marker membership and reuses interned links
+  with one lookup per candidate.
 - Marker creation and offline erasure recording use canonical structural
   boundary records and scoped staged-write ports. The compiler prevents either
   writer from changing unrelated ledgers.
