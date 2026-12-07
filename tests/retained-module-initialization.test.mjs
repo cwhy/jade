@@ -53,6 +53,8 @@ test("retained-content adapters initialize from model, grid and placement entry 
     "model/undo-validation.js",
     "commands/inline-format-plan.js",
     "commands/inline-format.js",
+    "commands/text-format-targets.js",
+    "commands/text-format.js",
     "model/creation-placement-projection.js",
     "model/container-slot.js",
     "model/container-extent.js",

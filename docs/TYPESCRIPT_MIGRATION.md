@@ -1018,3 +1018,22 @@ passes 58 checks (import regression: 52 paths). A probe matches 6,084 exact summ
 commands, no-ops and rejections. Six compile obligations cover option/value mismatch,
 missing values and readonly identity results; no runtime cases added or removed.
 Codec 65 / wire 71 unchanged; final migration and product qualification stay open.
+
+## T2 continued — stable text-format targets
+
+Text formatting now uses a checked selection/read capability. Captured display
+IDs are resolved to backing characters; later peer insertions are excluded,
+deleted targets skipped and code handled separately. One lazy document view per
+query replaces two acquisitions per found character. Per-block text reads remain
+cached, using one lookup rather than repeated has/get. Returned atoms are readonly
+formatting targets, distinct from raw backing atoms with unknown marks. Missing
+source nodes or inconsistent text reads fail with ReviewRequired rather than
+passing undefined targets downstream. Full projection/model reads stay in JS.
+
+Exact artifact `verify-ck2rTw` passes 4,960 contracts / 129 roots, 48 internal checks,
+strict workspace/installed-consumer types and five demo checks. The focused run
+passes 58 checks (import regression: 54 paths). A probe matches 869 exact target and
+range-rejection outcomes and verifies at most one view per query; two inconsistent
+read capabilities fail closed. Three compile obligations reject cell selections,
+unvalidated mark readers and target-list mutation. No runtime cases added or
+removed. Codec 65 / wire 71 unchanged; remaining migration stays open.
