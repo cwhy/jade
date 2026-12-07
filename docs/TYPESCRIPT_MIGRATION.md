@@ -1562,3 +1562,22 @@ outcomes. Four compile obligations cover resolved block identity, source members
 remembered-language identity and readonly captured windows. Runtime case counts and
 codec 65 / wire 71 remain unchanged. Capture/scope/session/app migration is still
 open; no merge, deployment or publication.
+
+## T2 continued — checked conversion capture
+
+Selection-to-command capture now distinguishes a pending capture from its admitted
+result. Pending windows cannot be treated as an admitted nonempty command; the
+result retains a checked parent identity. Exterior windows coalesce without
+mutating query-owned objects. Basis scopes use first-match lookup, and source order
+is compared directly instead of serializing arrays. The adapter still performs
+full shape/source admission; current formatting-loss review remains execution's
+responsibility. Shared capture dependencies are bound once in the legacy adapter.
+
+Exact artifact `verify-VWj4Zb` passes 4,960 contracts / 129 roots, 48 internal checks,
+strict workspace/installed-consumer types and five demo checks. Focused checks: 332;
+import initialization: 80 paths. A temporary probe matches 1,728 exact capture,
+coalescing, basis filtering, language-memory, admission/order and serialized
+outcomes without input mutation. Four compile obligations separate pending/admitted
+commands, block/replica selection, text-only targets and readonly source windows.
+Runtime case counts and codec 65 / wire 71 remain unchanged. Scoped capture, display
+scope assembly, session and broader app migration remain open; no deployment.

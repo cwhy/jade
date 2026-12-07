@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import {captureTextConversion} from "./conversion-capture-plan.js";
 import {planConversionDisplay, projectConversionEffects} from "./conversion-display-plan.js";
 import {executeConversionEffect} from "./conversion-effects.js";
 import {reviewConversionLedger} from "./conversion-ledger-review.js";
@@ -78,85 +79,28 @@ const contentPort = {
 export function contributionMembers(state, entry) {
   return conversionMembers(state, entry, contentPort);
 }
+const conversionCapturePort = {
+  projection(state, parent, context) {
+    return conversionProjection(state, {parent, scope:context.scope, origins:context.origins});
+  },
+  extent: windowFor,
+  boundary: boundaryBefore,
+  ledger(state) { return ledger(state); },
+  source: rememberedLanguageSource,
+  memories(state, parent, blocks, context) {
+    return rememberedLanguageOrigins(state, parent, blocks, context.scope, context.basis, context.origins);
+  },
+  admit(state, intent) { validateConversion(state, intent); return intent; },
+  members: contributionMembers,
+  fail,
+};
 export function captureConversion(
-  state,
-  parent,
-  blocks,
-  target,
-  scope = null,
-  basis = null,
-  origins = null,
+  state, parent, blocks, target, scope = null, basis = null, origins = null,
 ) {
-  if (
-    !Array.isArray(blocks) ||
-    !blocks.length ||
-    new Set(blocks).size !== blocks.length
-  )
-    fail("select ordinary paragraphs");
-  const projected = conversionProjection(state, { parent, scope, origins });
-  blocks = blocks.flatMap((block) => projected.sources.get(block) || [block]);
-  // Only exterior fences define the selected extent. An internal cut selected
-  // on both sides remains owned by its author; conversion must not retain it.
-  const windows = [];
-  for (const block of blocks) {
-    const next = windowFor(state, block),
-      previous = windows.at(-1);
-    if (
-      previous &&
-      previous.source === next.source &&
-      previous.right !== null &&
-      previous.right === next.left
-    )
-      previous.right = next.right;
-    else windows.push(next);
-  }
-  if (origins) {
-    origins = subsetOrigins(origins, windows);
-    if (Array.isArray(basis) && basis.length) {
-      const scopes = new Set(originScopes({ origins })),
-        stored = ledger(state);
-      basis = basis.filter((id) =>
-        scopes.has(stored.find((entry) => entry.id === id)?.scope),
-      );
-    }
-    if (Array.isArray(basis) && !basis.length) basis = null;
-  }
-  const intent = {
-    kind: "textConvert",
-    ...(scope ? { scope } : {}),
-    ...(origins ? { origins } : {}),
-    ...(basis ? (Array.isArray(basis) ? { bases: basis } : { basis }) : {}),
-    parent,
-    target,
-    windows,
-    edges:
-      target === "paragraph"
-        ? blocks.slice(1).map((id) => boundaryBefore(state, id))
-        : [],
-  };
-  if (target === "code") {
-    const remembered = rememberedLanguageSource(state, parent, blocks);
-    if (remembered) intent.languageSource = remembered;
-    else {
-      const memories = rememberedLanguageOrigins(
-        state,
-        parent,
-        blocks,
-        scope,
-        basis,
-        origins,
-      );
-      if (memories) intent.languageOrigins = memories;
-    }
-  }
-  validateConversion(state, intent);
-  if (
-    JSON.stringify(contributionMembers(state, intent)) !==
-    JSON.stringify(blocks)
-  )
-    fail("select in document order");
-  return intent;
+  return captureTextConversion(state, parent, blocks, target,
+    {scope, basis, origins}, conversionCapturePort);
 }
+
 const conversionOwnerPort = {
   ledger(state) { return ledger(state); },
   members(state, root) { return contributionMembers(state, root); },
