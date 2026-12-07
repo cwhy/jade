@@ -1268,3 +1268,24 @@ layout reads fall from 3,792 to 3,216 in that synthetic workload, not a browser
 latency measurement. Four negative compile obligations and a positive scope-only
 query cover the new capabilities. Runtime cases and codec 65 / wire 71 unchanged.
 Full section admission, effects and the broader migration remain unfinished.
+
+## T2 continued — checked section-conversion admission
+
+Body/Code section validators now delegate to one canonical checked admission module.
+Incoming envelopes and nested entries remain unknown until checked; the nested
+conversion validator is a required host capability. Display-source lookup and
+contiguity checks use indexes, while scalar identity comparisons replace serialized
+array comparisons. The module checks selection/order without claiming to certify
+the complete nested command or persisted effect grammar. Execution still uses the
+existing authority/reducer path. Malformed null nested records now reject with an
+explicit validation error instead of an incidental property-access TypeError.
+
+Exact artifact `verify-BTu7rJ` passes 4,960 contracts / 129 roots, 48 internal checks,
+strict workspace/installed-consumer types and five demo checks. Focused checks: 163;
+import initialization: 70 paths. A temporary differential probe covers 2,028 cases,
+including 60 malformed-input rejections; valid and semantic-rejection outcomes
+match the prior implementation and payloads remain unchanged. Four compile
+obligations protect unknown payloads, required nested review, owner identity and
+readonly retained state. Runtime case count and codec 65 / wire 71 unchanged.
+Capture/admission are checked; full conversion effects, session and app migration
+remain unfinished, with no deployment or stable SDK claim.
