@@ -1489,3 +1489,22 @@ obligations cover explicit activation, first inverse, clear-only formatting and
 readonly retained entries. Runtime case counts and codec 65 / wire 71 unchanged.
 This types one reducer, not the complete command/session/persistence grammar.
 The prototype remains unmerged, undeployed and unpublished.
+
+## T2 continued — typed conversion display assembly
+
+The final grouping phase now indexes the winning effect per source once, retains
+native code-family lookups for its own call only, and uses a set for original child
+membership. Its typed inputs separate source identities, conversion effects and
+virtual nodes; readonly output retains owned separators and conversion metadata.
+The preceding list-scope projection and final display-join reducer remain separate
+migration boundaries. Ownership semantics and serialization order are unchanged.
+
+Exact artifact `verify-6MWbeQ` passes 4,960 contracts / 129 roots, 48 internal checks,
+strict workspace/installed-consumer types and five demo checks. Focused checks: 199;
+import initialization: 79 paths. A temporary probe matches 13,824 exact display,
+separator, virtual-metadata and serialized outcomes; native-family reads fall
+5,600 to 4,000. Four compile obligations cover block identities, text-only targets,
+readonly membership and family identity results. A synthetic 2,000-block/100-effect
+assembly measurement was about 10.21 ms before and 0.24 ms after; this is not an
+end-to-end performance qualification. Runtime case counts and codec 65 / wire 71
+are unchanged. Wider engine/session/app migration remains open; no deployment.

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import {planConversionDisplay} from "./conversion-display-plan.js";
 import {executeConversionEffect} from "./conversion-effects.js";
 import {reviewConversionLedger} from "./conversion-ledger-review.js";
 import {validateConversionLanguages} from "./conversion-language-review.js";
@@ -359,59 +360,14 @@ export function conversionLayout(state, parent) {
     });
   });
   children=projectSectionMoves(state,parent,children,(ordered,through)=>projectDisplaySlots(state,ordered,placements,through));
-  const kind = (id) =>
-    effects.findLast((e) => e.members.has(id))?.target ??
-    (virtual.get(id) || state.nodes[id]).type;
-  const nativeCodeFamily = (id) => {
-    const f = familyFor(state, id);
-    return f?.textType === "code" ? f.id : null;
-  };
-  const result = [];
-  for (let i = 0; i < children.length; i++) {
-    const id = children[i],
-      type = kind(id),
-      before = i ? boundaryBefore(state, id) : null,
-      previous = children[i - 1],
-      winner = effects.findLast((e) => e.members.has(id)),
-      previousWinner = effects.findLast((e) => e.members.has(previous));
-    const join =
-      i &&
-      type === kind(previous) &&
-      (effects.some(
-        (e) =>
-          e === winner &&
-          e === previousWinner &&
-          e.members.has(id) &&
-          e.members.has(previous) &&
-          e.target === type &&
-          (type === "code" || e.edges.includes(before)),
-      ) ||
-        (type === "code" &&
-          !winner &&
-          !previousWinner &&
-          nativeCodeFamily(id) &&
-          nativeCodeFamily(id) === nativeCodeFamily(previous)));
-    if (join) {
-      const group = result.at(-1);
-      group.blocks.push(id);
-      group.boundaries.push({ id: before, right: id });
-    } else {
-      const chosen = effects.findLast((e) => e.members.has(id));
-      result.push({
-        id,
-        type,
-        blocks: [id],
-        boundaries: [],
-        ...(!rawChildren.includes(id) && !virtual.has(id)
-          ? { projectedParent: true }
-          : {}),
-        ...(virtual.has(id) ? { node: virtual.get(id) } : {}),
-        ...(type === "code" && chosen?.target === "code"
-          ? { conversion: chosen.id }
-          : {}),
-      });
-    }
-  }
+  const result = planConversionDisplay(children, rawChildren, virtual, effects, {
+    kind(id) { return (virtual.get(id) || state.nodes[id]).type; },
+    boundary(id) { return boundaryBefore(state, id); },
+    nativeCodeFamily(id) {
+      const family = familyFor(state, id);
+      return family?.textType === "code" ? family.id : null;
+    },
+  });
   return projectDisplayJoins(state, parent, result);
 }
 export function conversionTokens(state, group) {
