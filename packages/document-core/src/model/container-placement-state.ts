@@ -3,6 +3,7 @@ import type { NonEmpty } from "../types/content.js";
 import type { BlockId } from "../types/text.js";
 import type { DocumentTopologyNode } from "../types/document.js";
 import type { Placement } from "../types/commands.js";
+import type { DisplaySlot } from "./display-placement-state.js";
 import type { SourceSide, SourceEdge } from "./source-edge-query.js";
 export interface PlacementNeighbor {
   readonly id: BlockId;
@@ -113,3 +114,14 @@ export interface ValidatedLayoutState {
     >
   >;
 }
+
+// Historical container witnesses may lack a slot. An observed display slot can
+// only accompany a captured physical slot; admission remains in container-edge.
+export type ContainerEdge = {
+  readonly parent: BlockId;
+  readonly scope: BlockId;
+  readonly conversion: string;
+} & (
+  | { readonly slot?: never; readonly display?: never }
+  | { readonly slot: ContainerSlot; readonly display?: DisplaySlot }
+);

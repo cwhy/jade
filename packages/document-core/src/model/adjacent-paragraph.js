@@ -9,31 +9,8 @@ import {
   attachCreation,
   reviveCreationBoundary,
 } from "./creation-lifecycle.js";
-export function adjacentParagraphTarget(
-  state,
-  block,
-  side,
-  fail = (message) => Error(message),
-) {
-  const node = state.nodes[block],
-    parent = treeParent(state, block);
-  if (
-    !node?.live ||
-    ![
-      "paragraph",
-      "code",
-      "image",
-      "table",
-      "bullet_list",
-      "ordered_list",
-    ].includes(node.type) ||
-    !parent?.live ||
-    !["doc", "cell", "list_item"].includes(parent.type) ||
-    !["before", "after"].includes(side)
-  )
-    throw fail("Block boundary is unavailable");
-  return { node, parent };
-}
+import { adjacentParagraphTarget, adjacentLeafIds } from "./adjacent-query.js";
+export { adjacentParagraphTarget } from "./adjacent-query.js";
 export function executeAdjacentParagraph(state, intent, action, host) {
   return executeAdjacentLeaf(state, intent, action, host, "paragraph");
 }
@@ -61,8 +38,7 @@ function executeAdjacentLeaf(state, intent, action, host, type) {
       intent.side,
       host.fail,
     ), parent = containerEdge ? state.nodes[containerEdge.parent] : physical.parent,
-    id = action + ":" + type,
-    text = id + ":text";
+    { id, text } = adjacentLeafIds(action, type);
   if (state.nodes[id] || state.replicas[text])
     throw host.fail("Paragraph identity reused");
   let scope = parent;

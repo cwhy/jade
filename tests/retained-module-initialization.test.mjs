@@ -30,6 +30,8 @@ test("retained-content adapters initialize from model, grid and placement entry 
     "selection/table-query.js",
     "selection/table.js",
     "commands/boundary-plan.js",
+    "model/adjacent-query.js",
+    "commands/adjacent-plan.js",
     "model/creation-placement-projection.js",
     "model/container-slot.js",
     "model/container-extent.js",

@@ -1,11 +1,16 @@
 # Current draft status — December 7, 2026
 
 Jade remains an experimental prototype toward the agreed behavior and architecture.
-Current draft package: `0.1.0-experiment.types.31`, document codec **65**, wire **71**.
+Current draft package: `0.1.0-experiment.types.32`, document codec **65**, wire **71**.
 This stage does not change the persisted representation, rewrite receipts, merge
 the draft PR or deploy a host application.
 
 ## Qualified local scope
+
+- Adjacent paragraph planning distinguishes creation/caret from selection reuse.
+  Outer-container witnesses require source fences and observed display slots
+  require container slots. Checked target queries and one leaf-identity constructor
+  are shared with mutation. Complete adjacent-leaf mutation remains legacy.
 
 - Table selection exit and boundary paragraph planning are checked. A shared
   first-editable-descendant query replaces duplicate cell traversal. Selection
@@ -155,15 +160,15 @@ the draft PR or deploy a host application.
 - A shallow-frozen root no longer permits stale ownership-index caching. Only
   Jade's transitive immutability certificate authorizes that cache. The preserved
   regression first failed and now passes.
-- Exact installed package run `verify-SydTty`: **4,960 contracts / 129 roots**, **48
+- Exact installed package run `verify-Zbntcs`: **4,960 contracts / 129 roots**, **48
   internal checks**, strict workspace and installed-consumer type checks. The existing 500-round point-map oracle and 40,000-character interning check pass.
   A separate 500-schedule comparison retained byte-identical formatting JSON against types.2.
   Rich-grid JSON/HTML/text also match types.3 across 300 generated schedules.
   All five static-demo checks pass after a fresh site build. The focused run
-  passes 128 selection/navigation/boundary/insertion checks plus the import
-  regression (29 paths). A probe matches 472 exact selection, rejection and
-  planner outcomes. Four new obligations use compile checks; no runtime cases
-  were added or removed.
+  passes 312 adjacent/source/section/code checks plus the import regression (31
+  paths). A probe matches 216 exact insertion/reuse/rejection plans, including
+  converted rich items and cells. Five new obligations use compile checks;
+  no runtime cases were added or removed.
   The report derives checked-core inventory from installed package sources.
   CI evidence belongs to exact PR heads.
 

@@ -748,6 +748,22 @@ or removed. The focused run passes 128 table-selection/navigation/boundary/inser
 checks plus the existing import regression (29 paths). A probe matches 472 exact
 selection, rejection and planner outcomes, including malformed/stale structures.
 
+## T2 continued — adjacent-paragraph planning
+
+Adjacent insertion targets and plans now have checked implementations. The result
+is either a creation with a caret or reuse of an existing paragraph selection.
+Outer-container witnesses require a text-source fence; observed display placement
+requires a captured container slot. These witness types describe the planner's
+output while runtime retained-record admission remains in the legacy adapter.
+
+Planner and leaf creation share their identity constructor. Projected source
+selection, retained fences, container ownership and reuse behavior remain unchanged.
+Full adjacent-leaf mutation, conversion and creation lifecycle are still partial.
+Five shape/command obligations use compile checks; no runtime cases were added or
+removed. The focused run passes 312 adjacent/source/section/code checks plus the
+import regression (31 paths). A probe matches 216 exact insertion/reuse/rejection
+plans across ordinary and converted rich items, including table cells.
+
 ## Remaining stages and exit gates
 
 All stages are implementation-owned and remain open until their evidence passes.
