@@ -1223,3 +1223,25 @@ serialization order, frozen shells and unchanged source state. Four compile
 obligations cover empty identity use, replica/source confusion, impossible empty
 continuations and mutation. Runtime cases and codec 65 / wire 71 are unchanged;
 complete migration and qualification remain open.
+
+## T2 continued — typed list-run assembly
+
+List-run assembly is now a canonical TypeScript implementation; conversion-scope.js
+is only its bridge. It consumes checked source selection, numbering and fragments,
+and returns readonly numbered/bulleted runs with valid starts. Temporary builders
+are separate from published arrays. Empty fragments and missing markers reject
+explicitly. Placement indexes preserve source order and eliminate repeated full
+scans for each item/leaf; boundary events are deduplicated with a set.
+
+Placement input is explicitly a read capability: resolved gap records can retain
+historical target/side fields. It must not be mistaken for a new placement command
+with exclusive alternatives. The implementation preserves this existing behavior.
+
+Exact artifact `verify-2sjKrc` passes 4,960 contracts / 129 roots, 48 internal checks,
+strict workspace/installed-consumer types and five demo checks. The focused run
+passes 330 checks (import regression remains 66 paths); 1,728 exact run, numbering,
+interruption, historical-gap, collision and rejection outcomes match, including
+serialization order, frozen runs and unchanged input. Four compile obligations
+cover replica roots, missing numbered starts and mutation of published results.
+Runtime cases and codec 65 / wire 71 unchanged; broader conversion/reducer/session
+migration and final qualification remain open.
