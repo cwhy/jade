@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { captureBodySectionPlan } from "./section-capture-plan.js";
 import { conversionProjection } from "./conversion-origins.js";
 // A multi-block Body conversion preserves each effective code boundary. The
 // existing section reducer makes the whole action atomic and owns its Undo.
@@ -9,8 +10,6 @@ import {
   contributionMembers,
   validateConversionReview,
 } from "./text-conversion.js";
-import { scopeProjection } from "./conversion-scope.js";
-import { proseProjectionSources } from "./join-ledger.js";
 const fail = (message) => {
   throw Error("Body sections: " + message);
 };
@@ -20,45 +19,16 @@ const keys = (value, allowed) =>
   !Array.isArray(value) &&
   Object.keys(value).every((key) => allowed.includes(key));
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-export function captureBodySections(state, parent, blocks) {
-  const layout = conversionLayout(state, parent);
-  const selected = layout.filter((group) =>
-    group.blocks.some((id) => blocks.includes(id)),
-  );
-  if (selected.length < 2) return null;
-  if (
-    !same(
-      selected.flatMap((group) => group.blocks),
-      blocks,
-    )
-  )
-    fail("Select complete blocks in document order");
-  const indices = selected.map((group) => layout.indexOf(group));
-  if (indices.some((index, i) => i && index !== indices[i - 1] + 1))
-    fail("Select contiguous blocks");
-  const parts = [],
-    preserved = [];
-  for (const group of selected) {
-    if (group.type === "code")
-      parts.push(
-        captureScopedStyle(state, parent, group.blocks, "paragraph") ||
-          captureConversion(state, parent, group.blocks, "paragraph"),
-      );
-    else if (["image", "paragraph"].includes(group.type))
-      preserved.push({ id: group.id, type: group.type });
-    else fail("Select code, Body and images in one container");
-  }
-  if (!parts.length) fail("Select code to convert to Body");
-  const intent = {
-    kind: "textSectionsConvert",
-    target: "paragraph",
-    parent,
-    parts,
-    preserved,
-  };
-  validateBodySections(state, intent);
-  return intent;
-}
+const capturePort = {
+  layout: conversionLayout,
+  capture: (state, parent, blocks) =>
+    captureScopedStyle(state, parent, blocks, "paragraph") ||
+    captureConversion(state, parent, blocks, "paragraph"),
+  validate: validateBodySections,
+  fail,
+};
+export const captureBodySections = (state, parent, blocks) =>
+  captureBodySectionPlan(state, parent, blocks, capturePort);
 export function validateBodySections(state, intent) {
   if (
     !keys(intent, ["kind", "target", "parent", "parts", "preserved"]) ||

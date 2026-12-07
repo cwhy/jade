@@ -12,7 +12,8 @@ export interface ConversionOrigin {
 }
 export interface OriginScopes {
   readonly scope?: string | null | undefined;
-  readonly origins?: readonly ConversionOrigin[] | null | undefined;
+  readonly origins?:
+    readonly Pick<ConversionOrigin, "scope">[] | null | undefined;
 }
 type OriginWindow = Pick<SourceWindow, "source">;
 export interface ConversionProjection extends SourceProjection {

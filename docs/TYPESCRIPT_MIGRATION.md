@@ -1245,3 +1245,26 @@ serialization order, frozen runs and unchanged input. Four compile obligations
 cover replica roots, missing numbered starts and mutation of published results.
 Runtime cases and codec 65 / wire 71 unchanged; broader conversion/reducer/session
 migration and final qualification remain open.
+
+## T2 continued — typed section-conversion preparation
+
+Code and Body section preparation now share a checked capture module with distinct
+ports and result types. Code conversion requires prose parts plus a nonempty
+preserved code/image barrier; Body conversion allows no preserved barriers and may
+decline the multi-block path. Parts cannot target the wrong output kind. These are
+capture capabilities, not the complete admitted command or retained effect grammar.
+The existing authority validators and reducers remain in place.
+
+Code capture reads display layout once, indexes selection positions and uses set
+membership for preserved blocks. Body capture compares scalar block identities
+without serialization. Origin-scope queries now require only scope fields; callers
+must still provide full source membership to origin admission and subset operations.
+
+Exact artifact `verify-17JS2x` passes 4,960 contracts / 129 roots, 48 internal checks,
+strict workspace/installed-consumer types and five demo checks. The focused run
+passes 163 checks (69 import paths). A temporary differential probe passes 4,824
+capture/no-op/preservation/loss/rejection outcomes against the prior implementation;
+layout reads fall from 3,792 to 3,216 in that synthetic workload, not a browser
+latency measurement. Four negative compile obligations and a positive scope-only
+query cover the new capabilities. Runtime cases and codec 65 / wire 71 unchanged.
+Full section admission, effects and the broader migration remain unfinished.

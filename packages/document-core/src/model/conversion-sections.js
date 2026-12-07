@@ -1,4 +1,8 @@
 // SPDX-License-Identifier: MPL-2.0
+import {
+  captureCodeSections,
+  hasPreservedBlocks,
+} from "./section-capture-plan.js";
 import { conversionProjection } from "./conversion-origins.js";
 // Convert prose sections using the existing reducers; preserve code/media identities.
 import {
@@ -11,70 +15,28 @@ import {
   conversionLayout,
 } from "./text-conversion.js";
 import { validateBodySections } from "./body-sections.js";
-import { scopeProjection } from "./conversion-scope.js";
-import { proseProjectionSources } from "./join-ledger.js";
 const keys = (v, allowed) =>
   v &&
   typeof v === "object" &&
   !Array.isArray(v) &&
   Object.keys(v).every((k) => allowed.includes(k));
 const barrier = (n) => ["image", "code"].includes(n?.type);
-export function hasPreservedSections(state, parent, blocks) {
-  return conversionLayout(state, parent).some(
-    (g) => barrier(g) && g.blocks.some((id) => blocks.includes(id)),
-  );
-}
-export function captureTextSections(state, parent, blocks) {
-  const children = conversionLayout(state, parent).flatMap(
-    (group) => group.blocks,
-  );
-  if (
-    !["doc", "cell"].includes(state.nodes[parent]?.type) ||
-    !Array.isArray(blocks) ||
-    !blocks.length ||
-    new Set(blocks).size !== blocks.length ||
-    blocks.some(
-      (id, i) =>
-        !children.includes(id) ||
-        (i && children.indexOf(id) !== children.indexOf(blocks[i - 1]) + 1),
-    )
-  )
-    throw Error("Select contiguous text and preserved blocks in one container");
-  const parts = [],
-    preserved = [];
-  let text = [];
-  const finish = () => {
-    if (text.length) {
-      const part =
-          captureScopedStyle(state, parent, text, "code") ||
-          captureConversion(state, parent, text, "code"),
-        loss = conversionLoss(state, part);
-      parts.push({ ...part, ...(loss.length ? { loss } : {}) });
-      text = [];
-    }
-  };
-  for (const group of conversionLayout(state, parent)) {
-    const selected = group.blocks.filter((id) => blocks.includes(id));
-    if (!selected.length) continue;
-    if (selected.length !== group.blocks.length)
-      throw Error("Select complete logical blocks");
-    if (barrier(group)) {
-      finish();
-      preserved.push({
-        id: group.id,
-        type: group.type,
-        ...(group.conversion ? { conversion: group.conversion } : {}),
-      });
-    } else if (group.type === "paragraph") text.push(...group.blocks);
-    else throw Error("Mixed conversion contains an unsupported block");
-  }
-  finish();
-  if (!parts.length)
-    throw Error("Select prose to convert; existing blocks are preserved");
-  const intent = { kind: "textSectionsConvert", parent, parts, preserved };
-  validateTextSections(state, intent);
-  return intent;
-}
+export const hasPreservedSections = (state, parent, blocks) =>
+  hasPreservedBlocks(conversionLayout(state, parent), blocks);
+const capturePort = {
+  layout: conversionLayout,
+  parentKind: (state, parent) => state.nodes[parent]?.type,
+  capture(state, parent, blocks) {
+    const part =
+      captureScopedStyle(state, parent, blocks, "code") ||
+      captureConversion(state, parent, blocks, "code");
+    const loss = conversionLoss(state, part);
+    return { ...part, ...(loss.length ? { loss } : {}) };
+  },
+  validate: validateTextSections,
+};
+export const captureTextSections = (state, parent, blocks) =>
+  captureCodeSections(state, parent, blocks, capturePort);
 export function validateTextSections(state, intent) {
   if (intent.target === "paragraph") return validateBodySections(state, intent);
   if (
