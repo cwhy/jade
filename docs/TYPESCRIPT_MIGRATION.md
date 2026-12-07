@@ -1143,3 +1143,25 @@ fall from 15,710 to 9,250 on that same synthetic workload, not a browser latency
 claim. Four compile obligations cover readonly projections and source/item identity
 confusion. Runtime cases and codec 65 / wire 71 remain unchanged. Complete
 conversion/reducer/session migration remains open.
+
+## T2 continued — retained conversion numbering
+
+Conversion numbering now has one canonical checked implementation. Capture,
+review admission, displayed marker progression and retained-slot filtering share
+existing block, source-window, list-presentation and boundary-family types.
+Unknown basis records become nonempty readonly slots only after shape, source,
+fence, overlap and review checks. Capture callbacks retain their concrete state
+capability. Displayed markers use the existing discriminated numbered/bullet type.
+
+Admission and retention use the same query-local source-partition reader, reusing
+family enumeration and partition arrays within a call. Marker comparison uses
+its checked scalar type instead of JSON serialization. Missing topology targets
+and fences fail explicitly; persisted-data validation remains runtime behavior.
+
+Exact artifact `verify-6yOT2n` passes 4,960 contracts / 129 roots, 48 internal checks,
+strict workspace/installed-consumer types and five demo checks. The focused run
+passes 330 checks (import regression: 63 paths); 1,512 exact capture, admission,
+review, numbering and retention outcomes match, preserving retained slot identity.
+Four compile obligations cover unvalidated basis data, item/replica confusion,
+readonly extents and invalid marker kinds. No runtime cases added or removed.
+Codec 65 / wire 71 unchanged; complete conversion/reducer/session migration is open.
