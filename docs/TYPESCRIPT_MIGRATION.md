@@ -1653,3 +1653,21 @@ fall 4,092 to 2,046 and borrowed ownership maps remain unchanged. Four compile
 obligations cover block placement, owner identities, display-join results and
 readonly projection input. No new runtime family/module; codec 65 / wire 71 and
 runtime case counts unchanged. Legacy reducers/session/app migration remains open.
+
+## T2 continued — reviewed list conversion execution
+
+List admission now returns checked Code sections and nonempty numbering to the
+executor. The executor consumes those same reviewed objects, preserving section
+IDs, first-section marker ownership and reverse Undo ordering; unknown inputs
+cannot reach the execution callback before all admission checks pass. Validation
+wrappers retain their existing void return and errors. The shared nonempty mapping
+helper replaces the local table-size implementation and preserves cardinality
+without an unchecked result cast. No shape-only runtime test family was added.
+
+Exact artifact `verify-2356Yf` passes 4,960 contracts / 129 roots, 48 internal checks,
+strict workspace/installed-consumer types and five demo checks. Focused checks: 215;
+import initialization remains 81 paths. A temporary comparison matches 512 exact
+admission/execution/rejection outcomes, callback order, original part identity and
+reversed Undo batches; rejected inputs never execute. Four compile obligations
+cover target, numbering cardinality, unchecked input and nonempty mapping. Codec
+65 / wire 71 and runtime case counts unchanged; broader migration remains open.

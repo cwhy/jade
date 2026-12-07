@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { mapNonEmpty } from "../collections/non-empty.js";
 import type { NonEmpty } from "../types/content.js";
 import type { BlockId, ColumnId } from "../types/text.js";
 import type {
@@ -27,17 +28,12 @@ export interface RestoreRowHeight extends Omit<ResizeRowCommand, "kind"> {
   readonly kind: "restoreRowHeight";
   readonly owner: string | null;
 }
-export interface RestoreColumnWidth
-  extends Omit<ResizeColumnCommand, "kind" | "width"> {
+export interface RestoreColumnWidth extends Omit<
+  ResizeColumnCommand,
+  "kind" | "width"
+> {
   readonly kind: "restoreColumnWidth";
   readonly values: readonly ColumnSizeValue[];
-}
-function mapNonEmpty<T, R>(
-  values: NonEmpty<T>,
-  map: (value: T) => R,
-): NonEmpty<R> {
-  const [first, ...rest] = values;
-  return [map(first), ...rest.map(map)];
 }
 const same = (a: unknown, b: unknown) =>
   JSON.stringify(a) === JSON.stringify(b);

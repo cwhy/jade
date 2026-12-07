@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
-import { isNonEmpty } from "../collections/non-empty.js";
+import { isNonEmpty, mapNonEmpty } from "../collections/non-empty.js";
+import type { UnreviewedConversionShape } from "./conversion-command-shape.js";
 import type { NonEmpty } from "../types/content.js";
 import type { BlockId } from "../types/text.js";
 import type { SourceWindow } from "../types/retained.js";
@@ -49,7 +50,10 @@ export interface ListConversionPort<S> {
   ): CapturedListPart;
   loss(state: S, part: CapturedListPart): readonly FormattingLoss[];
   extent(state: S, block: BlockId): SourceWindow;
-  review(state: S, input: unknown): ConversionReviewSource;
+  review(
+    state: S,
+    input: unknown,
+  ): ConversionReviewSource & UnreviewedConversionShape;
   members(state: S, part: ConversionReviewSource): readonly BlockId[];
   fail(message: string): never;
 }
@@ -111,11 +115,11 @@ function envelope(input: unknown, fail: (message: string) => never) {
     !("scope" in input) ||
     typeof input.scope !== "string" ||
     !("parts" in input) ||
-    !Array.isArray(input.parts) ||
-    !input.parts.length
+    !Array.isArray(input.parts)
   )
     return fail("Invalid list conversion");
   const parts: readonly unknown[] = input.parts;
+  if (!isNonEmpty(parts)) return fail("Invalid list conversion");
   return {
     parent: input.parent,
     scope: input.scope,
@@ -124,11 +128,11 @@ function envelope(input: unknown, fail: (message: string) => never) {
     numbering: "numbering" in input ? input.numbering : undefined,
   };
 }
-export function validateListCode<S extends ListConversionState>(
+export function reviewListCode<S extends ListConversionState>(
   state: S,
   input: unknown,
   host: ListConversionPort<S>,
-): void {
+): ReviewedListCode {
   const {
     parent,
     scope,
@@ -152,7 +156,7 @@ export function validateListCode<S extends ListConversionState>(
   });
   // Review once, then reuse the resulting source membership for selection and
   // order checks. All intervening operations are read-only queries.
-  const parts = inputs.map((input) => host.review(state, input));
+  const parts = mapNonEmpty(inputs, (input) => host.review(state, input));
   const sources = parts.map((part) => host.members(state, part));
   const selected = new Set<BlockId>();
   for (const id of sources.flat()) {
@@ -165,13 +169,8 @@ export function validateListCode<S extends ListConversionState>(
   const sections = listScopeSections(state, parent, scope, leaves);
   if (sections.length !== parts.length)
     host.fail("List media sections changed; review conversion again");
-  for (const [i, part] of parts.entries()) {
-    if (
-      part.parent !== parent ||
-      part.scope !== scope ||
-      part.target !== "code"
-    )
-      host.fail("List conversion source mismatch");
+  const checked = mapNonEmpty(parts, (part, i) => {
+    assertListPartOwner(part, parent, scope, host.fail);
     const section = sections[i],
       ids = sources[i];
     if (!section || !ids)
@@ -182,5 +181,60 @@ export function validateListCode<S extends ListConversionState>(
       ids.some((id, index) => id !== expected[index])
     )
       host.fail("List selection changed; review conversion again");
-  }
+    return part;
+  });
+  return { parts: checked, numbering };
+}
+
+export type ReviewedListPart = ConversionReviewSource & Extract<
+  UnreviewedConversionShape,
+  { readonly target: "code" }
+> & {
+  readonly parent: BlockId;
+  readonly scope: BlockId;
+};
+export interface ReviewedListCode {
+  readonly parts: NonEmpty<ReviewedListPart>;
+  readonly numbering: NonEmpty<ConversionMarkerSlot>;
+}
+function assertListPartOwner(
+  part: ConversionReviewSource & UnreviewedConversionShape,
+  parent: BlockId,
+  scope: BlockId,
+  fail: (message: string) => never,
+): asserts part is ReviewedListPart {
+  if (part.parent !== parent || part.scope !== scope || part.target !== "code")
+    fail("List conversion source mismatch");
+}
+export function validateListCode<S extends ListConversionState>(
+  state: S,
+  input: unknown,
+  host: ListConversionPort<S>,
+): void {
+  reviewListCode(state, input, host);
+}
+export interface ListExecutionPort<S, I> extends ListConversionPort<S> {
+  execute(
+    part: ReviewedListPart,
+    action: string,
+    group: string,
+    numbering: readonly ConversionMarkerSlot[] | undefined,
+  ): I;
+}
+export function executeListCode<S extends ListConversionState, I>(
+  state: S,
+  input: unknown,
+  action: string,
+  host: ListExecutionPort<S, I>,
+): { readonly kind: "batch"; readonly intents: readonly I[] } {
+  const reviewed = reviewListCode(state, input, host);
+  const inverses = reviewed.parts.map((part, index) =>
+    host.execute(
+      part,
+      `${action}:section:${index}`,
+      action,
+      index === 0 ? reviewed.numbering : undefined,
+    ),
+  );
+  return { kind: "batch", intents: inverses.reverse() };
 }

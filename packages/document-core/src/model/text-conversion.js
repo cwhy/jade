@@ -16,7 +16,7 @@ import {
   sourceBoundaryBefore as boundaryBefore,
   sourceWindowMembers as members,
 } from "./source-edge-query.js";
-import {captureListCode, validateListCode} from "./list-conversion-plan.js";
+import {captureListCode, validateListCode, executeListCode} from "./list-conversion-plan.js";
 import {conversionMembers, conversionFormattingLoss, reviewConversionContent} from "./conversion-content.js";
 import {captureLanguageOrigins, resolveLanguageOwner, matchesLanguageExtent, rememberedCodeLanguage} from "./language-owner.js";
 export {sourceWindowMembers as members} from "./source-edge-query.js";
@@ -267,15 +267,11 @@ export function validateListConversion(state, intent) {
   validateListCode(state, intent, listConversionPort);
 }
 export function executeListConversion(state, intent, action, host) {
-  validateListConversion(state, intent);
-  const inverses = intent.parts.map((part, i) =>
-    executeConversion(state, part, `${action}:section:${i}`, {
-      ...host,
-      listGroup: action,
-      numbering: i === 0 ? intent.numbering : undefined,
-    }),
-  );
-  return { kind: "batch", intents: inverses.reverse() };
+  return executeListCode(state, intent, action, {
+    ...listConversionPort,
+    execute: (part, id, listGroup, numbering) =>
+      executeConversion(state, part, id, {...host, listGroup, numbering}),
+  });
 }
 
 export function conversionSourceScope(state, id) {

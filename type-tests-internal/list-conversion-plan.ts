@@ -11,3 +11,15 @@ const flag:ListCodeConversion = {kind:'listCodeConvert',parent,scope,parts:[part
 // @ts-expect-error Published source windows are readonly.
 part.windows.push({source:parent,left:null,right:null});
 void [empty,wrong,flag];
+import type {ReviewedListPart,ReviewedListCode,ListExecutionPort} from '../packages/document-core/src/model/list-conversion-plan.js';
+declare const reviewed:ReviewedListPart,execution:ListExecutionPort<unknown,string>;
+// @ts-expect-error Execution receives a checked Code part, never a Body conversion.
+execution.execute({...reviewed,target:'paragraph'},'action','group',undefined);
+// @ts-expect-error Checked marker slots cannot be empty.
+const emptyMarkers:ReviewedListCode={parts:[reviewed],numbering:[]};
+// @ts-expect-error Unreviewed input cannot bypass the execution boundary.
+execution.execute({kind:'textConvert',target:'code'},'action','group',undefined);
+import {mapNonEmpty} from '../packages/document-core/src/collections/non-empty.js';
+// @ts-expect-error Mapping cannot claim nonempty output from a possibly empty array.
+mapNonEmpty([] as readonly number[],value=>value+1);
+void emptyMarkers;
