@@ -9,33 +9,33 @@ export type ReplicaId = string & { readonly [identity]: "replica" };
 export type RunId = string & { readonly [identity]: "run" };
 export type CharacterId = string & { readonly [identity]: "character" };
 export interface Piece {
-  run: RunId;
-  from: number;
-  length: number;
+  readonly run: RunId;
+  readonly from: number;
+  readonly length: number;
 }
 export interface Atom {
-  id: CharacterId;
-  char: string;
-  marks: readonly unknown[];
+  readonly id: CharacterId;
+  readonly char: string;
+  readonly marks: readonly unknown[];
 }
 export interface MarkRange {
-  from: number;
-  length: number;
-  marks: readonly unknown[];
+  readonly from: number;
+  readonly length: number;
+  readonly marks: readonly unknown[];
 }
 export interface BackingRun {
-  chars: readonly string[];
-  formats: readonly MarkRange[];
+  readonly chars: readonly string[];
+  readonly formats: readonly MarkRange[];
 }
 export type BackingRuns = Readonly<Record<string, BackingRun | undefined>>;
 export interface Replica {
-  id: ReplicaId;
-  generation: number;
-  owner: BlockId;
-  retired: boolean;
-  origin: string;
-  pieces: readonly Piece[];
-  length: number;
+  readonly id: ReplicaId;
+  readonly generation: number;
+  readonly owner: BlockId;
+  readonly retired: boolean;
+  readonly origin: string;
+  readonly pieces: readonly Piece[];
+  readonly length: number;
 }
 export interface TextOwnershipState {
   readonly runs: BackingRuns;

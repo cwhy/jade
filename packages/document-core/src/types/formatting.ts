@@ -21,7 +21,7 @@ export interface FormatCell {
   readonly layers: readonly FormatLayer[];
 }
 export interface FormatSpan extends Piece {
-  value: number;
+  readonly value: number;
 }
 export interface CompactFormatStore {
   readonly version: 1;

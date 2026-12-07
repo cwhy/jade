@@ -2430,3 +2430,21 @@ artifact `verify-Bul9lK` passes 4,951 contracts / 129 roots, 48 internal checks,
 strict source/installed types, 115 initialization paths and five demo checks.
 No runtime cases added or removed. Codec 65 / wire 71 unchanged. The complete
 creation lifecycle and the larger migration remain unfinished.
+
+
+## types.119 — readonly stored text records
+
+A compile probe demonstrated that readonly replica maps still allowed changing a
+replica length and a nested piece length. Stored replicas, pieces, atoms, backing
+runs/ranges and formatting spans now have readonly fields. Construction buffers
+use module-private mutable shapes; no generic mutable escape helper is exported.
+The same probe now passes its negative expectations. Public installed-consumer
+checks also reject changing a saved gap's piece or an atom identity.
+
+All 178 emitted runtime JavaScript files are byte-identical to types.118. Exact
+artifact `verify-FSp8oE` passes 4,951 contracts / 129 roots, 48 internal checks,
+strict source/installed types and 115 initialization paths. The prior checkpoint's
+276 focused and five demo checks apply to the identical runtime and were not
+repeated. No runtime tests added; these guarantees are compile obligations.
+Codec 65 / wire 71 unchanged; this strengthens read contracts without claiming
+that every retained family or engine module is fully migrated.

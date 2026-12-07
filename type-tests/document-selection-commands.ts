@@ -109,3 +109,11 @@ const internalUndo = {
 const notPublic: TreeCommand = internalUndo;
 // @ts-expect-error Read-view order cannot be mutated by a selection consumer.
 view.order.push(id);
+
+// Stored source extents remain readonly through the installed public gap type.
+declare const retainedGap: import('@cwhy/jade-core/types').StableGap;
+// @ts-expect-error A saved gap cannot mutate a backing piece through its before list.
+if(retainedGap.codec === 2 && retainedGap.before[0])retainedGap.before[0].length=1;
+declare const retainedAtom: import('@cwhy/jade-core/types').Atom;
+// @ts-expect-error Text readers cannot rewrite a returned atom's identity.
+retainedAtom.id=retainedAtom.id;

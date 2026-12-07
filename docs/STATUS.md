@@ -1,16 +1,18 @@
 # Current draft status — December 8, 2026
 
 Jade remains an experimental prototype toward the agreed behavior and architecture.
-Current draft package: `0.1.0-experiment.types.118`, document codec **65**, wire **71**.
+Current draft package: `0.1.0-experiment.types.119`, document codec **65**, wire **71**.
 This stage does not change the persisted representation, rewrite receipts, merge
 the draft PR or deploy a host application.
 
 ## Latest verified checkpoint
 
-Exact installed artifact `verify-Bul9lK` passes 4,951 contracts / 129 roots,
-48 internal checks, strict workspace and installed-consumer types, and five demo
-checks. All 115 import initialization paths and 276 focused checks pass. Comparisons preserve 648 visibility states/write traces/table identities,
-including 108 no-op cases and copy-on-write staging. The preceding admission repair adds one corruption matrix for
+Exact installed artifact `verify-FSp8oE` passes 4,951 contracts / 129 roots,
+48 internal checks and strict workspace/installed-consumer types. The 115 import
+initialization paths pass. All 178 emitted runtime JS files are byte-identical to
+types.118; its 276 focused and five demo checks remain applicable and were not
+repeated for this declaration-only change. Stored-record mutation is rejected by
+new compile obligations, including an installed public-gap consumer. The preceding admission repair adds one corruption matrix for
 untrusted checkpoints; all its assertions remain. Package versions are experimental
 checkpoints, not deployed application upgrades.
 
@@ -27,6 +29,10 @@ are historical evidence, not the current checkpoint; the migration log records
 the subsequent slices in order.
 
 ## Qualified local scope
+
+- Stored replicas, pieces, atoms, backing runs and formatting spans expose
+  readonly fields. Mutability is confined to private construction buffers;
+  readers cannot rewrite nested records through a readonly map.
 
 - Creation visibility has typed node, replica and marker write ports. An
   unchanged projection leaves table identity intact; the lifecycle adapter

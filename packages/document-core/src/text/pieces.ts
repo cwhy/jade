@@ -12,13 +12,15 @@ import type {
   RunId,
   CharacterId,
 } from "../types/text.js";
+type PieceBuilder = { -readonly [K in keyof Piece]: Piece[K] };
+type MarkRangeBuilder = { -readonly [K in keyof MarkRange]: MarkRange[K] };
 // Immutable backing runs + copy-on-write piece descriptors. No CRDT dependency.
 // Offsets count Unicode code points, not UTF-16 units or grapheme clusters.
 export function lengthOf(pieces: readonly Piece[]) {
   return pieces.reduce((n, p) => n + p.length, 0);
 }
-export function concatPieces(...lists: readonly (readonly Piece[])[]) {
-  const result: Piece[] = [];
+export function concatPieces(...lists: readonly (readonly Piece[])[]): Piece[] {
+  const result: PieceBuilder[] = [];
   for (const list of lists)
     for (const p of list) {
       if (!p.length) continue;
@@ -89,7 +91,7 @@ export function internAtoms(
     let run = runs[group.run];
     if (!run) {
       if (group.from !== 0) throw Error("Unknown backing run");
-      const formats: MarkRange[] = [];
+      const formats: MarkRangeBuilder[] = [];
       for (const [i, atom] of group.atoms.entries()) {
         if (
           typeof atom.char !== "string" ||

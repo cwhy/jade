@@ -10,7 +10,7 @@ const gap:Extract<StableGap,{codec:3}>=recordBoundary(state,'marker',block,0,cre
 recordErasureBoundary(state,'erasure','marker',0,erasureWrite);
 // @ts-expect-error Creating a marker cannot alter an erasure's membership chain.
 createWrite('cutLinks');
-// @ts-expect-error Recording an erased marker cannot reassign marker ordinals.
+// @ts-expect-error Recording an erased marker cannot rewrite the ordinal registry.
 erasureWrite('boundaryOrder');
 void gap;
 

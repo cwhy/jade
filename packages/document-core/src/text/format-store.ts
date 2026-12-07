@@ -14,7 +14,8 @@ import type {
 // Only trusted stores reach the reader. Admission validates unknown snapshots below.
 const compact = (store: FormatStore): store is CompactFormatStore =>
   store.version === 1;
-type Segment = Piece & { value: FormatCell | null | undefined };
+type SpanBuilder = { -readonly [K in keyof FormatSpan]: FormatSpan[K] };
+type Segment = { -readonly [K in keyof Piece]: Piece[K] } & { value: FormatCell | null | undefined };
 type Sources = readonly (readonly [string, BackingRun])[];
 const indexes = new WeakMap<CompactFormatStore, Map<RunId, FormatSpan[]>>(),
   checked = new WeakMap<object, Sources>();
@@ -105,7 +106,7 @@ export function updateFormats(
       else group.push({ ...span });
     }
   const values: FormatCell[] = [],
-    spans: FormatSpan[] = [],
+    spans: SpanBuilder[] = [],
     keys = new Map<string, number>(),
     objectKeys = new WeakMap<FormatCell, string>();
   function append(run: RunId, from: number, length: number, value: FormatCell) {

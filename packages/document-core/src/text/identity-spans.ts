@@ -3,6 +3,7 @@ import { isNonEmpty } from "../collections/non-empty.js";
 import type { NonEmpty } from "../types/content.js";
 import { characterAddress } from "./identity.js";
 import type { BackingRuns, Piece } from "../types/text.js";
+type PieceBuilder = { -readonly [K in keyof Piece]: Piece[K] };
 // Lossless references to immutable backing characters. Ordered consumers keep
 // their order; set-valued consumers may sort before compacting.
 export type CompactedIdentities<I extends string = string> =
@@ -24,7 +25,7 @@ export function compactIdentities<I extends string>(
     parsed.sort((a, b) =>
       a.run === b.run ? a.from - b.from : a.run < b.run ? -1 : 1,
     );
-  const idSpans: Piece[] = [];
+  const idSpans: PieceBuilder[] = [];
   for (const { run, from } of parsed) {
     const last = idSpans.at(-1);
     if (last?.run === run && last.from + last.length === from) last.length++;
