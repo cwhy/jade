@@ -58,3 +58,8 @@ export type TreeInverse = RestoreBase &
       }
   );
 export type TreeIntent = TreeCommand | TreeInverse;
+
+export interface StructuralCommandBatch {
+  readonly kind: "batch";
+  readonly intents: NonEmpty<TreeCommand>;
+}

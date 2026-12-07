@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 import type { BlockId } from "../types/text.js";
 import type { NonEmpty } from "../types/content.js";
-import type { TreeCommand, TreeInverse } from "../types/commands.js";
+import type { StructuralCommandBatch, TreeInverse } from "../types/commands.js";
 import type {
   RunStartCommand,
   RunStartActive,
@@ -29,10 +29,7 @@ export interface ContinuationExit {
   readonly creation?: never;
   readonly basis?: never;
 }
-export interface ParagraphExitPlan {
-  readonly kind: "batch";
-  readonly intents: NonEmpty<TreeCommand>;
-}
+export type ParagraphExitPlan = StructuralCommandBatch;
 export interface StructuralExitInverse {
   readonly kind: "batch";
   readonly intents: readonly TreeInverse[];

@@ -657,6 +657,27 @@ plans, state changes, inverse payloads, command order and rejection outcomes acr
 document/cell/nested-item, numbered/bullet, owned/baseline and following-item cases.
 Codec 65 and wire 71 are unchanged; full creation lifecycle and dispatch remain open.
 
+## T2 continued — shared structural planning and item placement
+
+List indentation, whole-item placement and paragraph exit now use one checked
+structural plan builder. It owns temporary-tree mutation, placement stamps, wrapper
+identities and command order. The legacy list-routing adapter supplies the existing
+initial-command offset, preserving IDs when boundary holds precede tree steps.
+Paragraph exit retains its explicit following-list identity; ordinary list wrappers
+retain their numbered identity recipe. Neither is silently renamed.
+
+Whole-item indentation/outdent is a checked implementation with nonempty selected
+items and explicit semantic move input. A single structural batch vocabulary is
+shared with paragraph exit. Builder clients can read the emitted commands but cannot
+append unrelated commands or mutate the plan array through its typed interface.
+The broader list command router and complete creation-placement lifecycle remain JS.
+
+Four shape/identity/readonly obligations use compile checks. No runtime cases were
+added or removed. The existing import regression covers twenty-one entry points.
+The 288 focused checks pass; probes match 432 exact whole-item/list plans and resulting
+states, including prefixed retained-cut holds, plus the unchanged 1,512 paragraph-exit
+comparisons. Codec 65 and wire 71 are unchanged.
+
 ## Remaining stages and exit gates
 
 All stages are implementation-owned and remain open until their evidence passes.

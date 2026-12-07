@@ -1,11 +1,17 @@
 # Current draft status — December 7, 2026
 
 Jade remains an experimental prototype toward the agreed behavior and architecture.
-Current draft package: `0.1.0-experiment.types.26`, document codec **65**, wire **71**.
+Current draft package: `0.1.0-experiment.types.27`, document codec **65**, wire **71**.
 This stage does not change the persisted representation, rewrite receipts, merge
 the draft PR or deploy a host application.
 
 ## Qualified local scope
+
+- List indentation, whole-item movement and paragraph exit share one checked
+  structural builder for temporary-tree edits, stamps, IDs and command order.
+  Whole-item placement is checked; item selections and structural batches are
+  nonempty. Initial hold offsets and explicit following-list IDs are preserved.
+  The surrounding list router and complete placement lifecycle remain JS.
 
 - Paragraph-exit planning and continuation execution are checked. Owned and
   baseline exits have distinct command/mode contracts. Plans are nonempty batches
@@ -129,16 +135,16 @@ the draft PR or deploy a host application.
 - A shallow-frozen root no longer permits stale ownership-index caching. Only
   Jade's transitive immutability certificate authorizes that cache. The preserved
   regression first failed and now passes.
-- Exact installed package run `verify-ExkIYF`: **4,960 contracts / 129 roots**, **48
+- Exact installed package run `verify-EZJLbT`: **4,960 contracts / 129 roots**, **48
   internal checks**, strict workspace and installed-consumer type checks. The existing 500-round point-map oracle and 40,000-character interning check pass.
   A separate 500-schedule comparison retained byte-identical formatting JSON against types.2.
   Rich-grid JSON/HTML/text also match types.3 across 300 generated schedules.
-  All five static-demo checks pass after a fresh site build. The 346 focused
-  list, source-fence, code and independent-insertion checks pass. A one-time probe
-  matches 1,512 exact exit plan/state/inverse/command-order/rejection outcomes.
-  Four type obligations cover construction, modes and execution ports; no runtime
-  cases were added or removed. The existing import regression covers eighteen
-  entry points, including paragraph exit.
+  All five static-demo checks pass after a fresh site build. The 288 focused
+  list, whole-item retention, extent and insertion checks pass. One-time probes
+  match 432 whole-item/list plans and resulting states, plus 1,512 unchanged
+  paragraph-exit outcomes. Four type obligations cover shape, identity and
+  readonly access; no runtime cases were added or removed. The existing import
+  regression covers twenty-one entry points.
   The report derives checked-core inventory from installed package sources.
   CI evidence belongs to exact PR heads.
 

@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: MPL-2.0
+import { structuralPlan } from "./structural-plan.js";
 import { paragraphCreation } from "./creation-queries.js";
 export {
   paragraphCreation,
   retainedParagraphParent,
 } from "./creation-queries.js";
 import { listMarkers } from "./list-marker.js";
-import { treeParent, executeTree, withTreeProjection } from "./tree.js";
+import { treeParent, withTreeProjection } from "./tree.js";
 import type { BlockId } from "../types/text.js";
 import type { ContainerNode } from "../types/document.js";
 import type { TreeCommand } from "../types/commands.js";
@@ -68,50 +69,21 @@ export function paragraphExitSteps(
   )
     throw fail("Continuation exit cannot cross its document/cell scope");
   return withTreeProjection(state, (projected) => {
-    const steps: TreeCommand[] = [];
-    const node = (id: BlockId) => {
-      const n = projected.nodes[id];
-      if (!n) throw fail("Continuation exit placement changed");
-      return n;
-    };
-    const add = (intent: TreeCommand) => {
-      executeTree(projected, intent, `${action}:part:${steps.length}`, {
-        write: () => projected.nodes,
-        fail,
-      });
-      steps.push(intent);
-    };
-    const place = (id: BlockId, target: BlockId, before: BlockId | null) => {
-      const parent = treeParent(projected, id);
-      if (!parent) throw fail("Continuation exit placement changed");
-      add({
-        kind: "treePlace",
-        node: id,
-        from: parent.id,
-        parent: target,
-        before,
-        expected: node(id).placement ?? null,
-      });
-    };
+    const plan = structuralPlan(projected, action, fail, { revive });
     let before = to.children[to.children.indexOf(list.id) + 1] ?? null;
     const following = list.children.slice(list.children.indexOf(item.id) + 1);
     if (following.length) {
       const suffix = (action + ":following-list") as BlockId;
-      add({
-        kind: "treeWrap",
-        id: suffix,
-        type: list.type,
-        nodes: following as [BlockId, ...BlockId[]],
-        from: list.id,
-        expected: following.map((id) => node(id).placement ?? null),
-        ...(revive ? { revive: true } : {}),
-      });
-      place(suffix, to.id, before);
+      plan.wrap(following as [BlockId, ...BlockId[]], list.type, suffix);
+      plan.place(suffix, to.id, before);
       before = suffix;
     }
-    place(block, to.id, before);
+    plan.place(block, to.id, before);
     // The unconditional final placement guarantees at least one structural step.
-    return { kind: "batch", intents: steps as [TreeCommand, ...TreeCommand[]] };
+    return {
+      kind: "batch",
+      intents: plan.intents as readonly [TreeCommand, ...TreeCommand[]],
+    };
   });
 }
 // A seeded/imported continuation owns placement and a cut hold, never a birth.

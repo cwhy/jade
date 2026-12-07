@@ -1,62 +1,27 @@
 // SPDX-License-Identifier: MPL-2.0
+import {structuralPlan} from "./structural-plan.js";
 import { isRetainedListSuffix } from "./list-suffix.js";
 import { orderedCreationPlacements } from "./creation-placement-projection.js";
 import { appendItemPlacement } from "./item-placement.js";
 import { enterMarker } from "./list-marker.js";
 // Paragraph/list partition operations share the current document codec.
 import { apply, gapAt, resolveGap } from "./engine.js";
-import { executeTree, treeParent } from "./tree.js";
+import { treeParent } from "./tree.js";
 import {
   captureRange,
   ReviewRequired,
   validateDestination,
 } from "../selection/range.js";
 const list = (n) => ["bullet_list", "ordered_list"].includes(n?.type);
-const stamp = (n) => n.placement ?? null;
 function builder(state, op, initial = []) {
-  let current = initial.length
+  const current = initial.length
     ? apply(state, { ...op, intent: { kind: "batch", intents: initial } })
     : state;
-  let projected = { ...current, nodes: { ...current.nodes } },
-    intents = [...initial],
-    counter = 0;
-  const add = (i) => {
-    executeTree(projected, i, `${op.id}:part:${intents.length}`, {
-      write: () => projected.nodes,
-      fail: (m) => new ReviewRequired(m),
-    });
-    intents.push(i);
-  };
-  const parent = (id) => treeParent(projected, id),
-    node = (id) => projected.nodes[id];
-  const place = (id, dest, before = null) =>
-    add({
-      kind: "treePlace",
-      node: id,
-      from: parent(id).id,
-      parent: dest,
-      before,
-      expected: stamp(node(id)),
-    });
-  const wrap = (ids, type) => {
-    const id = `${op.id}:list:${++counter}`;
-    add({
-      kind: "treeWrap",
-      id,
-      type,
-      nodes: ids,
-      from: parent(ids[0]).id,
-      expected: ids.map((id) => stamp(node(id))),
-    });
-    return id;
-  };
-  const prune = (id) => {
-    if (node(id)?.live && list(node(id)) && !node(id).children.length)
-      add({ kind: "treePrune", node: id, expected: stamp(node(id)) });
-  };
-  const unwrap = (id) =>
-    add({ kind: "treeUnwrap", node: id, expected: stamp(node(id)) });
+  const projected={...current,nodes:{...current.nodes}};
+  const plan=structuralPlan(projected,op.id,m=>new ReviewRequired(m),{offset:initial.length});
+  const {node,parent,place,wrap,prune,unwrap}=plan;
   const finish = (range, point) => {
+    const intents=[...initial,...plan.intents];
     if (!intents.length) return { intent: null, state, after: range.start };
     const intent = { kind: "batch", intents },
       next = apply(state, { ...op, intent });
