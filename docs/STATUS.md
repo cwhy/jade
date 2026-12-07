@@ -1,16 +1,17 @@
 # Current draft status — December 8, 2026
 
 Jade remains an experimental prototype toward the agreed behavior and architecture.
-Current draft package: `0.1.0-experiment.types.126`, document codec **65**, wire **71**.
+Current draft package: `0.1.0-experiment.types.127`, document codec **65**, wire **71**.
 This stage does not change the persisted representation, rewrite receipts, merge
 the draft PR or deploy a host application.
 
 ## Latest verified checkpoint
 
-Exact installed artifact `verify-QQt7cm` passes 4,951 contracts / 129 roots,
+Exact installed artifact `verify-uG1ZiC` passes 4,952 contracts / 129 roots,
 48 internal checks, strict workspace/installed-consumer types, 119 import
-initialization paths and five demo checks. Creation activation preserves 96 state/inverse/effect-order schedules; all 276
-focused checks pass. Scope/placement review previously preserved 1,920 outcomes.
+initialization paths and five demo checks. All 277 focused checks pass. A new corruption matrix rejects array-valued creation,
+placement and hold dictionaries; it failed before the admission fix. Creation
+activation previously preserved 96 state/inverse/effect-order schedules.
 Stored-record and flow-family mutation remain compile-checked; readonly projection
 preserves branded IDs. The preceding admission repair adds one corruption matrix for
 untrusted checkpoints; all its assertions remain. Package versions are experimental
@@ -29,6 +30,10 @@ are historical evidence, not the current checkpoint; the migration log records
 the subsequent slices in order.
 
 ## Qualified local scope
+
+- Creation/placement/hold dictionary admission rejects arrays through the shared
+  record predicate. One runtime matrix covers mutable and sealed corrupted input;
+  compile checks cannot substitute for this serialized-data validation.
 
 - Creator activity has a typed orchestration port and a shared command shape.
   Content/source reconciliation order remains explicit; independent holds are

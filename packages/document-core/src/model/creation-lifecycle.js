@@ -1,3 +1,4 @@
+import { isRecord } from "../validation/primitives.js";
 import { executeCreationActivity } from "./creation-activity.js";
 import {
   heldCreation, reviewCreationScope as requireScope, reviewRetainedCreationPlacement,
@@ -339,7 +340,7 @@ export function projectCreations(state, host) {
   }
 }
 export function validateCreations(state) {
-  if (!state.creations || typeof state.creations !== "object")
+  if (!isRecord(state.creations))
     throw Error("Missing creation registry");
   const stable = isImmutable(state.creations) && isImmutable(state.nodes);
   if (stable && checkedCreations.get(state.creations) === state.nodes) return;

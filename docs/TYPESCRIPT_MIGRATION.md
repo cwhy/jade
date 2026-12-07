@@ -2591,3 +2591,20 @@ checks pass. Exact artifact `verify-QQt7cm` passes 4,951 contracts / 129 roots,
 five demo checks. New command/read obligations are compile checks, including the
 installed type export; no runtime unit cases added. Codec 65 / wire 71 unchanged.
 The complete creation ledger and remaining lifecycle mutation are still untyped.
+
+
+## types.127 — creation dictionary admission repair
+
+Creation ownership, placement and hold registries now reuse the shared record
+guard instead of accepting every object. The prior validator accepted arrays in
+all three dictionaries. A focused regression fails before the fix and passes
+afterward, testing both mutable and sealed snapshots while preserving input state.
+This is untrusted serialized data, so compile-time types cannot replace the check.
+
+The new regression is one shared corruption matrix, not separate repetitive unit
+cases. All 277 focused checks pass. Exact artifact `verify-uG1ZiC` passes 4,952
+contracts / 129 roots, 48 internal checks, strict workspace/installed types,
+119 initialization paths and five demo checks. The runtime contract count increases
+by one for the demonstrated admission bug; no existing behavior assertion was
+removed. Codec 65 / wire 71 unchanged. Full ownership metadata and inverse schema
+migration remain open; this rejects array dictionaries, not every malformed ledger.

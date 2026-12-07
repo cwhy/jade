@@ -67,3 +67,23 @@ for (const type of ["image", "code"])
         );
       assert.equal(JSON.stringify(s), before);
     });
+
+test('Decoded creation dictionaries reject arrays before certifying retained ownership', () => {
+  const source = fixture(), withCreation = apply(source, paste(source, 'image', 2));
+  for (const field of ['creations', 'creationPlacements', 'holds']) {
+    for (const sealed of [false, true]) {
+      const mutable = structuredClone(field === 'holds' ? withCreation : source);
+      if (field === 'holds') {
+        const records = Object.values(mutable.creations);
+        assert.ok(records.length > 0);
+        for (const record of records) record.holds = [];
+      } else mutable[field] = [];
+      const state = sealed ? immutable(mutable) : mutable;
+      const before = JSON.stringify(state);
+      assert.throws(() => validate(state),
+        /Missing creation registry|Missing creation placements|Invalid creation topology lifetime/,
+        `${field}, sealed=${sealed}`);
+      assert.equal(JSON.stringify(state), before);
+    }
+  }
+});

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { isRecord } from "../validation/primitives.js";
 import {
   orderedCreationPlacements,
   placementSubject,
@@ -48,7 +49,7 @@ export function executeCreationPlacementActive(state, intent, action, host) {
   return activate(state, intent, action, placementHost(state, host));
 }
 export function validateCreationPlacements(state) {
-  if (!state.creationPlacements || typeof state.creationPlacements !== "object")
+  if (!isRecord(state.creationPlacements))
     throw Error("Missing creation placements");
   const seen = new Set(),
     ordinals = new Set(),
@@ -111,8 +112,7 @@ export function validateCreationPlacements(state) {
       typeof r.sourceApplied !== "boolean" ||
       !r.contentInverse ||
       !r.sourceInverse ||
-      !r.holds ||
-      typeof r.holds !== "object" ||
+      !isRecord(r.holds) ||
       r.sourceApplied !== r.active ||
       r.contentApplied !== (r.active || heldCreation(r))
     )
