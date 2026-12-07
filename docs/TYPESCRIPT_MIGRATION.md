@@ -715,6 +715,22 @@ added or removed. The focused run passes 160 behavioral checks plus the existing
 import regression, now covering 25 entry paths. A one-time probe matches 124 exact
 full-state and receipt/inverse checkpoints across moves and both Undo/Redo orders.
 
+## T2 continued — table-boundary paragraph lifecycle
+
+Table-boundary paragraph creation, activation, shape witnesses and retained birth
+order now have checked implementations. Node variants keep birth order on tables
+and paragraph lifecycle metadata on paragraphs. Creation and Undo commands differ;
+text-containing Undo is an ordered tuple of text deletion then paragraph retirement.
+The text inverse retains its caller's metadata through a generic capability; the
+full text command schema is not claimed as migrated.
+
+Direct node-specific writes replace the generic patch helper. Existing safeguards
+still reject removing paragraphs with peer content or structural dependencies.
+Five identity/shape/port/ordering obligations use compile checks. No runtime cases
+were added or removed. The focused run passes 162 behavioral checks and the existing
+import regression (26 paths); a one-time comparison matches 192 exact states and
+receipts across independent births and both Undo/Redo orders, including Unicode.
+
 ## Remaining stages and exit gates
 
 All stages are implementation-owned and remain open until their evidence passes.

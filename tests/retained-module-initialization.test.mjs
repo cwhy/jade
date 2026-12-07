@@ -26,6 +26,7 @@ test("retained-content adapters initialize from model, grid and placement entry 
     "model/creation-placement-model.js",
     "model/creation-placement-lifecycle.js",
     "model/creation-placement.js",
+    "model/boundary-paragraph.js",
     "model/creation-placement-projection.js",
     "model/container-slot.js",
     "model/container-extent.js",
