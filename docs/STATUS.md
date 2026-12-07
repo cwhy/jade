@@ -1,15 +1,15 @@
 # Current draft status — December 7, 2026
 
 Jade remains an experimental prototype toward the agreed behavior and architecture.
-Current draft package: `0.1.0-experiment.types.88`, document codec **65**, wire **71**.
+Current draft package: `0.1.0-experiment.types.89`, document codec **65**, wire **71**.
 This stage does not change the persisted representation, rewrite receipts, merge
 the draft PR or deploy a host application.
 
 ## Latest verified checkpoint
 
-Exact installed artifact `verify-ojC735` passes 4,960 contracts / 129 roots,
+Exact installed artifact `verify-SHEt7F` passes 4,956 contracts / 129 roots,
 48 internal checks, strict workspace and installed-consumer types, and five demo
-checks. The focused deletion/replacement suite passes 383 checks, including all 85 import
+checks. The focused deletion/replacement suite passes 379 checks, including all 86 import
 initialization paths. Package versions are experimental checkpoints, not deployed
 application upgrades.
 
@@ -29,7 +29,9 @@ the subsequent slices in order.
 
 - Deletion claim effects now distinguish semantic ownership from physical
   restoration masks, require owned piece-restoration inverses and typed table
-  writes, and select affected masks in one pass. Snapshot validation is separate.
+  writes, and select affected masks in one pass. Stored-ledger admission now checks
+  unknown payloads and backing-span bounds. Four malformed forms previously accepted
+  are rejected; the consolidated guard matrix retains all original assertions.
 
 - Merged-language defaults have checked origins and readonly derived projections,
   distinct from persisted ownership ledgers. Traversal uses one lazy ancestor set,

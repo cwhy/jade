@@ -1847,3 +1847,23 @@ replacement tests. All 85 initialization paths pass. A temporary comparison matc
 8,192 exact state, inverse, callback, filtering and activity outcomes. Six negative
 compile obligations cover identities, activation, restoration ownership and table
 writes. No runtime cases added or removed; codec 65 / wire 71 unchanged.
+
+## T2 continued — stored deletion ledger admission and consolidated guards
+
+The deletion storage validator now starts with unknown claim/mask payloads, checks
+record maps and owned restoration slices, and reuses the canonical backing-span
+validator. It rejects four independently reproduced malformed inputs previously
+accepted: claim/mask arrays and string-valued piece offsets/lengths. Empty historical
+restoration batches and piece arrays remain no-ops. It does not certify the complete
+inverse/anchor grammar. Mask order comparison uses scalar identities instead of
+serializing both arrays; validated claims are traversed from one local collection.
+
+Exact artifact `verify-SHEt7F` passes 4,956 contracts / 129 roots, 48 internal checks,
+strict workspace/installed-consumer types and five demo checks. Focused checks: 379;
+all 86 initialization paths pass. A temporary comparison matches 4,480 existing
+state/error outcomes across both delivery orders, overlapping deletions and Undo.
+The malformed-ledger test fails before and passes after the repair. Its five original
+assertions are consolidated into one labelled case matrix with the four new cases:
+four fewer test cases, with all original assertions retained. Four compile obligations
+keep input unknown, ownership readonly and backing reads required. Codec 65 / wire 71
+unchanged; valid persisted representation and runtime ownership rules are unchanged.
