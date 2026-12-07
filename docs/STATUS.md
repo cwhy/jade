@@ -1,16 +1,16 @@
 # Current draft status — December 8, 2026
 
 Jade remains an experimental prototype toward the agreed behavior and architecture.
-Current draft package: `0.1.0-experiment.types.121`, document codec **65**, wire **71**.
+Current draft package: `0.1.0-experiment.types.122`, document codec **65**, wire **71**.
 This stage does not change the persisted representation, rewrite receipts, merge
 the draft PR or deploy a host application.
 
 ## Latest verified checkpoint
 
-Exact installed artifact `verify-YJ3pqF` passes 4,951 contracts / 129 roots,
-48 internal checks, strict workspace/installed-consumer types, 115 import
-initialization paths and five demo checks. Comparisons preserve 276 clipboard/mark
-outcomes against the installed prior package and 73 guard identity/fallback cases.
+Exact installed artifact `verify-Jk2cKP` passes 4,951 contracts / 129 roots,
+48 internal checks, strict workspace/installed-consumer types, 116 import
+initialization paths and five demo checks. Ordinary-list publication preserves
+3,096 state/result/write-sequence comparisons; all 276 focused checks pass.
 Stored-record and flow-family mutation remain compile-checked; readonly projection
 preserves branded IDs. The preceding admission repair adds one corruption matrix for
 untrusted checkpoints; all its assertions remain. Package versions are experimental
@@ -29,6 +29,10 @@ are historical evidence, not the current checkpoint; the migration log records
 the subsequent slices in order.
 
 ## Qualified local scope
+
+- Ordinary-list publication has a node-only write port and discriminated child
+  ownership. Shared plan results replace repeated active-cut calculations;
+  placements/layouts are readonly and reuse canonical identities.
 
 - Clipboard/format property inspection shares one implementation. Dictionary
   admission reuses the stricter record predicate while retaining each caller

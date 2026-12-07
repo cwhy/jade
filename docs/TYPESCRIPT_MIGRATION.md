@@ -2484,3 +2484,23 @@ passes 4,951 contracts / 129 roots, 48 internal checks, strict source/installed
 types and 115 initialization paths; five demo checks pass. No runtime cases
 added or removed; all untrusted-input assertions remain. Codec 65 / wire 71
 unchanged. This removes duplicated predicates/casts without weakening admission.
+
+
+## types.122 — typed ordinary-list publication
+
+Ordinary-list publication now has a checked implementation with a node-table-only
+write port. Generated child lists require a child identity; readonly placements
+and layouts reuse the shared repartition plan. The orchestration no longer
+recomputes the active cuts and home index before calling that shared plan.
+Generated child visibility, hidden attachments and wrapper metadata retain their
+established ordering. Explicit local guards reject missing containers and a
+non-list-item wrapper rather than manufacturing a malformed node.
+
+Comparison preserves 3,096 exact states, results and write sequences, including
+nested/generated child lists, all home positions, hidden attachments and staged
+copy-on-write. All 276 focused checks pass. Exact artifact `verify-Jk2cKP` passes
+4,951 contracts / 129 roots, 48 internal checks, strict source/installed types,
+116 initialization paths and five demo checks. No runtime cases added or removed;
+compile obligations cover generated-child identity and restricted writes. Codec 65
+/ wire 71 unchanged. Ordinary-list orchestration and full stored schemas remain
+unfinished; these are working capabilities, not admission certificates.

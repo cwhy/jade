@@ -26,6 +26,7 @@ import { compareErasedBoundaries } from "./boundaries.js";
 // of prose adjacency or a list wrapper. The registry/Undo names are retained
 // internally; family.kind distinguishes prose from legacy list families.
 import { publishBoundaryStarts } from "./boundary-recording.js";
+import { publishListPartition } from "./list-publication.js";
 import { planPartitionEnter } from "./boundary-enter-plan.js";
 import { planBoundaryRepartition } from "./boundary-repartition-plan.js";
 import { indexPartitionText } from "./partition-text-index.js";
@@ -266,13 +267,6 @@ function projectListBoundary(state, intent, action, host) {
     family.cuts[id] = cut;
     family.order.splice(index, 0, id);
   }
-  const active = family.order.filter(
-      (id) => id !== "home" && family.cuts[id].active,
-    ),
-    homeIndex = family.order.indexOf("home"),
-    homePart = family.order
-      .slice(0, homeIndex)
-      .filter((id) => family.cuts[id]?.active).length;
   const pieces = textIndex.pieces(),
     plan = planBoundaryRepartition(family, pieces, total, absolute, fail, "List boundary order changed"),
     { blocks } = plan;
@@ -293,62 +287,9 @@ function projectListBoundary(state, intent, action, host) {
     children(family.parent, rewritePartitionSiblings(layout.blocks, blocks, list.children, fail));
     family.layout = { blocks, home: 0 };
   } else {
-    const before = [],
-      after = [],
-      placements = {};
-    for (const [i, block] of blocks.entries()) {
-      if (i === homePart) continue;
-      const boundary = family.cuts[active[i < homePart ? i : i - 1]],
-        id = boundary.wrapper;
-      write("nodes")[id] = {
-        ...state.nodes[id],
-        id,
-        type: "list_item",
-        live: true,
-        children: [block],
-        placement: state.nodes[id]?.placement ?? action,
-      };
-      placements[id] = state.nodes[id].placement;
-      (i < homePart ? before : after).push(id);
-    }
-    for (const c of Object.values(family.cuts))
-      if (!plan.activeBlocks.has(c.id) && state.nodes[c.wrapper])
-        set(c.wrapper, { live: false, children: [] });
-    const parentItems = [
-      ...before,
-      family.homeItem,
-      ...(childList ? [] : after),
-    ];
-    children(family.list, [
-      ...list.children.slice(0, start),
-      ...parentItems,
-      ...list.children.slice(start + layout.parentItems.length),
-    ]);
-    if (childList) {
-      const next = [
-        ...after,
-        ...childList.children.slice(layout.childItems.length),
-      ];
-      set(childList.id, {
-        children: next,
-        ...(family.generatedChildList ? { live: !!next.length } : {}),
-      });
-    }
-    children(family.homeItem, [
-      blocks[homePart],
-      ...(family.generatedChildList && state.nodes[family.childList].live
-        ? [family.childList]
-        : []),
-      ...family.rest.filter((id) => !state.nodes[id]?.creationHidden),
-    ]);
-    placements[family.homeItem] = home.placement ?? null;
-    family.layout = {
-      blocks,
-      parentItems,
-      childItems: childList ? after : [],
-      home: homePart,
-    };
-    family.placements = placements;
+    const publication = publishListPartition(state, family, plan, action, host);
+    family.layout = publication.layout;
+    family.placements = publication.placements;
   }
   write("listFamilies")[family.id] = family;
   return {
