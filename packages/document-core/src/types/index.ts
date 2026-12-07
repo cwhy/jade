@@ -124,3 +124,5 @@ export type {
   TableMoveCommand,
   RestoreTableOrder,
 } from "./table-order.js";
+
+export type {TableDeletionAxis, TableGeometry, TableDeletionScope, TableDeletionPlan, TableDeleteCommand} from "./table-deletion.js";

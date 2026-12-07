@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { liveForestIds } from "./live-forest.js";
 import { witnessCharacterAddress } from "../text/identity.js";
 export { witnessCharacterAddress } from "../text/identity.js";
 import { formatEntries } from "../text/format-store.js";
@@ -17,22 +18,15 @@ export function cellForest(
   state: CellState,
   cells: readonly BlockId[],
 ): BlockId[] {
-  const ids: BlockId[] = [];
-  const seen = new Set<BlockId>();
-  function walk(id: BlockId) {
-    const n = state.nodes[id];
-    if (!n?.live || seen.has(id)) throw Error("Cell content is unavailable");
-    seen.add(id);
-    ids.push(id);
-    for (const c of n.children || []) walk(c);
+  function* roots(): Iterable<BlockId> {
+    for (const id of cells) {
+      const cell = state.nodes[id];
+      if (!cell?.live || cell.type !== "cell")
+        throw Error("Cell target is unavailable");
+      yield* cell.children;
+    }
   }
-  for (const id of cells) {
-    const c = state.nodes[id];
-    if (!c?.live || c.type !== "cell")
-      throw Error("Cell target is unavailable");
-    for (const child of c.children) walk(child);
-  }
-  return ids;
+  return liveForestIds(state, roots(), "Cell content is unavailable");
 }
 function inPieces(pieces: readonly Piece[], id: string) {
   const { run, offset } = witnessCharacterAddress(id);

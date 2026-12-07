@@ -1,11 +1,18 @@
 # Current draft status — December 7, 2026
 
 Jade remains an experimental prototype toward the agreed behavior and architecture.
-Current draft package: `0.1.0-experiment.types.16`, document codec **65**, wire **71**.
+Current draft package: `0.1.0-experiment.types.17`, document codec **65**, wire **71**.
 This stage does not change the persisted representation, rewrite receipts, merge
 the draft PR or deploy a host application.
 
 ## Qualified local scope
+
+- Table deletion review, retained snapshots and retirement/restoration reducers
+  are checked. Whole-table deletion owns a live or retired replacement paragraph;
+  partial row/column deletion has no placeholder. Owned mutation capabilities
+  are limited to nodes, replicas, boundaries and suspended list contributions.
+  Shared live-subtree traversal replaces duplicate table/cell walkers while
+  preserving overlap/cycle rejection and sequential cell admission.
 
 - Table row/column order and column-width distribution are checked implementations.
   Move commands distinguish row identities from column identities; inverses carry
@@ -67,17 +74,17 @@ the draft PR or deploy a host application.
 - A shallow-frozen root no longer permits stale ownership-index caching. Only
   Jade's transitive immutability certificate authorizes that cache. The preserved
   regression first failed and now passes.
-- Exact installed package run `verify-espy8q`: **4,960 contracts / 129 roots**, **47
+- Exact installed package run `verify-SwHvah`: **4,960 contracts / 129 roots**, **47
   internal checks**, strict workspace and installed-consumer type checks. The existing 500-round point-map oracle and 40,000-character interning check pass.
   A separate 500-schedule comparison retained byte-identical formatting JSON against types.2.
   Rich-grid JSON/HTML/text also match types.3 across 300 generated schedules.
-  All five static-demo checks pass after a fresh site build. The 242 existing
-  focused table movement/distribution/deletion/insertion/resize checks pass.
-  A one-time 732-comparison probe preserves exact witnesses, state and Undo/Redo
-  including retired rows and columns. Six shape obligations use compile checks;
-  no runtime tests were added or removed. The existing fresh-import regression
-  was expanded after reproducing a grid-first initialization failure; deferred
-  adapter callbacks fix it across all five entry paths. CI is tied to PR heads.
+  All five static-demo checks pass after a fresh site build. The 220 focused
+  table deletion/order/insertion, cell clear/paste and fresh-import checks pass.
+  A one-time 144-schedule probe matches 1,152 byte-identical deletion plans,
+  validation results, states and inverses. Another probe preserves 42 forest
+  results/errors including admission order, overlap and cycles. Seven shape
+  obligations use compile checks; no runtime tests were added or removed.
+  CI evidence belongs to exact PR heads.
 
 See [TypeScript stages and boundaries](TYPESCRIPT_MIGRATION.md). Same-container
 rich text/image movement and insertion behavior remain covered by the existing

@@ -453,6 +453,27 @@ The existing fresh-import regression now covers five grid/model entry points and
 first reproduced the failure. All borrowed callbacks resolve at invocation. This
 adds coverage to one regression, not another shape-only runtime test.
 
+## T2 continued — table deletion lifecycle
+
+Deletion review/geometry, full retained snapshots, retirement and conditional
+restoration are canonical checked implementations. Whole-table lifecycle variants
+require a replacement paragraph: live after deletion, with a retirement owner after
+restoration. Partial row/column variants carry no placeholder. Scope types retain
+row/column identity domains and prohibit partial whole-table deletion. The mutation
+port writes only nodes, replicas, boundaries and suspended list contributions.
+
+Snapshots explicitly project scope fields instead of copying a review plan or an
+older snapshot into a new one. Generic presentation witnesses keep their complete
+payloads. The original codec/field order and exact absence semantics are preserved.
+Grid and content-presentation bindings remain a small legacy adapter.
+
+Table deletion and cell clearing now share checked live-subtree traversal. Iterable
+roots preserve sequential cell validation, so a later invalid cell does not hide an
+earlier invalid child. Overlap and cycles are rejected, not deduplicated. Existing
+behavior tests remain: 220 focused cases, 1,152 byte-identical comparisons over 144
+deletion/Undo/Redo schedules and 42 exact forest result/error comparisons. Seven
+shape obligations use compile checks; no runtime cases were added or removed.
+
 ## Remaining stages and exit gates
 
 All stages are implementation-owned and remain open until their evidence passes.
