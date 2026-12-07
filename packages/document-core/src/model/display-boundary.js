@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { readDisplayEndpoints, validateDisplayBoundary } from "./display-boundary-admission.js";
 import { captureDisplayBoundary, displayOriginsDiffer } from "./conversion-capture-plan.js";
 import { executeDisplayJoinEffect } from "./conversion-effects.js";
 import { reviewDisplayLedger } from "./conversion-ledger-review.js";
@@ -22,65 +23,21 @@ export function needsDisplayBoundary(state, left, right) {
 export function captureDisplayJoin(state, parent, left, right) {
   return captureDisplayBoundary(state,parent,left,right,capturePort);
 }
-function endpoint(state, parent, edge, side) {
-  if (
-    !edge ||
-    Object.keys(edge).sort().join(",") !== "extent,scope" ||
-    !(edge.scope === null || typeof edge.scope === "string") ||
-    !edge.extent ||
-    Object.keys(edge.extent).sort().join(",") !== "left,right,source" ||
-    typeof edge.extent.source !== "string" ||
-    ![edge.extent.left, edge.extent.right].every(
-      (x) => x === null || typeof x === "string",
-    )
-  )
-    throw Error("Malformed display source extent");
-  const projection = conversionProjection(state, { parent, scope: edge.scope }),
-    ids = members(state, edge.extent);
-  if (!ids.length || ids.some((id) => !projection.owner.has(id)))
-    throw Error("Display source extent left its origin");
-  return { block: projection.owner.get(side === "left" ? ids.at(-1) : ids[0]) };
-}
+const admissionPort = {
+  projection: (state, parent, scope) => conversionProjection(state, {parent,scope}),
+  members: (state, extent) => members(state, extent),
+  layout: (state, parent) => conversionLayout(state, parent),
+  differentOrigins: (state, left, right) => needsDisplayBoundary(state, left, right),
+};
 function endpoints(state, intent) {
-  return {
-    left: endpoint(state, intent.parent, intent.left, "left"),
-    right: endpoint(state, intent.parent, intent.right, "right"),
-  };
+  return readDisplayEndpoints(state, intent, admissionPort);
 }
 export function displayJoinBlocks(state, intent) {
-  const p = endpoints(state, intent);
-  return [p.left.block, p.right.block];
+  const pair=endpoints(state,intent);
+  return [pair.left.block,pair.right.block];
 }
 export function validateDisplayJoin(state, intent) {
-  if (
-    !intent ||
-    Object.keys(intent).sort().join(",") !== "kind,left,parent,right" ||
-    intent.kind !== "displayJoin" ||
-    typeof intent.parent !== "string" ||
-    !["doc", "cell"].includes(state.nodes[intent.parent]?.type)
-  )
-    throw Error("Invalid display boundary witness");
-  const { left, right } = endpoints(state, intent),
-    groups = conversionLayout(state, intent.parent),
-    flat = groups.flatMap((g) => g.blocks);
-  const i = flat.indexOf(right.block),
-    a = groups.find((g) => g.blocks.includes(left.block)),
-    b = groups.find((g) => g.blocks.includes(right.block));
-  if (
-    i < 1 ||
-    flat[i - 1] !== left.block ||
-    !a ||
-    !b ||
-    !(
-      (a === b && ["paragraph", "code"].includes(a.type)) ||
-      (a.type === "paragraph" && b.type === "paragraph")
-    )
-  )
-    throw Error("Display boundary is not adjacent compatible text");
-  if (!needsDisplayBoundary(state, left.block, right.block))
-    throw Error("Use the retained canonical boundary");
-  if (a === b && a.boundaries[a.blocks.indexOf(right.block) - 1]?.hidden)
-    throw Error("Display boundary is already deleted");
+  validateDisplayBoundary(state,intent,admissionPort);
 }
 export function executeDisplayJoin(state, intent, action, {write, execute, fail}) {
   return executeDisplayJoinEffect(state, intent, action, {

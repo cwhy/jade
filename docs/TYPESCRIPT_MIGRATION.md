@@ -1776,3 +1776,21 @@ Three negative compile obligations and two positive exterior-null checks cover
 review, source identity and read ownership. No runtime test family/module added;
 codec 65 / wire 71 and runtime case counts unchanged. Endpoint/admission and broader
 migration remain open.
+
+## T2 continued — typed display endpoint and adjacency admission
+
+A focused display-boundary admission module now owns edge syntax, source membership,
+adjacency, source-origin compatibility and already-hidden-boundary checks. Raw
+source strings stay distinct from resolved BlockIds; syntax checks do not falsely
+certify the complete retained command. Missing projected owners reject explicitly.
+The legacy display-boundary module now mainly binds checked capture, admission,
+effects, projection and ledger review to the remaining graph adapters.
+
+Exact artifact `verify-vQLSr4` passes 4,960 contracts / 129 roots, 48 internal checks,
+strict workspace/installed-consumer types and five demo checks. Focused checks: 256;
+initialization now covers 83 paths, adding the admission module and its legacy
+adapter to the existing regression. A temporary comparison matches 5,376 exact
+shape/membership/adjacency/rejection outcomes and unchanged input, plus the explicit
+missing-owner rejection. Four compile obligations cover opaque input, resolved
+identities, required structural review and readonly endpoints. Runtime test family
+counts and codec 65 / wire 71 unchanged; broader migration remains open.
