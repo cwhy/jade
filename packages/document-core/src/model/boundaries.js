@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
+import { members, preceding } from "./boundary-order-query.js";
+export { members, compareErasedBoundaries } from "./boundary-order-query.js";
 import { writable, erase } from "./draft.js";
 // Exact erasure membership as immutable, interned prefix chains. Each erasure
 // has one head; a link records a cut ordinal, its erased offset and its prefix.
@@ -8,26 +10,6 @@ export function rememberBoundary(state, id, block, offset) {
   writable(state, "boundaryOrder").push(id);
   writable(state, "boundaries")[id] = { block, offset, ordinal };
   return { codec: 3, boundary: id };
-}
-// Match B2's existential ordering rule without modifying the shared chains.
-export function members(state, entry) {
-  const result = [];
-  for (let id = entry.head; id !== null; id = state.cutLinks[id].previous) {
-    const link = state.cutLinks[id];
-    result.push([link.ordinal, link.at]);
-  }
-  return result.reverse();
-}
-function preceding(state, divider) {
-  const earlier = new Set();
-  if (!divider) return earlier;
-  for (const entry of Object.values(state.erasures)) {
-    const list = members(state, entry),
-      match = list.find(([ordinal]) => ordinal === divider.ordinal);
-    if (match)
-      for (const [ordinal, at] of list) if (at < match[1]) earlier.add(ordinal);
-  }
-  return earlier;
 }
 export function repartitionBoundaries(
   state,
@@ -292,18 +274,4 @@ export function addErasureBoundary(state, key, id, at) {
     at,
   });
   writable(state, "erasures")[key] = { ...entry, head };
-}
-export function compareErasedBoundaries(state, a, b) {
-  let order = 0;
-  for (const entry of Object.values(state.erasures)) {
-    const entries = members(state, entry),
-      x = entries.find(([n]) => n === state.boundaries[a].ordinal),
-      y = entries.find(([n]) => n === state.boundaries[b].ordinal);
-    if (!x || !y || x[1] === y[1]) continue;
-    const next = Math.sign(x[1] - y[1]);
-    if (order && order !== next)
-      throw Error("Contradictory erased boundary order");
-    order = next;
-  }
-  return order;
 }

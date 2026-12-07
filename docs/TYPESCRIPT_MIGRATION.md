@@ -2161,3 +2161,22 @@ placement metadata. All 177 focused checks pass. Exact installed artifact
 workspace/installed-consumer types, 103 initialization paths and five demo checks.
 Codec 65 / wire 71 remain unchanged. The executor orchestration, retained boundary
 readers and remaining command/state contracts are still unfinished.
+
+
+## types.105 — retained erasure ordering reads
+
+Erasure membership, predecessor lookup and boundary comparison now use shared
+readonly chain/ordinal read capabilities. The comparator scans existing links
+directly instead of materializing an array and searching it twice. Backward
+traversal preserves the first-forward-match rule; all erasure witnesses still
+participate in contradiction detection. Unknown admission and chain mutation
+remain separate. Three compile obligations cover explicit predecessors and
+immutable chain/offset reads; runtime corruption assertions remain intact.
+
+A temporary comparison preserves 10,970 exact membership, precedence and ordering
+outcomes, including 912 contradictory-order rejections, without mutating inputs.
+All 177 focused checks pass. Exact installed artifact `verify-4sNNNz` passes
+4,950 contracts / 129 roots, 48 internal checks, strict workspace/installed-consumer
+types, 104 initialization paths and five demo checks. Codec 65 / wire 71 remain
+unchanged. Executor orchestration and the remaining retained writers still need
+strict migration.
