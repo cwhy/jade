@@ -4,14 +4,8 @@ import {
   conversionLayout,
   languageOwner,
 } from "./text-conversion.js";
-import {
-  CODE_LANGUAGES,
-  codeLanguageState,
-  changeLanguage,
-  projectLanguage,
-  validateLanguageProjection,
-  languageInverse,
-} from "./language-ledger.js";
+import {planCodeLanguage,reviewLanguageChoice} from "./code-language-plan.js";
+import {reviewCodeLanguageStorage} from "./language-ledger.js";
 export {
   CODE_LANGUAGES,
   codeLanguageState,
@@ -21,25 +15,23 @@ import { effectiveLanguage } from "./effective-language.js";
 // Conversion ownership remains an explicit legacy read adapter.
 export const effectiveLanguageRecord = (state, raw, seen) =>
   effectiveLanguage(state, raw, languageOwner, seen);
-function targetRecord(state, intent) {
-  if (intent.conversion !== undefined)
-    return languageOwner(
-      state,
-      conversionCodeRecord(state, intent.conversion, intent.block),
-    );
+function resolveTarget(state, intent) {
+  if (intent.conversion !== undefined) {
+    const conversion = conversionCodeRecord(state, intent.conversion, intent.block);
+    return {kind:"conversion", conversion:intent.conversion, parent:conversion.parent,
+      record:languageOwner(state, conversion)};
+  }
   const node = state.nodes[intent.block];
   if (!node?.live || node.type !== "code")
     throw Error("Code block is unavailable; restore it before editing");
-  return node;
+  return {kind:"native", record:node};
 }
-const codeRecord = (record) => ({ ...record, type: "code" });
 export function validateCodeLanguage(state, intent) {
-  const record = targetRecord(state, intent);
-  if (!CODE_LANGUAGES.includes(intent.language))
-    throw Error("Unsupported code language");
+  const {record} = resolveTarget(state, intent);
+  reviewLanguageChoice(intent.language);
   return record;
 }
-function writeLanguage(state, intent, next, write) {
+function writeLanguage(state, next, write) {
   if (next.kind === "textConvert") {
     const root = state.nodes[state.root];
     write("nodes")[root.id] = {
@@ -51,69 +43,21 @@ function writeLanguage(state, intent, next, write) {
   } else write("nodes")[next.id] = next;
 }
 
-export function executeCodeLanguage(state, intent, action, { write, fail }) {
-  const automatic = intent.kind === "codeLanguageAuto",
-    adding = automatic || intent.kind === "codeLanguage",
-    node = adding
-      ? validateCodeLanguage(state, intent)
-      : targetRecord(state, intent);
-  // Detection is merely a default. A stale paste still inserts its text, but
-  // cannot change the language after any intervening accepted document edit.
-  const group =
-    intent.conversion !== undefined
-      ? conversionLayout(
-          state,
-          conversionCodeRecord(state, intent.conversion, intent.block).parent,
-        ).find(
-          (g) => g.conversion === intent.conversion && g.id === intent.block,
-        )
-      : null;
-  const size =
-    intent.conversion !== undefined
-      ? group
-        ? group.blocks.reduce(
-            (n, id) => n + state.replicas[state.nodes[id].text].length,
-            0,
-          ) +
-          group.blocks.length -
-          1
-        : Infinity
-      : state.replicas[node.text]?.length;
-  if (
-    automatic &&
-    (state.revision !== intent.revision ||
-      codeLanguageState(codeRecord(effectiveLanguageRecord(state, node)))
-        .explicit ||
-      size !== 0)
-  )
-    return { kind: "batch", intents: [] };
-  writeLanguage(
-    state,
-    intent,
-    projectLanguage(node, changeLanguage(node, intent, action, fail)),
-    write,
-  );
-  return languageInverse(intent, action);
+const languagePlanPort = {
+  resolve:resolveTarget,
+  layout:conversionLayout,
+  blockLength:(state,id)=>state.replicas[state.nodes[id].text].length,
+  nativeLength:(state,node)=>state.replicas[node.text]?.length,
+  effective:effectiveLanguageRecord,
+};
+export function executeCodeLanguage(state, intent, action, {write,fail}) {
+  const plan=planCodeLanguage(state,intent,action,{...languagePlanPort,fail});
+  if(plan.kind === "write") writeLanguage(state,plan.record,write);
+  return plan.inverse;
 }
 export function validateCodeLanguages(state) {
-  const conversions = state.nodes[state.root].textConversions || [];
-  for (const raw of conversions) {
-    if (raw.languageOrigins) effectiveLanguageRecord(state, raw);
-    if (
-      raw.languageSource &&
-      (raw.codeLanguages !== undefined || Object.hasOwn(raw, "language"))
-    )
-      throw Error("Remembered code language must have one owner");
-    if (
-      (raw.codeLanguages !== undefined || Object.hasOwn(raw, "language")) &&
-      raw.target !== "code"
-    )
-      throw Error("Language metadata requires a code conversion");
-  }
-  for (const node of [
-    ...Object.values(state.nodes),
-    ...conversions.map(codeRecord),
-  ]) {
-    validateLanguageProjection(node);
-  }
+  reviewCodeLanguageStorage(state.nodes[state.root].textConversions || [], {
+    nodes:()=>Object.values(state.nodes),
+    effective:raw=>effectiveLanguageRecord(state,raw),
+  });
 }

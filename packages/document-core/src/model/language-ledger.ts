@@ -36,17 +36,18 @@ export function codeLanguageState(
     contribution: active?.id ?? null,
   };
 }
+export type ProjectedLanguage<N extends LanguageFields> = Omit<
+  N,
+  "language" | "codeLanguages"
+> & {
+  language?: string;
+  codeLanguages: LanguageLedger;
+};
 export function projectLanguage<N extends LanguageFields>(
   node: N,
   ledger: LanguageLedger,
-): Omit<N, "language" | "codeLanguages"> & {
-  language?: string;
-  codeLanguages: LanguageLedger;
-} {
-  const next: Omit<N, "language" | "codeLanguages"> & {
-    language?: string;
-    codeLanguages: LanguageLedger;
-  } = { ...node, codeLanguages: ledger };
+): ProjectedLanguage<N> {
+  const next: ProjectedLanguage<N> = { ...node, codeLanguages: ledger };
   const active = chosenLanguage(ledger);
   if (active) next.language = active.language;
   else if (ledger.present) next.language = ledger.base;
@@ -150,11 +151,12 @@ export function assertLanguageLedger(
     ids.add(layer.id);
   }
 }
-export function validateLanguageProjection(node: {
+export interface LanguageProjectionRead {
   readonly type?: unknown;
   readonly language?: unknown;
   readonly codeLanguages?: unknown;
-}): void {
+}
+export function validateLanguageProjection(node: LanguageProjectionRead): void {
   if (node.codeLanguages === undefined) return;
   if (node.type !== "code") throw Error("Invalid code language ledger");
   assertLanguageLedger(node.codeLanguages);
@@ -176,4 +178,32 @@ export function structuralLanguageShape<N extends LanguageFields>(
     return node;
   const { codeLanguages, ...shape } = node;
   return shape;
+}
+
+export interface ConversionLanguageStorageRead extends LanguageProjectionRead {
+  readonly target?: unknown;
+  readonly languageOrigins?: unknown;
+  readonly languageSource?: unknown;
+}
+export interface CodeLanguageStoragePort<C> {
+  nodes(): Iterable<LanguageProjectionRead>;
+  effective(record: C): unknown;
+}
+// Ownership metadata and effective projections are checked without asserting
+// the rest of a stored conversion, source reference or document node's grammar.
+export function reviewCodeLanguageStorage<
+  C extends ConversionLanguageStorageRead,
+>(conversions: readonly C[], host: CodeLanguageStoragePort<C>): void {
+  for (const raw of conversions) {
+    if (raw.languageOrigins) host.effective(raw);
+    const local =
+      raw.codeLanguages !== undefined || Object.hasOwn(raw, "language");
+    if (raw.languageSource && local)
+      throw Error("Remembered code language must have one owner");
+    if (local && raw.target !== "code")
+      throw Error("Language metadata requires a code conversion");
+  }
+  for (const node of host.nodes()) validateLanguageProjection(node);
+  for (const raw of conversions)
+    validateLanguageProjection({ ...raw, type: "code" });
 }

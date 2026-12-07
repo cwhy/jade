@@ -1867,3 +1867,21 @@ assertions are consolidated into one labelled case matrix with the four new case
 four fewer test cases, with all original assertions retained. Four compile obligations
 keep input unknown, ownership readonly and backing reads required. Codec 65 / wire 71
 unchanged; valid persisted representation and runtime ownership rules are unchanged.
+
+## T2 continued — checked code-language writes and retained metadata review
+
+Code-language commands now produce an explicit write/no-op plan. A stale automatic
+choice has no record to write; successful changes carry their owned language inverse.
+The resolver retains the displayed conversion separately from its actual language
+owner and reads the conversion once. A shared ProjectedLanguage type removes repeated
+result declarations while preserving caller metadata. Retained language validation
+reuses one local-metadata check and visits native/converted records separately,
+avoiding the combined mapped array. It does not certify full stored-source grammar.
+
+Exact artifact `verify-CcUUK1` passes 4,956 contracts / 129 roots, 48 internal checks,
+strict workspace/installed-consumer types and five demo checks. Focused checks: 135;
+all 87 initialization paths pass. Temporary comparisons match 3,840 exact language
+write/no-op/inverse/error outcomes (converted-record reads 2,560 to 1,920) and 3,528
+stored-metadata/projection outcomes. Six compile obligations cover target context,
+automatic revisions, write versus no-op results, owned inverses and partial admission.
+Runtime case counts, codec 65 and wire 71 are unchanged; broader migration remains open.

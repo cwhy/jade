@@ -1,15 +1,15 @@
 # Current draft status — December 7, 2026
 
 Jade remains an experimental prototype toward the agreed behavior and architecture.
-Current draft package: `0.1.0-experiment.types.89`, document codec **65**, wire **71**.
+Current draft package: `0.1.0-experiment.types.90`, document codec **65**, wire **71**.
 This stage does not change the persisted representation, rewrite receipts, merge
 the draft PR or deploy a host application.
 
 ## Latest verified checkpoint
 
-Exact installed artifact `verify-SHEt7F` passes 4,956 contracts / 129 roots,
+Exact installed artifact `verify-CcUUK1` passes 4,956 contracts / 129 roots,
 48 internal checks, strict workspace and installed-consumer types, and five demo
-checks. The focused deletion/replacement suite passes 379 checks, including all 86 import
+checks. The focused language suite passes 135 checks, including all 87 import
 initialization paths. Package versions are experimental checkpoints, not deployed
 application upgrades.
 
@@ -26,6 +26,10 @@ are historical evidence, not the current checkpoint; the migration log records
 the subsequent slices in order.
 
 ## Qualified local scope
+
+- Code-language effects have explicit checked write/no-op plans and owned inverses.
+  Displayed conversion and language owner remain distinct; their resolution is
+  reused. Retained metadata review avoids a combined native/conversion array.
 
 - Deletion claim effects now distinguish semantic ownership from physical
   restoration masks, require owned piece-restoration inverses and typed table
