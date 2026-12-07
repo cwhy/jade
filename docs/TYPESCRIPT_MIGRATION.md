@@ -1828,3 +1828,22 @@ results, rejection/callback order, member-array identity and unchanged input.
 Five compile obligations cover required ownership/language review, identity types,
 readonly membership and unknown caller data. No runtime test cases added or removed.
 Codec 65 / wire 71 unchanged; broader migration remains open.
+
+## T2 continued — typed deletion claims and physical restoration effects
+
+Semantic deletion claims and physical visibility masks now have separate readonly
+records and command types. Physical restoration requires retained pieces, an erasure
+boundary and its deletion owner; ordinary text insertion cannot substitute for it.
+The effect reducer uses typed table writes and restoration batches, one mask-selection
+pass instead of two, and the canonical identity iterator directly. Empty semantic
+claims remain valid after filtering unknown/future identities. Reverse physical
+restoration order and independent claim ownership are unchanged. Snapshot validation
+remains a separate legacy boundary for the next slice.
+
+Exact artifact `verify-ojC735` passes 4,960 contracts / 129 roots, 48 internal checks,
+strict workspace/installed-consumer types and five demo checks. Focused checks: 383,
+including the existing five-editor, overlapping-deletion, malformed-ledger and
+replacement tests. All 85 initialization paths pass. A temporary comparison matches
+8,192 exact state, inverse, callback, filtering and activity outcomes. Six negative
+compile obligations cover identities, activation, restoration ownership and table
+writes. No runtime cases added or removed; codec 65 / wire 71 unchanged.

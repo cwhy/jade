@@ -4,73 +4,9 @@ import { locations } from "./locations.js";
 // Semantic deletion membership is independent of the currently visible text.
 // Physical masks retain the existing erasure/cut metadata and are caches of
 // visibility transitions, never the authority for Undo ownership.
+import {applyTextClaim} from "./text-claim-effects.js";
 export function executeTextClaim(state, intent, action, host) {
-  let id, claim;
-  if (intent.kind === "textClaimActive") {
-    id = intent.claim;
-    claim = state.textClaims[id];
-    if (
-      !claim ||
-      typeof intent.active !== "boolean" ||
-      claim.active === intent.active
-    )
-      throw host.fail("Text deletion activity changed");
-    host.write("textClaims")[id] = { ...claim, active: intent.active };
-  } else {
-    id = action;
-    if (state.textClaims[id]) throw host.fail("Text deletion identity reused");
-    // Preserve the existing no-op meaning of unknown identities. A deletion
-    // cannot reserve a future actor/sequence identity before it exists.
-    const live = locations(state);
-    claim = {
-      id,
-      ids: intent.ids.filter((id) => live.has(id) || state.deleted[id]),
-      active: true,
-    };
-    host.write("textClaims")[id] = claim;
-  }
-  const target = new Set(claim.ids),
-    affected = new Set(target),
-    expanded = [];
-  // Rebuild the masks intersecting this contribution, including hidden overlap.
-  // Other inactive edits keep their own restoration affiliations unchanged.
-  const masks = Object.entries(state.textMasks).map(([key, mask]) => ({
-      key,
-      mask,
-    })),
-    selected = new Set();
-  for (const entry of masks)
-    if (entry.mask.ids.some((id) => target.has(id))) selected.add(entry.key);
-  for (const entry of masks)
-    if (selected.has(entry.key)) {
-      expanded.push([entry.key, entry.mask]);
-      for (const id of entry.mask.ids) affected.add(id);
-    }
-  // Invert physical removals in reverse order. Semantic claim order does not
-  // determine text order; retained boundaries and origins do.
-  for (const [key, mask] of expanded.toReversed()) {
-    host.execute(mask.inverse, `${action}:unmask:${key}`);
-    delete host.write("textMasks")[key];
-  }
-  const hidden = new Set();
-  for (const c of Object.values(state.textClaims))
-    if (c.active) for (const id of c.ids) if (affected.has(id)) hidden.add(id);
-  if (hidden.size) {
-    const key = `${action}:mask`,
-      inverse = host.remove({ kind: "delete", ids: [...hidden] }, key),
-      ids = [];
-    function collect(i) {
-      if (i.kind === "batch") i.intents.forEach(collect);
-      else if (i.kind === "insert") ids.push(...host.identities(i.pieces));
-    }
-    collect(inverse);
-    if (ids.length) host.write("textMasks")[key] = { ids, inverse };
-  }
-  return {
-    kind: "textClaimActive",
-    claim: id,
-    active: intent.kind === "textClaimActive" ? !intent.active : false,
-  };
+  return applyTextClaim(state, intent, action, {...host, locations});
 }
 export function validateTextClaims(state) {
   if (!state.textClaims || !state.textMasks)

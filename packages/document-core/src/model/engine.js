@@ -1069,7 +1069,6 @@ function execute(state, intent, action, materialization = null) {
       fail: (m) => new Conflict(m),
       execute: (i, id) => execute(state, i, id),
       remove: (i, id) => remove(state, i, id),
-      identities: (p) => identities(p),
     });
   if (["split", "listSplit"].includes(intent.kind))
     return split(state, intent, action, materialization);

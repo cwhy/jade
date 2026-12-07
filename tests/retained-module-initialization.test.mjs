@@ -48,6 +48,8 @@ test("retained-content adapters initialize from model, grid and placement entry 
     "commands/text-replacement-review.js",
     "commands/text-replacement.js",
     "collections/non-empty.js",
+    "model/text-claim-effects.js",
+    "model/text-claims.js",
     "model/undo-identities.js",
     "model/undo-storage.js",
     "model/undo-validation.js",
