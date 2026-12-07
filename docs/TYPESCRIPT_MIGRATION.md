@@ -612,6 +612,29 @@ The 298 focused checks pass. A one-time probe matches 6,192 capture, validation,
 resolution, projection and source-window membership outcomes. Complete creation
 ownership and conversion reducers remain open; codec 65 and wire 71 are unchanged.
 
+## T2 continued — creation lineage and wrapper restoration
+
+Creation extent, paragraph ownership, retained parent lookup and wrapper restoration
+now have checked implementations. These readers follow certified source/cut lineage,
+not adjacent text or arbitrary neighboring blocks. The grammar predicate is shared
+across paragraph and created-item extent paths. Read capabilities expose only the
+nodes, families, creations or placement records each query needs. Non-list family
+kinds do not falsely claim list-specific fields; missing structural witnesses fail
+explicitly at their use boundary.
+
+Wrapper restoration accepts only the wrap inverse variant and emits concrete block
+locations and placement witnesses. Generic recursive batch handling stays in the
+legacy inverse adapter, preserving unrelated commands. Paragraph-parent queries no
+longer depend on the paragraph-exit mutation module, removing that query/mutation
+cycle. Complete creation lifecycle and command dispatch remain open.
+
+Four construction/readonly/narrowing obligations use compile checks. No runtime
+cases were added or removed. The existing import regression covers eighteen entry
+points. The 295 focused checks pass; one-time probes match 6,408 exact extent,
+parent ownership and restoration outcomes, including mixed grammar rejection,
+retired members, independent descendants and no-op identity. Codec 65 and wire 71
+are unchanged.
+
 ## Remaining stages and exit gates
 
 All stages are implementation-owned and remain open until their evidence passes.

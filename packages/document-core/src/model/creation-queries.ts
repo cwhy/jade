@@ -1,0 +1,242 @@
+// SPDX-License-Identifier: MPL-2.0
+import { treeParent } from "./tree.js";
+import type { BlockId } from "../types/text.js";
+import type { DocumentTopologyNode } from "../types/document.js";
+import type { Placement } from "../types/commands.js";
+import type {
+  CreationQueryState,
+  CreationExtentRecord,
+  CreationExtent,
+  CreationFamily,
+  CreationProseOwner,
+  WrapperRestoration,
+} from "./creation-query-state.js";
+export function creationExtent(
+  state: Pick<CreationQueryState, "nodes" | "listFamilies">,
+  r: CreationExtentRecord,
+  fail: (message: string) => Error,
+): CreationExtent {
+  const fs = Object.values(state.listFamilies).filter((f) =>
+    r.members.includes(f.source),
+  );
+  if (fs.length > 1)
+    throw fail("Created extent spans unsupported paragraph families");
+  const f = fs[0];
+  if (!f)
+    return {
+      f: null,
+      roots: [r.root],
+      members: r.members,
+      children: r.children,
+      cutMembers: [],
+      lineageMembers: [],
+    };
+  const lineageMembers = [
+    f.source,
+    ...Object.values(f.cuts).map((c) => c.block),
+  ];
+  const paragraphGrammar = () =>
+    ["prose", "flow"].includes(f.kind ?? "") &&
+    !(
+      f.kind === "flow" && f.regions?.some((region) => region.kind !== "prose")
+    );
+  if (r.kind === "paragraph") {
+    if (!paragraphGrammar())
+      throw fail("Created paragraph changed its retained grammar");
+    const members = [...new Set([...r.members, ...f.layout.blocks])];
+    return {
+      f,
+      roots: f.layout.blocks,
+      members,
+      children: [],
+      cutMembers: f.layout.blocks,
+      lineageMembers,
+    };
+  }
+  if (f.kind) {
+    if (!paragraphGrammar())
+      throw fail("Created extent changed its paragraph grammar");
+    const children = r.children.flatMap((id) =>
+      id === f.source ? f.layout.blocks : [id],
+    );
+    const members = [...new Set([...r.members, ...f.layout.blocks])];
+    return {
+      f,
+      roots: [r.root],
+      members,
+      children,
+      cutMembers: [r.root, ...f.layout.blocks],
+      lineageMembers,
+    };
+  }
+  if (f.homeItem !== r.root || f.list !== r.parent)
+    throw fail("Created forest changed its retained family scope");
+  const { parentItems, childItems, home } = f.layout;
+  // List-only fields are required here; the broad read capability also admits
+  // prose and legacy family kinds without pretending they have list structure.
+  if (!parentItems || !childItems || home === undefined || !f.rest)
+    throw fail("Created forest has no retained list layout");
+  const head = f.layout.blocks[home];
+  if (head === undefined)
+    throw fail("Created forest acquired an unrelated structural dependency");
+  const child = f.generatedChildList ? f.childList : null;
+  if (f.generatedChildList && (!child || !state.nodes[child]))
+    throw fail("Created forest has no generated child list");
+  const members = [
+    ...new Set([
+      ...r.members,
+      ...f.layout.blocks,
+      ...parentItems,
+      ...childItems,
+      ...(child ? [child] : []),
+    ]),
+  ];
+  const children = [
+    head,
+    ...(child && state.nodes[child]?.live ? [child] : []),
+    ...f.rest,
+  ];
+  if (children.some((id) => !members.includes(id)))
+    throw fail("Created forest acquired an unrelated structural dependency");
+  return {
+    f,
+    roots: parentItems,
+    members,
+    children,
+    cutMembers: [
+      ...f.layout.blocks,
+      ...parentItems,
+      ...childItems,
+      ...(child && state.nodes[child]?.live ? [child] : []),
+    ],
+    lineageMembers,
+  };
+}
+// Only wrap-restoration inverses need lineage expansion. Generic batch dispatch
+// remains at the unconverted command boundary and preserves other inverse kinds.
+export function restoreCreatedWrapper(
+  state: Pick<CreationQueryState, "nodes" | "listFamilies" | "creations">,
+  inverse: WrapperRestoration,
+  creations: readonly string[],
+  fail: (message: string) => Error,
+): WrapperRestoration {
+  const r = creations
+    .map((id) => {
+      const r = state.creations[id];
+      if (!r) throw fail("Unknown created extent");
+      return r;
+    })
+    .find((r) => r.root === inverse.node);
+  if (!r) return inverse;
+  const extent = creationExtent(state, r, fail);
+  if (!extent.f?.kind) return inverse;
+  const previous = new Map(
+      inverse.children.map((child, index) => {
+        const expected = inverse.childExpected
+          ? inverse.childExpected[index]
+          : inverse.expected;
+        if (expected === undefined)
+          throw fail("Created extent has incomplete placement witnesses");
+        return [child.id, { child, expected }];
+      }),
+    ),
+    known = new Set(extent.lineageMembers);
+  for (const id of previous.keys())
+    if (
+      !extent.children.includes(id) &&
+      (!known.has(id) ||
+        state.nodes[id]?.live ||
+        state.nodes[id]?.clearedBy ||
+        state.nodes[id]?.structureDeletedBy)
+    )
+      throw fail("Created extent lost an independent structural member");
+  const childExpected: Placement[] = [];
+  const children = extent.children.map((id, i) => {
+    const prior = previous.get(id);
+    if (prior) {
+      childExpected.push(prior.expected);
+      return prior.child;
+    }
+    const node = state.nodes[id];
+    if (!known.has(id) || !node?.live)
+      throw fail("Unknown member in created extent");
+    const placement = node.placement ?? null;
+    childExpected.push(placement);
+    return {
+      id,
+      parent: inverse.node,
+      before: extent.children[i + 1] ?? null,
+      placement,
+    };
+  });
+  return { ...inverse, children, childExpected };
+}
+export function paragraphCreation(
+  state: Pick<CreationQueryState, "nodes" | "listFamilies" | "creations">,
+  block: BlockId,
+): CreationExtentRecord | null {
+  const family = Object.values(state.listFamilies).find(
+    (f) =>
+      f.source === block ||
+      Object.values(f.cuts).some((c) => c.block === block),
+  );
+  const source = family?.source ?? block,
+    owner = state.nodes[source]?.creation;
+  const r = owner === undefined ? undefined : state.creations[owner];
+  return r?.kind === "paragraph" ? r : null;
+}
+export function retainedParagraphParent(
+  state: Pick<CreationQueryState, "nodes" | "creationPlacements">,
+  r: CreationExtentRecord,
+  parent: DocumentTopologyNode | null | undefined,
+): boolean {
+  if (r.kind !== "paragraph" || !parent) return false;
+  let scope: DocumentTopologyNode | undefined = parent;
+  while (scope && scope.type !== "doc" && scope.type !== "cell")
+    scope = treeParent(state, scope.id);
+  return (
+    scope?.id === r.scope &&
+    (parent.id === r.parent ||
+      Object.values(state.creationPlacements).some(
+        (p) =>
+          p.creations.includes(r.id) &&
+          p.intent.kind === "creationParagraphExit" &&
+          p.destination === parent.id,
+      ))
+  );
+}
+export function creationProseContainer(
+  state: CreationQueryState,
+  source: BlockId,
+  owner: DocumentTopologyNode | null | undefined,
+): owner is CreationProseOwner {
+  const basis =
+    Object.values(state.listFamilies).find((f) =>
+      f.layout.blocks.includes(source),
+    )?.source ?? source;
+  const id = state.nodes[basis]?.creation,
+    r = id === undefined ? undefined : state.creations[id];
+  return (
+    !!r &&
+    r.members.includes(basis) &&
+    !!owner &&
+    ((r.kind === "paragraph" &&
+      retainedParagraphParent(state, r, owner) &&
+      (owner.type === "doc" ||
+        owner.type === "cell" ||
+        owner.type === "list_item")) ||
+      (owner.id === r.root && owner.type === "list_item") ||
+      (owner.id === r.scope && (owner.type === "doc" || owner.type === "cell")))
+  );
+}
+export function creationProseParent(
+  state: CreationQueryState,
+  family: Pick<CreationFamily, "source" | "layout">,
+  parent: (id: BlockId) => DocumentTopologyNode | null | undefined,
+): CreationProseOwner | null {
+  const owner = parent(family.source);
+  return creationProseContainer(state, family.source, owner) &&
+    family.layout.blocks.every((id) => parent(id)?.id === owner.id)
+    ? owner
+    : null;
+}

@@ -1,17 +1,9 @@
+import {paragraphCreation} from "./creation-queries.js";
+export {paragraphCreation,retainedParagraphParent} from "./creation-queries.js";
 // SPDX-License-Identifier: MPL-2.0
 import {listMarkers} from "./list-marker.js";
 import { treeParent, executeTree, withTreeProjection } from "./tree.js";
 
-export function paragraphCreation(state, block) {
-  const family = Object.values(state.listFamilies).find(
-    (f) =>
-      f.source === block ||
-      Object.values(f.cuts).some((c) => c.block === block),
-  );
-  const source = family?.source ?? block;
-  const r = state.creations[state.nodes[source]?.creation];
-  return r?.kind === "paragraph" ? r : null;
-}
 // Paragraph exits use the existing owned-placement graph. Text and cut identity
 // stay independent of tree geometry, including later moves and owned Undo.
 export function paragraphExitSteps(
@@ -82,25 +74,6 @@ export function paragraphExitSteps(
     return { kind: "batch", intents: steps };
   });
 }
-// A cut made after an exit keeps its own placement when that exit is undone.
-// Only destinations certified by the placement ledger are admitted here.
-export function retainedParagraphParent(state, r, parent) {
-  if (r.kind !== "paragraph" || !parent) return false;
-  let scope = parent;
-  while (scope && !["doc", "cell"].includes(scope.type))
-    scope = treeParent(state, scope.id);
-  return (
-    scope?.id === r.scope &&
-    (parent.id === r.parent ||
-      Object.values(state.creationPlacements).some(
-        (p) =>
-          p.creations.includes(r.id) &&
-          p.intent.kind === "creationParagraphExit" &&
-          p.destination === parent.id,
-      ))
-  );
-}
-
 // Imported/seeded content has no birth effect. Exiting it owns only placement
 // and a cut hold, derived at acceptance; it never fabricates creation history.
 export function executeContinuationExit(state,intent,action,host) {
