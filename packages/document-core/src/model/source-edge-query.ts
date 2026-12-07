@@ -192,3 +192,63 @@ export function sourceWindowMembers(
   if (start < 0 || end <= start) failWindow("invalid partition extent");
   return blocks.slice(start, end);
 }
+
+// Language/Undo ownership queries retain inactive cuts. Do not reuse the active
+// fence admission path above: releasing a cut does not erase its source identity.
+export function retainedWindowsContain(
+  state: SourceFamilyRead,
+  windows: readonly SourceWindow[],
+  visible: { has(source: BlockId): boolean },
+  block: BlockId,
+): boolean {
+  let families: Map<BlockId, SourceBoundaryFamily> | undefined;
+  const partitions = new Map<
+    SourceBoundaryFamily,
+    {
+      readonly cuts: ReadonlyMap<string, number>;
+      readonly blocks: ReadonlyMap<BlockId, number>;
+      readonly length: number;
+    }
+  >();
+  for (const extent of windows) {
+    if (!visible.has(extent.source)) continue;
+    if (!families) {
+      families = new Map();
+      for (const family of Object.values(state.listFamilies))
+        if (family.kind !== "flow" && !families.has(family.source))
+          families.set(family.source, family);
+    }
+    const family = families.get(extent.source);
+    if (!family) {
+      if (block === extent.source) return true;
+      continue;
+    }
+    let partition = partitions.get(family);
+    if (!partition) {
+      const cuts = family.order.filter((key) => key !== "home"),
+        blocks = [
+          family.source,
+          ...cuts.map((key) => cutAt(family, key).block),
+        ],
+        cutIndex = new Map<string, number>(),
+        blockIndex = new Map<BlockId, number>();
+      cuts.forEach((id, index) => {
+        if (!cutIndex.has(id)) cutIndex.set(id, index);
+      });
+      blocks.forEach((id, index) => {
+        if (!blockIndex.has(id)) blockIndex.set(id, index);
+      });
+      partition = { cuts: cutIndex, blocks: blockIndex, length: blocks.length };
+      partitions.set(family, partition);
+    }
+    const start =
+        extent.left === null ? 0 : (partition.cuts.get(extent.left) ?? -1) + 1,
+      end =
+        extent.right === null
+          ? partition.length
+          : (partition.cuts.get(extent.right) ?? -1) + 1,
+      index = partition.blocks.get(block) ?? -1;
+    if (index >= start && index < end) return true;
+  }
+  return false;
+}

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import type { Contribution } from "../types/contribution.js";
 import { conversionHasBasis } from "./conversion-bases.js";
 import { identities } from "../text/pieces.js";
 import type { UnreviewedConversionShape } from "./conversion-command-shape.js";
@@ -13,11 +14,8 @@ export interface ConversionActive {
 // Shape admission precedes this reducer; current-content review still runs here
 // before any write. Stored entries deliberately promise only lifecycle fields.
 export type ConversionExecution = UnreviewedConversionShape | ConversionActive;
-export interface ConversionEffectEntry extends Readonly<
-  Record<string, unknown>
-> {
-  readonly id: string;
-  readonly active: boolean;
+export interface ConversionEffectEntry
+  extends Contribution, Readonly<Record<string, unknown>> {
   readonly listGroup?: string | undefined;
 }
 export type ConversionChildEffect =

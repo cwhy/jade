@@ -1525,3 +1525,22 @@ fall 4,500 to 2,250. Two additional compile obligations reject replica membershi
 and mutation of projected sets. No new runtime test family or module was added.
 Codec 65 / wire 71 and runtime case counts are unchanged. Full scope/effect/session
 and app migration remains open; this is an unmerged, undeployed prototype.
+
+## T2 continued — typed retained source membership
+
+Language/Undo membership uses the checked retained-window query beside source-edge
+admission. It explicitly includes inactive cuts, unlike active editing admission.
+The query indexes first-match families/cuts/blocks within its call, preserves source
+visibility and historical fence behavior, and leaves live-parent admission with
+the caller. Invalid missing cut records use the shared descriptive cut lookup
+error rather than an incidental property-access error. Conversion envelope/effect
+read types now reuse the shared Contribution identity/lifecycle definition.
+
+Exact artifact `verify-whuqJq` passes 4,960 contracts / 129 roots, 48 internal checks,
+strict workspace/installed-consumer types and five demo checks. Focused checks: 199;
+import initialization remains 79 paths. A temporary probe matches 7,200 exact
+retained-window results including inactive cuts, duplicate identities, missing
+fences and source visibility, without input mutation. Four compile obligations
+cover complete fence sides, block identity, visibility capabilities and readonly
+cut ordering. No runtime test family or module was added. Codec 65 / wire 71 and
+runtime case counts are unchanged; full command/session/app migration remains open.

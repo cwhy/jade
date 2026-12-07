@@ -7,6 +7,7 @@ import {conversionBasisIds as basisIds, conversionHasBasis as hasBasis, lookupCo
 import {assertTextConversionShape} from "./conversion-command-shape.js";
 import {conversionStylesJoin} from "./conversion-join-query.js";
 import {
+  retainedWindowsContain,
   displayedSourceFamily as familyFor,
   sourceBoundaryFamily as sourceFamily,
   sourceWindowFor as windowFor,
@@ -431,22 +432,7 @@ function retainedConversionContains(state, entry, block) {
   const parent = state.nodes[entry.parent];
   if (!parent?.live) return false;
   const projected = conversionProjection(state, entry);
-  const contains = entry.windows.some((extent) => {
-    if (!projected.owner.has(extent.source)) return false;
-    const family = sourceFamily(state, extent.source);
-    if (!family) return block === extent.source;
-    const cuts = family.order.filter((key) => key !== "home");
-    const blocks = [
-      family.source,
-      ...cuts.map((key) => family.cuts[key].block),
-    ];
-    const start = extent.left === null ? 0 : cuts.indexOf(extent.left) + 1;
-    const end =
-      extent.right === null ? blocks.length : cuts.indexOf(extent.right) + 1;
-    const index = blocks.indexOf(block);
-    return index >= start && index < end;
-  });
-  return contains;
+  return retainedWindowsContain(state, entry.windows, projected.owner, block);
 }
 
 const listConversionPort = {

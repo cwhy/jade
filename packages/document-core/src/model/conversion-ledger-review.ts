@@ -1,13 +1,10 @@
 // SPDX-License-Identifier: MPL-2.0
+import type { Contribution } from "../types/contribution.js";
 // Stored inactive/retired records have a weaker contract than current commands.
 // Only the envelope is certified here; semantic fields remain unknown until the
 // existing lifecycle-specific reviewers admit them.
-export interface StoredConversionEnvelope extends Readonly<
-  Record<string, unknown>
-> {
-  readonly id: string;
-  readonly active: boolean;
-}
+export interface StoredConversionEnvelope
+  extends Contribution, Readonly<Record<string, unknown>> {}
 export interface ConversionLedgerPort<S> {
   display(state: S): void;
   ledger(state: S): readonly unknown[];
