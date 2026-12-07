@@ -22,8 +22,8 @@ type Retained<N extends DocumentTopologyNode> = N & {
 } & (N extends { type: "table" }
     ? {
         readonly rowOrder?: readonly BlockId[];
-        readonly rowOrderOwner?: string | null;
-        readonly columnOrderOwner?: string | null;
+        readonly rowOrderOwner?: string;
+        readonly columnOrderOwner?: string;
       } & (
         | { readonly columnOrder?: never; readonly columns?: never }
         | {

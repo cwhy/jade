@@ -111,3 +111,16 @@ export type {
   CodeLanguageIntent,
   CodeLanguageView,
 } from "./code-language.js";
+
+export type {
+  DistributionWitness,
+  DistributeColumnsCommand,
+  RestoreDistributedWidths,
+} from "./table-distribution.js";
+
+export type {
+  TableAxis,
+  TableOrderWitness,
+  TableMoveCommand,
+  RestoreTableOrder,
+} from "./table-order.js";

@@ -10,10 +10,10 @@ export { forestContentWitness, cellsAlreadyEmpty } from "./cell-content.js";
 export const cellWitness = (state, cells) =>
   content.cellWitness(state, cells, cellPresentationWitness);
 const ports = {
-  presentation: cellPresentationWitness,
-  resolveRange: resolveCellRange,
-  validateAssets: validateGridAssets,
-  // Resolve this legacy binding when invoked, not while a module cycle initializes.
+  // Resolve legacy callbacks on invocation so importing any cycle entry is safe.
+  presentation: (...args) => cellPresentationWitness(...args),
+  resolveRange: (...args) => resolveCellRange(...args),
+  validateAssets: (...args) => validateGridAssets(...args),
   format: (state, intent, action, host) =>
     executeTableFormat(state, intent, action, host),
   hasPendingCreatedBy: (state, action) =>

@@ -19,7 +19,7 @@ export type GridLookup<S> = (
   readonly rows: NonEmpty<BlockId>;
   readonly cells: NonEmpty<NonEmpty<BlockId>>;
 };
-interface SizeHost {
+export interface SizeHost {
   write(key: "nodes"): TableMaps["nodes"];
   fail(message: string): Error;
 }

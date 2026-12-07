@@ -432,6 +432,27 @@ Eight shape obligations are compiler checks. Existing behavioral tests remain:
 cover state, Undo, projection and malformed loaded metadata. No runtime tests were
 added or removed. See STATUS.md for the exact packaged verification artifact.
 
+## T2 continued — table ordering and distribution
+
+The table order/distribution implementations are checked TypeScript. Row and column
+moves are separate command variants with distinct identity domains, nonempty move
+selections and typed restoration witnesses. Shared live-slot permutation retains
+retired identities; restoration membership and stale-witness checks remain runtime
+contracts. Retained owner fields are strings or absent; null belongs to witnesses
+and restoration intent, not stored table nodes.
+
+Column distribution delegates to the existing checked resize/restore implementation,
+including fractional widths and exact per-cell ownership restoration. Readable grid
+reachability remains a small JS binding. Six invalid constructions use compiler
+checks. All 242 focused table contracts pass; 732 differential comparisons retain
+exact state, witnesses, widths and Undo/Redo over retired rows/columns.
+
+A new entry order exposed the same legacy initialization class as the earlier
+formatting callback: grid-first import read resolveCellRange before initialization.
+The existing fresh-import regression now covers five grid/model entry points and
+first reproduced the failure. All borrowed callbacks resolve at invocation. This
+adds coverage to one regression, not another shape-only runtime test.
+
 ## Remaining stages and exit gates
 
 All stages are implementation-owned and remain open until their evidence passes.
