@@ -1202,3 +1202,24 @@ ordering/ownership, missing/outside-marker and invalid-live-source outcomes matc
 with input state unchanged. Three additional compile obligations cover required
 join capabilities, source/replica identity and readonly ordering. Runtime cases,
 codec 65 and wire 71 are unchanged; complete migration remains open.
+
+## T2 continued — typed list display fragments
+
+Display fragment construction now has one canonical TypeScript implementation.
+Empty results have a null identity and cannot claim continuation; nonempty results
+carry a block identity. Readonly virtual containers and list markers reuse existing
+topology/presentation types. Generated collision-checked IDs are display identities,
+not admitted serialized input. One traversal carries original/selected first-leaf
+identities upward, replacing repeated leaf walks for partial ancestors. Stored
+text/media IDs, unrelated metadata and shallow shell freezing are preserved.
+Missing/cyclic trees and missing markers fail explicitly. Full list-run assembly
+remains an explicit JS boundary.
+
+Exact artifact `verify-TjXTfg` passes 4,960 contracts / 129 roots, 48 internal checks,
+strict workspace/installed-consumer types and five demo checks. The focused run
+passes 330 checks (import regression: 66 paths); 6,144 exact fragment identity,
+content, continuation, marker and collision outcomes match, including metadata,
+serialization order, frozen shells and unchanged source state. Four compile
+obligations cover empty identity use, replica/source confusion, impossible empty
+continuations and mutation. Runtime cases and codec 65 / wire 71 are unchanged;
+complete migration and qualification remain open.
