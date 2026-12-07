@@ -1418,3 +1418,21 @@ obligations reject premature parent/character certification, Code boundary edges
 Body loss, conflicting bases and unreviewed loss use. Runtime case counts and
 codec 65 / wire 71 unchanged. Full semantic conversion/effect/session migration
 remains unfinished; this is still an unmerged, undeployed, unpublished prototype.
+
+## T2 continued — checked original conversion ownership
+
+Basis lookup and original-owner admission now share a checked module. Its retained
+read capability is separate from the stricter authored-command shape. Lookup keeps
+first-match behavior and explicit missing references. Admission validates original
+scopes/groups, counts each root's membership once, and lazily reads direct source
+ownership once. Scoped sources still require exactly one original owner; direct
+sources in cross-origin styles require none. No contribution or source is mutated.
+
+Exact artifact `verify-OioTwW` passes 4,960 contracts / 129 roots, 48 internal checks,
+strict workspace/installed-consumer types and five demo checks. Focused checks: 362;
+import initialization: 75 paths. A temporary probe matches 12,960 exact basis,
+overlap, scope, first-match and rejection outcomes without changing input. Direct
+projection reads decrease 2,194 to 1,848 in that workload. Four compile obligations
+cover missing roots, source/owner identity and readonly query output. Runtime case
+counts and codec 65 / wire 71 remain unchanged. Full conversion language admission,
+effects, session and app migration remain unfinished; no merge/deploy/publication.

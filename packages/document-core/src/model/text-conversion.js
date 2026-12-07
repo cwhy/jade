@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import {conversionBasisIds as basisIds, conversionHasBasis as hasBasis, lookupConversionBases, validateConversionOwners} from "./conversion-bases.js";
 import {assertTextConversionShape} from "./conversion-command-shape.js";
 import {conversionStylesJoin} from "./conversion-join-query.js";
 import {
@@ -55,8 +56,6 @@ const fail = (message) => {
 const ledger = placedConversionLedger;
 // Structural ownership stays with each original conversion. A later style may
 // depend on several originals without combining their marker slots or Undo.
-const basisIds = (entry) => entry.bases || (entry.basis ? [entry.basis] : []);
-const hasBasis = (entry) => basisIds(entry).length > 0;
 const retainsListStructure = (state, entry) =>
   (entry.active || sectionRetainsGroup(state,entry.listGroup)) &&
   entry.scope &&
@@ -67,7 +66,7 @@ const retainsListStructure = (state, entry) =>
 
 const originalBases = (state, entry) =>
   hasBasis(entry)
-    ? basisIds(entry).map((id) => ledger(state).find((e) => e.id === id))
+    ? lookupConversionBases(ledger(state), basisIds(entry))
     : [entry];
 export { windowFor, boundaryBefore };
 const contentPort = {
@@ -159,40 +158,18 @@ export function captureConversion(
     fail("select in document order");
   return intent;
 }
+const conversionOwnerPort = {
+  ledger(state) { return ledger(state); },
+  members(state, root) { return contributionMembers(state, root); },
+  directOwners(state, parent) { return proseProjectionSources(state, parent).owner; },
+  fail,
+};
 export function validateConversion(state, intent) {
   assertTextConversionShape(state, intent, fail);
   validateOrigins(state, intent);
   const ids = contributionMembers(state, intent),
     possible = new Set(ids.slice(1).map((id) => boundaryBefore(state, id)));
-  if (hasBasis(intent)) {
-    const roots = originalBases(state, intent);
-    for (const basis of roots) {
-      if (
-        !basis?.scope ||
-        hasBasis(basis) ||
-        basis.parent !== intent.parent ||
-        !originScopes(intent).includes(basis.scope) ||
-        !basis.listGroup
-      )
-        fail("Unknown scoped conversion basis");
-    }
-    const allowed = roots.map(
-      (basis) => new Set(contributionMembers(state, basis)),
-    );
-    if (
-      ids.some(
-        (id) =>
-          allowed.filter((set) => set.has(id)).length !==
-          (intent.origins &&
-          proseProjectionSources(state, intent.parent).owner.has(id)
-            ? 0
-            : 1),
-      )
-    )
-      fail("Conversion needs exactly one original owner per source");
-  }
-  if (intent.origins && originScopes(intent).length && !hasBasis(intent))
-    fail("Cross-origin style requires original conversion owners");
+  validateConversionOwners(state, intent, ids, conversionOwnerPort);
   if (intent.languageSource !== undefined) {
     if (intent.target !== "code") fail("Only code may remember a language");
     const owner = languageOwner(state, intent);
