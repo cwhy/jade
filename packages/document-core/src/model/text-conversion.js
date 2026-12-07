@@ -9,7 +9,6 @@ import {conversionBasisIds as basisIds, conversionHasBasis as hasBasis, lookupCo
 import {assertTextConversionShape, reviewLogicalEnter} from "./conversion-command-shape.js";
 import {conversionStylesJoin} from "./conversion-join-query.js";
 import {
-  retainedWindowsContain,
   displayedSourceFamily as familyFor,
   sourceBoundaryFamily as sourceFamily,
   sourceWindowFor as windowFor,
@@ -17,7 +16,7 @@ import {
   sourceWindowMembers as members,
 } from "./source-edge-query.js";
 import {captureListCode, validateListCode, executeListCode} from "./list-conversion-plan.js";
-import {conversionMembers, conversionFormattingLoss, reviewConversionContent} from "./conversion-content.js";
+import {conversionMembers, conversionFormattingLoss, reviewConversionContent, currentConversionFor, retainedCodeConversion, readConversionSources, hasRetainedScopedBody} from "./conversion-content.js";
 import {captureLanguageOrigins, resolveLanguageOwner, matchesLanguageExtent, rememberedCodeLanguage} from "./language-owner.js";
 export {sourceWindowMembers as members} from "./source-edge-query.js";
 import {projectDisplaySlots} from './display-slot.js';
@@ -225,31 +224,18 @@ const logicalEnterPort = {
 export function validateLogicalEnter(state, intent) {
   reviewLogicalEnter(state, intent, logicalEnterPort);
 }
+const retainedConversionPort = {
+  ledger: state => ledger(state),
+  retired: sourceRecordRetired,
+  members: contributionMembers,
+  projection(state, entry) { return conversionProjection(state, entry); },
+  fail,
+};
 export function bodyConversionFor(state, block) {
-  return ledger(state).findLast(
-    (e) =>
-      e.active &&
-      !sourceRecordRetired(state, e) &&
-      contributionMembers(state, e).includes(block),
-  );
+  return currentConversionFor(state, block, retainedConversionPort);
 }
-
-// Metadata addresses a retained conversion, not its current visible partition.
-// Undo may release its boundary while a language message is still in flight.
-// Membership therefore uses the retained cut order (including inactive cuts);
-// the source must still belong to the original live container.
 export function conversionCodeRecord(state, id, block) {
-  const entry = ledger(state).find((e) => e.id === id && e.target === "code");
-  if (!entry) fail("unknown code conversion");
-  if (!retainedConversionContains(state, entry, block))
-    fail("code language source left its conversion");
-  return entry;
-}
-function retainedConversionContains(state, entry, block) {
-  const parent = state.nodes[entry.parent];
-  if (!parent?.live) return false;
-  const projected = conversionProjection(state, entry);
-  return retainedWindowsContain(state, entry.windows, projected.owner, block);
+  return retainedCodeConversion(state, id, block, retainedConversionPort);
 }
 
 const listConversionPort = {
@@ -275,14 +261,7 @@ export function executeListConversion(state, intent, action, host) {
 }
 
 export function conversionSourceScope(state, id) {
-  const entry = ledger(state).find((e) => e.id === id);
-  if (
-    !entry ||
-    !["code", "paragraph"].includes(entry.target) ||
-    sourceRecordRetired(state, entry)
-  )
-    fail("Unknown or retired text selection");
-  return { entry, sources: contributionMembers(state, entry) };
+  return readConversionSources(state, id, retainedConversionPort);
 }
 
 // A follow-up style owns presentation only. It shares the original list group
@@ -309,13 +288,7 @@ export function captureScopedStyle(state, parent, blocks, target) {
 }
 
 export function retainedScopedBody(state, block) {
-  return ledger(state).some(
-    (e) =>
-      originScopes(e).length &&
-      hasBasis(e) &&
-      e.target === "paragraph" &&
-      retainedConversionContains(state, e, block),
-  );
+  return hasRetainedScopedBody(state, block, retainedConversionPort);
 }
 
 // Whole-block round trips share the original owned language history, rather

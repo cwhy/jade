@@ -1,4 +1,10 @@
 // SPDX-License-Identifier: MPL-2.0
+import { retainedWindowsContain } from "./source-edge-query.js";
+import type { SourceFamilyRead } from "./source-edge-query.js";
+import type { Contribution } from "../types/contribution.js";
+import { conversionHasBasis } from "./conversion-bases.js";
+import type { ConversionBasisRead } from "./conversion-bases.js";
+import { originScopes } from "./conversion-origin-plan.js";
 import { retainedSourceSpans } from "./retained-source-spans.js";
 import type { JoinedSourceState } from "./retained-source-spans.js";
 import type {
@@ -180,5 +186,93 @@ export function reviewConversionContent<S extends ConversionContentState>(
   )
     host.fail(
       "Formatting changed or loss was not reviewed; review conversion again",
+    );
+}
+
+// Current display membership and retained historical membership are separate
+// capabilities. An inactive cut may still identify a delayed language operation.
+export type RetainedConversionRead = ConversionSource &
+  Contribution &
+  ConversionBasisRead & {
+    readonly target: string;
+  };
+export type RetainedConversionState = ConversionMembershipState &
+  SourceFamilyRead;
+export interface RetainedConversionPort<S, C extends RetainedConversionRead> {
+  ledger(state: S): readonly C[];
+  retired(state: S, entry: C): boolean;
+  members(state: S, entry: C): readonly BlockId[];
+  projection(state: S, entry: C): ConversionProjection;
+  fail(message: string): never;
+}
+function retainedContains<
+  S extends RetainedConversionState,
+  C extends RetainedConversionRead,
+>(
+  state: S,
+  entry: C,
+  block: BlockId,
+  host: RetainedConversionPort<S, C>,
+): boolean {
+  if (!state.nodes[entry.parent]?.live) return false;
+  return retainedWindowsContain(
+    state,
+    entry.windows,
+    host.projection(state, entry).owner,
+    block,
+  );
+}
+export function currentConversionFor<S, C extends RetainedConversionRead>(
+  state: S,
+  block: BlockId,
+  host: RetainedConversionPort<S, C>,
+): C | undefined {
+  return host
+    .ledger(state)
+    .findLast(
+      (entry) =>
+        entry.active &&
+        !host.retired(state, entry) &&
+        host.members(state, entry).includes(block),
+    );
+}
+export function retainedCodeConversion<
+  S extends RetainedConversionState,
+  C extends RetainedConversionRead,
+>(state: S, id: string, block: BlockId, host: RetainedConversionPort<S, C>): C {
+  const entry = host
+    .ledger(state)
+    .find((entry) => entry.id === id && entry.target === "code");
+  if (!entry) host.fail("unknown code conversion");
+  if (!retainedContains(state, entry, block, host))
+    host.fail("code language source left its conversion");
+  return entry;
+}
+export function readConversionSources<S, C extends RetainedConversionRead>(
+  state: S,
+  id: string,
+  host: RetainedConversionPort<S, C>,
+): { readonly entry: C; readonly sources: readonly BlockId[] } {
+  const entry = host.ledger(state).find((entry) => entry.id === id);
+  if (
+    !entry ||
+    (entry.target !== "code" && entry.target !== "paragraph") ||
+    host.retired(state, entry)
+  )
+    host.fail("Unknown or retired text selection");
+  return { entry, sources: host.members(state, entry) };
+}
+export function hasRetainedScopedBody<
+  S extends RetainedConversionState,
+  C extends RetainedConversionRead,
+>(state: S, block: BlockId, host: RetainedConversionPort<S, C>): boolean {
+  return host
+    .ledger(state)
+    .some(
+      (entry) =>
+        originScopes(entry).length > 0 &&
+        conversionHasBasis(entry) &&
+        entry.target === "paragraph" &&
+        retainedContains(state, entry, block, host),
     );
 }

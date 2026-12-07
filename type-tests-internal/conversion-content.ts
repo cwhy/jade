@@ -16,3 +16,15 @@ reviewConversionContent(content,input,read);
 const wrong:ConversionSource = {parent:block, windows:[{source:replica,left:null,right:null}]};
 reviewConversionContent(content,input,full);
 void wrong;
+import {currentConversionFor,retainedCodeConversion,readConversionSources} from '../packages/document-core/src/model/conversion-content.js';
+import type {RetainedConversionRead,RetainedConversionState,RetainedConversionPort} from '../packages/document-core/src/model/conversion-content.js';
+declare const history:RetainedConversionState, records:RetainedConversionPort<RetainedConversionState,RetainedConversionRead>;
+// @ts-expect-error Retained source membership uses block identities, not replicas.
+retainedCodeConversion(history,'conversion',replica,records);
+// @ts-expect-error Current membership may have no active owner.
+const active:RetainedConversionRead=currentConversionFor(history,block,records);
+// @ts-expect-error A returned source list cannot be used to mutate retained membership.
+readConversionSources(history,'conversion',records).sources.push(block);
+// @ts-expect-error Retained history requires source families, beyond visible topology.
+retainedCodeConversion(state,'conversion',block,records);
+void active;

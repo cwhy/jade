@@ -1688,3 +1688,22 @@ callback order and original part identity. Three negative compile obligations an
 one positive nonempty-result check cover readonly plans, empty batches and inverse
 mutation. No runtime test family/module added; codec 65 / wire 71 and runtime case
 counts unchanged. Retained query/session/app migration remains open.
+
+## T2 continued — typed current and retained conversion queries
+
+Conversion readers now distinguish current active membership from historical
+source-window membership. Delayed language changes and retained scoped Body reads
+keep inactive cuts; current selection reads still reject retirement. Queries
+preserve first/last-match behavior, failure ordering and borrowed record identity.
+The existing content module shares the retained membership implementation, without
+asserting that these read capabilities certify the entire stored ledger.
+
+The unchanged initialization regression caught an eager read of the cyclic legacy
+conversionProjection binding. Its adapter now resolves that binding on invocation;
+all 81 initialization paths pass. Exact artifact `verify-CGiwBs` passes 4,960
+contracts / 129 roots, 48 internal checks, strict workspace/installed-consumer types
+and five demo checks. Focused checks: 189. A temporary comparison matches 24,576
+exact current/retained outcomes, including inactive cuts, missing/dead containers,
+duplicate IDs and rejection order. Four compile obligations distinguish source
+blocks, absent active owners, readonly membership and retained-state requirements.
+Runtime case counts and codec 65 / wire 71 unchanged. Migration remains open.
