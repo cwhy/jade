@@ -2658,3 +2658,26 @@ The initial identical-runtime checkpoint passed all 277 focused checks and five
 demo checks; those runtime results remain applicable after the type-only refinement.
 Codec 65 / wire 71 unchanged. Full lifecycle reconciliation and persisted inverse
 schemas remain unfinished.
+
+
+## types.130 — typed source reconciliation with opaque replay
+
+Source restoration now has a checked reducer. Its state fixes the inverse payload
+type; the replay port must accept and return that same type. Loaded payloads may
+remain unknown, so the reducer does not pretend older inverses are flat batches.
+The existing interpreter still owns their meaning. Shared geometry and placement
+ports bound writes; content inverses and text-mask execution stay outside this slice.
+
+All 336 comparison schedules preserve serialized draft, ordered writes/actions,
+errors and record/inverse identity: 168 no-ops, 56 empty-source updates, 80 completed
+replays and 32 conflicts. These include 40 placement suspend/resume cycles, 64 nested
+record replacements and 40 successful nested legacy-batch replays. The reducer
+retains activity captured before replay while preserving fields from the latest
+record; latest activity/holds control attachment. Missing records now fail explicitly
+before an incomplete write. No new runtime unit case was added for type shapes.
+
+Exact artifact `verify-O1aOb8` passes 4,952 contracts / 129 roots, 48 internal
+checks, strict workspace/installed-consumer types, 122 initialization paths and
+five demo checks. All 277 focused checks pass.
+Codec 65 / wire 71 unchanged. Full content reconciliation, registration and saved
+inverse certification remain open.

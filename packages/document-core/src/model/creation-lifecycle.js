@@ -3,6 +3,7 @@ import {
   reviewCreationOwnership,
 } from "./creation-validation.js";
 import { executeCreationActivity } from "./creation-activity.js";
+import { reconcileCreationSource } from "./creation-source.js";
 import {
   attachCreation,
   detachCreation as detach,
@@ -18,10 +19,6 @@ import {syncDisplayHolds,validateDisplayHolds} from './display-slot.js';
 import {validateContainerRecord} from "./container-edge.js";
 import {validateSourceEdgeHold,syncSourceEdgeHold} from "./source-edge.js";
 import { creationExtent } from "./creation-extent.js";
-import {
-  suspendCreationPlacements,
-  resumeCreationPlacements,
-} from "./creation-placement-projection.js";
 // Isolated creation-ownership experiment. A birth can be inactive while text
 // from an independent operation still needs a minimal grammatical container.
 import { predecessor } from "./draft.js";
@@ -76,28 +73,6 @@ export function reconcileCreationContent(state, id, host) {
     contentInverse: inverse,
   };
 }
-function reconcileCreationSource(state, id, host) {
-  let r = state.creations[id];
-  if (r.sourceApplied === r.active) return;
-  // Source layout has its own activation. Holding the item cannot hold a cut.
-  // An unchanged source inverse needs no placement/visibility manipulation.
-  if (!r.sourceInverse.intents.length) {
-    host.write("creations")[id] = { ...r, sourceApplied: r.active };
-    return;
-  }
-  requireScope(state, r, host.fail);
-  const placements = suspendCreationPlacements(state, host);
-  detach(state, r, host);
-  const inverse = host.execute(r.sourceInverse, `${host.action}:source:${id}`);
-  r = {
-    ...state.creations[id],
-    sourceApplied: r.active,
-    sourceInverse: inverse,
-  };
-  host.write("creations")[id] = r;
-  if (r.active || heldCreation(r)) attachCreation(state, r, host);
-  resumeCreationPlacements(state, placements, host);
-}
 export function executeCreationActive(state, intent, action, host) {
   return executeCreationActivity(state, intent, action, {
     fail: message => host.fail(message),
@@ -107,7 +82,15 @@ export function executeCreationActive(state, intent, action, host) {
       host.write("creations")[record.id] = { ...record, active };
     },
     reconcileContent: (id, action) => reconcileCreationContent(state, id, { ...host, action }),
-    reconcileSource: (id, action) => reconcileCreationSource(state, id, { ...host, action }),
+    reconcileSource: (id, action) =>
+      reconcileCreationSource(state, id, {
+        ...host,
+        action,
+        hasSourceSteps: (inverse) => Boolean(inverse.intents.length),
+        replaySource(inverse, inverseAction) {
+          return this.execute(inverse, inverseAction);
+        },
+      }),
   });
 }
 export function prepareCreationTarget(state, intent, host) {

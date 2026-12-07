@@ -1,6 +1,6 @@
 {
   "name": "@cwhy/jade-testkit",
-  "version": "0.1.0-experiment.types.129",
+  "version": "0.1.0-experiment.types.130",
   "private": true,
   "type": "module",
   "license": "MPL-2.0",
@@ -16,8 +16,8 @@
     "./table-fixture": "./src/table-fixture.js"
   },
   "dependencies": {
-    "@cwhy/jade-core": "0.1.0-experiment.types.129",
-    "@cwhy/jade-collaboration": "0.1.0-experiment.types.129"
+    "@cwhy/jade-core": "0.1.0-experiment.types.130",
+    "@cwhy/jade-collaboration": "0.1.0-experiment.types.130"
   },
   "repository": {
     "type": "git",

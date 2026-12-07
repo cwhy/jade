@@ -1,22 +1,21 @@
 # Current draft status — December 8, 2026
 
 Jade remains an experimental prototype toward the agreed behavior and architecture.
-Current draft package: `0.1.0-experiment.types.129`, document codec **65**, wire **71**.
+Current draft package: `0.1.0-experiment.types.130`, document codec **65**, wire **71**.
 This stage does not change the persisted representation, rewrite receipts, merge
 the draft PR or deploy a host application.
 
 ## Latest verified checkpoint
 
-Exact installed artifact `verify-C9547D` passes 4,952 contracts / 129 roots,
-48 internal checks, strict workspace/installed-consumer types and 121 import
-initialization paths. All 277 focused checks and five demo checks pass on the same
-runtime; the final type-only witness refinement leaves all 185 emitted JavaScript
-files byte-identical. All 84 geometry comparison schedules preserve established
-state, ordered effects and failure outcomes. Missing/noncontainer parents now
-report an explicit availability error. Attachment geometry reuses the shared
-source/container witness dependency and publishes through a node-only write port.
-The ownership corruption matrix covers 16 mutable/sealed cases. Stored inverse
-schemas remain outside this review.
+Exact installed artifact `verify-O1aOb8` passes 4,952 contracts / 129 roots,
+48 internal checks, strict workspace/installed-consumer types, 122 import
+initialization paths and five demo checks. All 277 focused checks pass. Source
+reconciliation preserves 336 baseline state, effect-order, error and identity
+schedules, including nested record replacements and legacy batch replay. Its
+opaque inverse input/result stays paired by the replay port; old payload meaning
+remains with the existing interpreter. The ownership corruption matrix covers 16
+mutable/sealed cases. Full saved inverse schemas remain outside these partial
+working capabilities.
 Stored-record and flow-family mutation remain compile-checked; readonly projection
 preserves branded IDs. The preceding admission repair adds one corruption matrix for
 untrusted checkpoints; all its assertions remain. Package versions are experimental
@@ -35,6 +34,10 @@ are historical evidence, not the current checkpoint; the migration log records
 the subsequent slices in order.
 
 ## Qualified local scope
+
+- Source reconciliation is typed, with captured desired activity, latest-record
+  preservation and explicit placement suspension/restoration. Compile checks reject
+  replay ports that would reinterpret or widen an opaque inverse payload.
 
 - Creation attachment, detachment and retained-boundary revival are typed. Leaf
   and container placement requirements are distinct, shared witness types reject
