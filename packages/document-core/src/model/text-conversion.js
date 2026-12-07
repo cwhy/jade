@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import {planScopedConversionGroups} from "./conversion-list-groups.js";
 import {captureTextConversion, captureScopedConversion} from "./conversion-capture-plan.js";
 import {planConversionDisplay, projectConversionEffects} from "./conversion-display-plan.js";
 import {executeConversionEffect} from "./conversion-effects.js";
@@ -194,93 +195,16 @@ export function conversionLayout(state, parent) {
   let children = rawChildren.flatMap((id) => {
     if (displaced.has(id)) return [];
     if (!scopes.has(id)) return [id];
-    const groupMap = new Map();
-    for (const e of effects.filter((e) => originScopes(e).includes(id))) {
-      for (const basis of originalBases(state, e).filter(
-        (b) => b.scope === id,
-      )) {
-        const key = basis.listGroup;
-        if (!groupMap.has(key))
-          groupMap.set(key, {
-            id: key,
-            members: new Set(),
-            rawMembers: new Set(),
-            rank: Infinity,
-            numbering: null,
-            retainItem: false,
-          });
-        const group = groupMap.get(key);
-        group.retainItem ||= hasBasis(e);
-        const owned = new Set(contributionMembers(state, basis));
-        const sourceOrder = scopeProjection(state, parent, id).children;
-        for (const member of e.rawMembers)
-          if (owned.has(member)) {
-            group.rawMembers.add(member);
-            group.members.add(projected.owner.get(member));
-            group.rank = Math.min(group.rank, sourceOrder.indexOf(member));
-          }
-        group.numbering ||=
-          basis.numbering ||
-          ledger(state).find((p) => p.listGroup === key && p.numbering)
-            ?.numbering;
-      }
-    }
-    const retainedGroups = new Set();
-    for (const entry of structural.filter((e) => e.scope === id)) {
-      const key = entry.listGroup;
-      if (retainedGroups.has(key)) continue;
-      retainedGroups.add(key);
-      const numbering =
-        entry.numbering ||
-        ledger(state).find((e) => e.listGroup === key && e.numbering)
-          ?.numbering;
-      const members = retainedConversionItems(state, id, numbering);
-      if (!members.length) continue;
-      if (!groupMap.has(key))
-        groupMap.set(key, {
-          id: key,
-          members: new Set(),
-          rawMembers: new Set(),
-          rank: Infinity,
-          numbering,
-          retainItem: false,
-        });
-      const group = groupMap.get(key),
-        order = scopeProjection(state, parent, id).children;
-      group.structural = true;
-      for (const member of members) {
-        group.members.add(projected.owner.get(member) || member);
-        group.rank = Math.min(group.rank, order.indexOf(member));
-      }
-    }
-    const groups = [...groupMap.values()].sort((a, b) => a.rank - b.rank);
-    for (const [i, group] of groups.entries())
-      if (
-        groups
-          .slice(i + 1)
-          .some((other) =>
-            [...group.rawMembers].some((member) =>
-              other.rawMembers.has(member),
-            ),
-          )
-      )
-        fail("Overlapping original conversion sources");
-    if (groups.some((g) => !g.numbering))
-      fail("Missing active conversion numbering basis");
-    for (const group of groups) {
-      if (group.retainItem)
-        group.members = retainedItemMembers(state, id, group.members);
-      if (
-        !group.structural &&
-        !effects.some((e) => e.listGroup === group.id && !hasBasis(e))
-      )
-        group.numbering = retainedNumbering(
-          state,
-          group.numbering,
-          group.members,
-          projected.owner,
-        );
-    }
+    const groups = planScopedConversionGroups(id, effects, structural, projected.owner, {
+      originals: entry => originalBases(state, entry),
+      members: entry => contributionMembers(state, entry),
+      order: () => scopeProjection(state, parent, id).children,
+      ledger: () => ledger(state),
+      retainedItems: numbering => retainedConversionItems(state, id, numbering),
+      retainItem: members => retainedItemMembers(state, id, members),
+      retainedNumbering: (numbering, members) => retainedNumbering(state, numbering, members, projected.owner),
+      fail,
+    });
     return projectListScope(
       state,
       parent,

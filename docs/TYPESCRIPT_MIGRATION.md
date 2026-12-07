@@ -1600,3 +1600,21 @@ direct projections fall 406 to 370. Two additional compile obligations require
 concrete original scopes and block-to-block direct ownership. No runtime test
 family or module was added. Runtime case counts and codec 65 / wire 71 unchanged;
 list-group assembly/session/app migration remains open. No merge or deployment.
+
+## T2 continued — checked original list-group assembly
+
+Original conversion groups now have a checked assembly plan with required scope,
+group and final numbering fields. Ordering and fallback numbering are indexed once
+per query; overlap detection uses claimed raw sources instead of pairwise group
+scans. Retained-item/numbering callbacks keep their ordering. Missing projected
+owners remain explicit in this intermediate plan, rather than being asserted to
+be displayed block identities. Final list rendering remains a separate boundary.
+
+Exact artifact `verify-0wrKNi` passes 4,960 contracts / 129 roots, 48 internal checks,
+strict workspace/installed-consumer types and five demo checks. Focused checks: 332;
+import initialization: 81 paths. A temporary probe matches 2,048 exact list-group,
+overlap/numbering, retained-item, serialized and rejection outcomes. Ordering reads
+fall 4,288 to 2,048; ledger reads fall 1,120 to 720. Four compile obligations cover
+original scope/group, owner identities, required numbering and readonly members.
+Runtime case counts and codec 65 / wire 71 unchanged. Full display coordinator,
+session/app migration and final qualification remain open; no deployment.
