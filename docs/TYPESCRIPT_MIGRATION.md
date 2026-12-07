@@ -1165,3 +1165,22 @@ review, numbering and retention outcomes match, preserving retained slot identit
 Four compile obligations cover unvalidated basis data, item/replica confusion,
 readonly extents and invalid marker kinds. No runtime cases added or removed.
 Codec 65 / wire 71 unchanged; complete conversion/reducer/session migration is open.
+
+## T2 continued — list-source traversal and selection
+
+List source capture/selection, text sections and retained-item membership now
+share one checked traversal. Active queries validate live list grammar; retained
+queries deliberately include hidden descendants without authorizing edits. Whole
+scope selection walks each subtree once, reuses captured leaves, indexes sibling
+positions once, and checks contiguity without repeated index searches. Sections
+are nonempty and selected/retained results are readonly. Malformed missing/cyclic
+retained trees fail explicitly instead of incidental access or recursion failure.
+Display-shell construction and joined-source projection remain JS boundaries.
+
+Exact artifact `verify-reHBbf` passes 4,960 contracts / 129 roots, 48 internal checks,
+strict workspace/installed-consumer types and five demo checks. The focused run
+passes 330 checks (import regression: 65 paths); 816 exact rich/nested/partial/
+contiguous/hidden-retained outcomes match. The same probe counts 4,448 child reads
+instead of 6,056; this is a synthetic read count, not browser latency. Three compile
+obligations cover replica/source confusion and mutation of query results. No
+runtime cases added or removed. Codec 65 / wire 71 unchanged; migration stays open.
