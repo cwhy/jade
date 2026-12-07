@@ -1,16 +1,16 @@
 # Current draft status — December 7, 2026
 
 Jade remains an experimental prototype toward the agreed behavior and architecture.
-Current draft package: `0.1.0-experiment.types.106`, document codec **65**, wire **71**.
+Current draft package: `0.1.0-experiment.types.107`, document codec **65**, wire **71**.
 This stage does not change the persisted representation, rewrite receipts, merge
 the draft PR or deploy a host application.
 
 ## Latest verified checkpoint
 
-Exact installed artifact `verify-6levfF` passes 4,950 contracts / 129 roots,
+Exact installed artifact `verify-NWcIfj` passes 4,950 contracts / 129 roots,
 48 internal checks, strict workspace and installed-consumer types, and five demo
-checks. All 105 import initialization paths pass; 177 focused checks and 216
-complete serialized flow-execution comparisons preserve the prior behavior. Seven corruption
+checks. All 105 import initialization paths pass; 135 focused checks, 5,040 plan/error comparisons and 2,304
+complete serialized partition-execution comparisons preserve the prior behavior. Seven corruption
 cases share one isolated matrix fixture, keeping all assertions; an additional
 assertion rejects an empty array used as a wrapper ownership map. Package versions are experimental checkpoints, not deployed
 application upgrades.
@@ -29,6 +29,9 @@ the subsequent slices in order.
 
 ## Qualified local scope
 
+- Ordinary list/prose and mixed-container flow now share one typed repartition
+  implementation and cut/block association. Their established ordering errors
+  remain intact; the duplicate slicing/index code is removed.
 - Flow execution is now strict TypeScript with explicit partition commands,
   retained records and write ports. Replica mutation is confined to repartition;
   region/order updates replace readonly values rather than casting them mutable.

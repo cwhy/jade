@@ -5,7 +5,7 @@ import type { NonEmpty } from "../types/content.js";
 import type { BlockId, Piece } from "../types/text.js";
 import type { RetainedBoundaryCut } from "./boundary-retention-state.js";
 import type { SourceBoundaryFamily } from "./source-edge-query.js";
-export interface FlowPartitionFamily extends Pick<
+export interface BoundaryPartitionFamily extends Pick<
   SourceBoundaryFamily,
   "source" | "order"
 > {
@@ -18,7 +18,7 @@ export interface FlowPartitionFamily extends Pick<
     >
   >;
 }
-export interface FlowRepartitionPlan {
+export interface BoundaryRepartitionPlan {
   readonly blocks: NonEmpty<BlockId>;
   readonly segments: NonEmpty<{
     readonly block: BlockId;
@@ -32,13 +32,14 @@ export interface FlowRepartitionPlan {
 }
 // Compute the text ranges together for the next repartition.
 // Marker updates use the same cut/block association as the text partition.
-export function planFlowRepartition(
-  family: FlowPartitionFamily,
+export function planBoundaryRepartition(
+  family: BoundaryPartitionFamily,
   pieces: readonly Piece[],
   total: number,
   absolute: (marker: string) => number,
   fail: (message: string) => Error,
-): FlowRepartitionPlan {
+  orderError = "Flow cut order changed",
+): BoundaryRepartitionPlan {
   const active: { id: string; block: BlockId; marker: string }[] = [];
   for (const id of family.order) {
     if (id === "home") continue;
@@ -54,7 +55,7 @@ export function planFlowRepartition(
   let previous = 0;
   for (const offset of offsets) {
     if (offset < 0 || offset > total || offset < previous)
-      throw fail("Flow cut order changed");
+      throw fail(orderError);
     previous = offset;
   }
   let from = 0;

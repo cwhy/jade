@@ -2204,3 +2204,22 @@ focused checks pass. Exact installed artifact `verify-6levfF` passes 4,950 contr
 initialization paths and five demo checks. Codec 65 / wire 71 remain unchanged.
 Ordinary list execution, remaining retained writers, collaboration and host
 migration remain open.
+
+
+## types.107 — one partition plan for ordinary and flow execution
+
+Ordinary list/prose execution now consumes the same typed repartition plan as
+mixed-container flow. Duplicate offset validation, text slicing, marker mapping
+and the parallel active-index registry are removed. The private helper and its
+compile obligations are renamed from flow to boundary repartition; no compatibility
+fork or public API alias is introduced. Obsolete generated outputs were removed.
+Callers retain their established ordering error text.
+
+Comparisons preserve 5,040 exact plan/error outcomes and 2,304 complete serialized
+engine states against packaged types.106 for prose, lists and nested lists in
+documents/table cells, both concurrent Enter orders and independent Undo/Redo.
+All 135 focused persistence/structure checks pass. Exact installed artifact
+`verify-NWcIfj` passes 4,950 contracts / 129 roots, 48 internal checks, strict
+workspace/installed-consumer types, 105 initialization paths and five demo checks.
+No runtime test cases were added or removed. Codec 65 / wire 71 are unchanged;
+ordinary list orchestration and remaining state/writer contracts remain open.

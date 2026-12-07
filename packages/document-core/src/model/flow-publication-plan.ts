@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 import type { FlowRegion } from "./flow-regions.js";
-import type { FlowPartitionFamily } from "./flow-repartition-plan.js";
+import type { BoundaryPartitionFamily } from "./boundary-repartition-plan.js";
 import type { RetainedBoundaryCut } from "./boundary-retention-state.js";
 import type { BlockId } from "../types/text.js";
 import type {
@@ -12,7 +12,7 @@ import type { NonEmpty } from "../types/content.js";
 import { isNonEmpty } from "../collections/non-empty.js";
 
 type Item = Extract<ContainerNode, { readonly type: "list_item" }>;
-type PublicationCut = FlowPartitionFamily["cuts"][string] &
+type PublicationCut = BoundaryPartitionFamily["cuts"][string] &
   Pick<RetainedBoundaryCut, "wrapper">;
 type ChildUpdate = {
   readonly id: BlockId;

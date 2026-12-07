@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MPL-2.0
 import type { FlowRegion } from "./flow-regions.js";
-import type { FlowPartitionFamily } from "./flow-repartition-plan.js";
+import type { BoundaryPartitionFamily } from "./boundary-repartition-plan.js";
 import type { TextPoint } from "../types/selection.js";
 import type { BlockId } from "../types/text.js";
 
-interface EnterFamily extends Pick<FlowPartitionFamily, "order" | "cuts"> {
+interface EnterFamily extends Pick<BoundaryPartitionFamily, "order" | "cuts"> {
   readonly layout: { readonly blocks: readonly BlockId[] };
 }
 export interface FlowEnterPlan {

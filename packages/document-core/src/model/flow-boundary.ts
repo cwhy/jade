@@ -7,7 +7,7 @@ import { reviewFlowPlacement } from "./flow-placement-review.js";
 // Historical text partition order is independent of current paragraph/list
 // placement. Public commands still enter through semantic admission.
 import { concatPieces } from "../text/pieces.js";
-import { planFlowRepartition } from "./flow-repartition-plan.js";
+import { planBoundaryRepartition } from "./boundary-repartition-plan.js";
 import { planFlowSeparation } from "./flow-separation-plan.js";
 import { planFlowPublication } from "./flow-publication-plan.js";
 import { planFlowEnter } from "./flow-enter-plan.js";
@@ -239,7 +239,7 @@ export function executeFlowBoundary(
     return offset + at.offset;
   }
   const pieces = concatPieces(...sourceNodes.map((n) => replicaFor(n).pieces)),
-    plan = planFlowRepartition(family, pieces, total, absolute, fail),
+    plan = planBoundaryRepartition(family, pieces, total, absolute, fail),
     { blocks } = plan;
   for (const id of blocks)
     if (!state.nodes[id])

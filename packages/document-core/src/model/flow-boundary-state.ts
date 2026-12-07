@@ -8,7 +8,7 @@ import type {
   BoundaryActive,
 } from "./boundary-retention-state.js";
 import type { FlowRegion, FlowHomePin } from "./flow-regions.js";
-import type { FlowRepartitionPlan } from "./flow-repartition-plan.js";
+import type { BoundaryRepartitionPlan } from "./boundary-repartition-plan.js";
 import type { SeparatedPlacement } from "./flow-restoration-plan.js";
 import type { PartitionCommand } from "./flow-family-query.js";
 import type { ErasureRead } from "./boundary-order-query.js";
@@ -67,9 +67,9 @@ export interface FlowExecutionHost {
   ): void;
   repartition(
     sources: readonly BlockId[],
-    segments: FlowRepartitionPlan["segments"],
+    segments: BoundaryRepartitionPlan["segments"],
     action: string,
-    markers: FlowRepartitionPlan["markers"],
+    markers: BoundaryRepartitionPlan["markers"],
   ): void;
 }
 export type OrdinaryPartition = (

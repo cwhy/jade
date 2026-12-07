@@ -34,7 +34,7 @@ test("retained-content adapters initialize from model, grid and placement entry 
     "model/flow-family-query.js",
     "model/flow-regions.js",
     "model/flow-placement-review.js",
-    "model/flow-repartition-plan.js",
+    "model/boundary-repartition-plan.js",
     "model/flow-separation-plan.js",
     "model/flow-restoration-plan.js",
     "model/flow-enter-plan.js",

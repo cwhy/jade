@@ -24,7 +24,8 @@ import { compareErasedBoundaries } from "./boundaries.js";
 // Shared paragraph partitions. A cut has identity and activation independent
 // of prose adjacency or a list wrapper. The registry/Undo names are retained
 // internally; family.kind distinguishes prose from legacy list families.
-import { concatPieces, slicePieces } from "../text/pieces.js";
+import { planBoundaryRepartition } from "./boundary-repartition-plan.js";
+import { concatPieces } from "../text/pieces.js";
 const isList = (n) => ["bullet_list", "ordered_list"].includes(n?.type);
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 function projectListBoundary(state, intent, action, host) {
@@ -300,40 +301,23 @@ function projectListBoundary(state, intent, action, host) {
     homePart = family.order
       .slice(0, homeIndex)
       .filter((id) => family.cuts[id]?.active).length;
-  const activeIndex = new Map(active.map((id, index) => [id, index]));
-  const offsets = active.map((id) => absolute(family.cuts[id].marker));
-  if (offsets.some((x, i) => x < 0 || x > total || (i && x < offsets[i - 1])))
-    throw fail("List boundary order changed");
-  const blocks = [family.source, ...active.map((id) => family.cuts[id].block)],
-    pieces = concatPieces(
-      ...sourceNodes.map((n) => state.replicas[n.text].pieces),
-    ),
-    cuts = [0, ...offsets, total];
+  const pieces = concatPieces(...sourceNodes.map(n => state.replicas[n.text].pieces)),
+    plan = planBoundaryRepartition(family, pieces, total, absolute, fail, "List boundary order changed"),
+    { blocks } = plan;
   for (const block of blocks)
     if (!state.nodes[block])
       write("nodes")[block] = { id: block, type: family.textType || "paragraph", live: false };
-  repartition(
-    layout.blocks,
-    blocks.map((block, i) => ({
-      block,
-      pieces: slicePieces(pieces, cuts[i], cuts[i + 1]),
-    })),
-    action,
-    active.map((id, i) => ({
-      marker: family.cuts[id].marker,
-      right: blocks[i + 1],
-    })),
-  );
+  repartition(layout.blocks, plan.segments, action, plan.markers);
   // An active cut is the structural start of its right partition, not a
   // right-affine text cursor. Insertions in that partition must stay after it.
   // Inactive cuts become ordinary retained positions until reactivation.
   for (const c of Object.values(family.cuts)) {
     const { edge, ...marker } = state.boundaries[c.marker];
-    const index = activeIndex.get(c.id) ?? -1;
+    const activeBlock = plan.activeBlocks.get(c.id);
     write("boundaries")[c.marker] =
-      index < 0
+      activeBlock === undefined
         ? marker
-        : { ...marker, block: blocks[index + 1], offset: 0, edge: "start" };
+        : { ...marker, block: activeBlock, offset: 0, edge: "start" };
   }
   const blockSet = new Set(blocks);
   for (const block of layout.blocks)
@@ -378,7 +362,7 @@ function projectListBoundary(state, intent, action, host) {
       (i < homePart ? before : after).push(id);
     }
     for (const c of Object.values(family.cuts))
-      if (!activeIndex.has(c.id) && state.nodes[c.wrapper])
+      if (!plan.activeBlocks.has(c.id) && state.nodes[c.wrapper])
         set(c.wrapper, { live: false, children: [] });
     const parentItems = [
       ...before,
