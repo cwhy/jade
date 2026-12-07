@@ -40,10 +40,8 @@ export type CreationPlacementDetails =
     };
 export type CreationPlacementRecord = PlacementRecordBase &
   CreationPlacementDetails;
-export interface CreationPlacementRegistry {
-  readonly creationPlacements: Readonly<
-    Record<string, CreationPlacementRecord>
-  >;
+export interface CreationPlacementRegistry<P = CreationPlacementRecord> {
+  readonly creationPlacements: Readonly<Record<string, P>>;
 }
 export interface CreationProjectionState
   extends ParagraphExitState, CreationPlacementRegistry {
@@ -52,9 +50,14 @@ export interface CreationProjectionState
 export interface PlacementSubject {
   readonly creations: readonly [string];
   readonly intent?:
-    | { readonly kind: "creationParagraphExit"; readonly root: BlockId }
+    | { readonly kind: "creationParagraphExit"; readonly root: string }
     | { readonly kind: "creationItemMove" };
 }
+export type PlacementPathRecord = Pick<
+  PlacementRecordBase,
+  "id" | "acceptedAt" | "active" | "predecessor"
+> &
+  PlacementSubject;
 export type PlacementOverride = { readonly basis: string | null } & (
   | { readonly subject: string; readonly creation?: string }
   | { readonly subject?: never; readonly creation: string }

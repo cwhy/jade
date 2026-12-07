@@ -1,29 +1,28 @@
 # Current draft status — December 8, 2026
 
 Jade remains an experimental prototype toward the agreed behavior and architecture.
-Current draft package: `0.1.0-experiment.types.136`, document codec **65**, wire **71**.
+Current draft package: `0.1.0-experiment.types.137`, document codec **65**, wire **71**.
 This stage does not change the persisted representation, rewrite receipts, merge
 the draft PR or deploy a host application.
 
 ## Latest verified checkpoint
 
-Exact installed artifact `verify-HAbBC8` passes 4,953 contracts / 129 roots,
-48 internal checks, strict workspace/installed-consumer types, 130 import
-initialization paths and five demo checks. Attached source preparation is now
-checked TypeScript. Its normalized slice and captured destination travel together;
-current suffix reads, nested inverse order and public numbering validation remain
-unchanged. Comparison preserves 152 traced and 48 public schedules, including
-252 identical validated checkpoints.
+Exact installed artifact `verify-hnCMGd` passes 4,954 contracts / 129 roots,
+48 internal checks, strict workspace/installed-consumer types, 131 import
+initialization paths and five demo checks. Stored placement review is checked
+TypeScript. It validates the fields needed to walk the accepted path and shares
+that path calculation with execution, without certifying opaque inverse payloads.
 
-The ownership cache now includes retained family holds and the root-selected
-ledgers in its dependency key. One regression proves public validation rechecks
-sealed replacements and mutable updates. Root-only behavior is covered separately
-by the diagnostic. The initial packaged regression used an unavailable private
-source import; the corrected public-only test passes from installed packages.
+A real numeric row ID under a string dictionary key previously survived loading.
+The public serialized regression fails on types.136 and passes now. Comparison
+preserves 192 valid reviews, 960 path/override selections and 12 validated public
+apply/Undo/Redo checkpoints. Malformed records receive explicit boundary errors.
+Internal readonly and opaque-inverse constraints are compile checks.
 
-These are partial working capabilities, not complete saved-state schemas.
-Placement validation, remaining command/reducer boundaries and wider migration
-remain open. Experimental checkpoints are not deployed application upgrades.
+The prior attached-source and ownership-cache changes remain qualified. These are
+partial working capabilities, not complete saved-state schemas. Placement
+execution, remaining command/reducer boundaries and wider migration remain open.
+Experimental checkpoints are not deployed application upgrades.
 
 Conversion capture, admission, retained ownership queries, display planning,
 numbering and owned effects now have checked implementations. Legacy graph readers
@@ -38,6 +37,10 @@ are historical evidence, not the current checkpoint; the migration log records
 the subsequent slices in order.
 
 ## Qualified local scope
+
+- Saved placement path fields are reviewed before traversal. Validation and
+  execution share ordering and predecessor selection; execution retains full
+  working record types while stored inverses remain opaque in the reviewer.
 
 - Attached source preparation is typed, reusing family promotion/publication and
   preserving captured scope plus current post-cut placement reads. Runtime cache

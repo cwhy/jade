@@ -2881,3 +2881,34 @@ strict workspace/installed-consumer types, 130 initialization paths and five dem
 checks. The earlier types.135 engine and app CI both passed.
 Codec 65 / wire 71 remain unchanged. Complete saved schemas, placement validation,
 remaining reducers and wider engine/session/app migration remain open.
+
+
+## types.137 — stored placement admission and shared path calculation
+
+The placement reviewer now treats saved placement and creation tables as unknown.
+It checks each own row's exact string key, ordinal, activity, single creation,
+nullable predecessor and subject before ordering or walking the placement path.
+The semantic pass still checks basis, projection membership, destination, selected
+paragraph boundary kind and creation holds in established order. Inverse values
+remain opaque; presence is not replay certification.
+
+Validation and execution share one generic ordered-path calculation. Execution
+retains its complete typed records; the reviewer needs only the admitted path
+fields. This removes a second sort/filter/map. Own-key lookup and explicit string
+lookup requirements reject malformed coercible keys without changing well-shaped
+behavior. Types preserve readonly records/membership and prohibit unknown rows
+from entering the path function or opaque inverses from being treated as replay.
+
+A real serialized checkpoint with row id 101 under key "101" loaded in types.136.
+The new public storage regression fails there and passes after string-key review.
+The 42 focused contracts pass; a temporary comparison preserves 192 valid reviews,
+960 path/override selections, 44 unchanged malformed diagnostics and 12 exact
+validated public apply/Undo/Redo checkpoints. Fourteen other malformed paths now
+receive earlier explicit shape errors. No duplicate runtime shape matrix added.
+
+Exact artifact `verify-hnCMGd` passes 4,954 contracts / 129 roots, 48 internal
+checks, strict workspace/installed-consumer types, 131 initialization paths and
+five demo checks. The focused subset was not repeated after the full run.
+Codec 65 / wire 71 unchanged. This reviews only the stored placement lifecycle
+fields it uses; complete saved state, remaining execution reducers and wider
+engine/session/application migration remain open.

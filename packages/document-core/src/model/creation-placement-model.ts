@@ -9,14 +9,15 @@ import type {
   CreationPlacementRegistry,
   CreationProjectionState,
   PlacementSubject,
+  PlacementPathRecord,
   PlacementOverride,
   CreationProjectionHost,
   PlacementBoundaryIntent,
   ResolvePlacementGap,
 } from "./creation-placement-state.js";
-export function orderedCreationPlacements(
-  state: CreationPlacementRegistry,
-): readonly CreationPlacementRecord[] {
+export function orderedCreationPlacements<
+  P extends Pick<CreationPlacementRecord, "acceptedAt">,
+>(state: CreationPlacementRegistry<P>): readonly P[] {
   return Object.values(state.creationPlacements).sort(
     (a, b) => a.acceptedAt - b.acceptedAt,
   );
@@ -27,10 +28,13 @@ export const placementSubject = (p: PlacementSubject): string =>
       ? ["paragraph", p.creations[0], p.intent.root]
       : ["item", p.creations[0]],
   );
-export function requiredCreationPlacements(
-  state: CreationPlacementRegistry,
+export function creationPlacementPath<P extends PlacementPathRecord>(
+  state: CreationPlacementRegistry<P>,
   override: PlacementOverride | null = null,
-): readonly CreationPlacementRecord[] {
+): {
+  readonly records: readonly P[];
+  readonly required: ReadonlySet<string>;
+} {
   const records = orderedCreationPlacements(state),
     latest = new Map<string, string>(),
     needed = new Set<string>();
@@ -43,13 +47,22 @@ export function requiredCreationPlacements(
   }
   function include(id: string): void {
     if (needed.has(id)) return;
-    const p = state.creationPlacements[id];
+    const p = Object.hasOwn(state.creationPlacements, id)
+      ? state.creationPlacements[id]
+      : undefined;
     if (!p) throw Error("Missing accepted placement predecessor");
     needed.add(id);
     if (p.predecessor !== null) include(p.predecessor);
   }
   for (const id of latest.values()) include(id);
-  return records.filter((p) => needed.has(p.id));
+  return { records, required: needed };
+}
+export function requiredCreationPlacements<P extends PlacementPathRecord>(
+  state: CreationPlacementRegistry<P>,
+  override: PlacementOverride | null = null,
+): readonly P[] {
+  const { records, required } = creationPlacementPath(state, override);
+  return records.filter((p) => required.has(p.id));
 }
 function currentRecord(
   state: CreationPlacementRegistry,

@@ -69,6 +69,7 @@ test("retained-content adapters initialize from model, grid and placement entry 
     "model/creation-placement-model.js",
     "model/creation-placement-lifecycle.js",
     "model/creation-placement.js",
+    "model/creation-placement-validation.js",
     "model/boundary-paragraph.js",
     "selection/table-query.js",
     "selection/table.js",
