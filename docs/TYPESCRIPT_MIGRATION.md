@@ -1314,3 +1314,26 @@ reads fall from 4,176 to 3,168 in that synthetic workload. Four negative compile
 obligations plus topology-only membership demonstrate minimal read authority.
 Runtime cases and codec 65 / wire 71 remain unchanged. Complete conversion/effect,
 session and app migration is still open; nothing is deployed or published.
+
+## T2 continued — list-conversion capture and admission
+
+List-to-code preparation and outer admission now share a checked plan module.
+Captured commands require nonempty Code-targeting parts and a true-only partial
+selection flag. Existing topology, scope selection and numbering types are reused.
+Nested commands still enter as unknown and require review before their retained
+membership can be read. Numbering admission accepts unknown source witnesses,
+matching its existing per-witness runtime validation instead of requiring callers
+to pretend untrusted input was already checked.
+
+Admission reviews each part once and reuses source membership for selection/order
+checks; intervening queries are readonly. Capture and existing nested execution
+remain responsible for their original checks. No authority assertion is removed.
+Exact artifact `verify-5m3KZm` passes 4,960 contracts / 129 roots, 48 internal checks,
+strict workspace/installed-consumer types and five demo checks. Focused checks: 413;
+import initialization: 72 paths. A temporary probe matches 552 exact capture,
+partial-selection, numbering, ordering and rejection outcomes without mutating
+state. Nested review calls decrease 484 to 340 and membership calls 404 to 260 in
+that workload, not a whole-editor performance claim. Four compile obligations
+replace adding runtime cases for impossible command shapes. Codec 65 / wire 71 and
+runtime case counts unchanged; complete conversion/effect/session migration remains
+open. Draft only; not deployed, merged or published.

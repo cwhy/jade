@@ -1,3 +1,4 @@
+import {captureListCode, validateListCode} from "./list-conversion-plan.js";
 import {conversionMembers, conversionFormattingLoss, reviewConversionContent} from "./conversion-content.js";
 import {resolveLanguageOwner} from "./language-owner.js";
 import {sourceWindowMembers as members} from "./source-edge-query.js";
@@ -14,15 +15,11 @@ import { sourceRecordRetired } from "./source-lifecycle.js";
 import {
   scopeProjection,
   listScopeLeaves,
-  listScopeSections,
-  captureListItems,
-  selectedListLeaves,
   projectListScope,
   retainedItemMembers,
   retainedConversionItems,
 } from "./conversion-scope.js";
 import {
-  captureConversionNumbering,
   validateConversionNumbering,
   retainedNumbering,
 } from "./conversion-numbering.js";
@@ -787,92 +784,19 @@ function retainedConversionContains(state, entry, block) {
   return contains;
 }
 
-export function captureListConversion(state, parent, scope, { items } = {}) {
-  const leaves =
-    items === undefined
-      ? listScopeLeaves(state, parent, scope)
-      : captureListItems(state, parent, scope, items);
-  const parts = listScopeSections(state, parent, scope, leaves).map(
-    (blocks) => {
-      const intent = captureConversion(state, parent, blocks, "code", scope),
-        loss = conversionLoss(state, intent);
-      return { ...intent, ...(loss.length ? { loss } : {}) };
-    },
-  );
-  if (!parts.length) fail("Select list text");
-  return {
-    kind: "listCodeConvert",
-    parent,
-    scope,
-    parts,
-    numbering: captureConversionNumbering(
-      state,
-      scope,
-      items ?? state.nodes[scope].children,
-      windowFor,
-    ),
-    ...(items === undefined ? {} : { partial: true }),
-  };
+const listConversionPort = {
+  capture(state, parent, blocks, scope) { return captureConversion(state, parent, blocks, "code", scope); },
+  loss(state, part) { return conversionLoss(state, part); },
+  extent(state, block) { return windowFor(state, block); },
+  review(state, input) { validateConversionReview(state, input); return input; },
+  members(state, part) { return contributionMembers(state, part); },
+  fail,
+};
+export function captureListConversion(state, parent, scope, options = {}) {
+  return captureListCode(state, parent, scope, listConversionPort, options);
 }
 export function validateListConversion(state, intent) {
-  if (
-    !keys(intent, [
-      "kind",
-      "parent",
-      "scope",
-      "parts",
-      "partial",
-      "numbering",
-    ]) ||
-    intent.kind !== "listCodeConvert" ||
-    (intent.partial !== undefined && intent.partial !== true) ||
-    typeof intent.parent !== "string" ||
-    typeof intent.scope !== "string" ||
-    !Array.isArray(intent.parts) ||
-    !intent.parts.length
-  )
-    fail("Invalid list conversion");
-  const projected = scopeProjection(state, intent.parent, intent.scope);
-  validateConversionNumbering(
-    state,
-    intent.scope,
-    intent.numbering,
-    intent.parts.flatMap((p) => p.windows || []),
-    { review: true },
-  );
-  for (const part of intent.parts) validateConversionReview(state, part);
-  const selected = new Set(
-    intent.parts
-      .flatMap((part) => contributionMembers(state, part))
-      .map((id) => projected.owner.get(id)),
-  );
-  const leaves = intent.partial
-    ? selectedListLeaves(state, intent.parent, intent.scope, selected).leaves
-    : listScopeLeaves(state, intent.parent, intent.scope);
-  const sections = listScopeSections(
-    state,
-    intent.parent,
-    intent.scope,
-    leaves,
-  );
-  if (sections.length !== intent.parts.length)
-    fail("List media sections changed; review conversion again");
-  for (const [i, part] of intent.parts.entries()) {
-    if (
-      part.parent !== intent.parent ||
-      part.scope !== intent.scope ||
-      part.target !== "code"
-    )
-      fail("List conversion source mismatch");
-    validateConversionReview(state, part);
-    if (
-      JSON.stringify(contributionMembers(state, part)) !==
-      JSON.stringify(
-        sections[i].flatMap((id) => projected.sources.get(id) || [id]),
-      )
-    )
-      fail("List selection changed; review conversion again");
-  }
+  validateListCode(state, intent, listConversionPort);
 }
 export function executeListConversion(state, intent, action, host) {
   validateListConversion(state, intent);

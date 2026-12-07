@@ -101,7 +101,7 @@ export function validateConversionNumbering(
   state: ConversionNumberingState,
   scope: BlockId,
   basis: unknown,
-  windows: readonly SourceWindow[],
+  windows: readonly unknown[],
   { review = false }: { readonly review?: boolean } = {},
 ): asserts basis is NonEmpty<ConversionMarkerSlot> {
   if (!Array.isArray(basis) || !basis.length)
