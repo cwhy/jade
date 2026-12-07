@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import type { NonEmpty } from "../types/content.js";
 import type { BlockId } from "../types/text.js";
 import type { DocumentTopologyNode } from "../types/document.js";
 import type { Placement } from "../types/commands.js";
@@ -14,7 +15,7 @@ export interface ContainerHome {
   readonly next: PlacementNeighbor | null;
 }
 export interface ContainerSlot {
-  readonly home?: ContainerHome;
+  readonly home?: ContainerHome | undefined;
   readonly item: PlacementNeighbor;
   readonly previous: PlacementNeighbor | null;
   readonly next: PlacementNeighbor | null;
@@ -86,3 +87,29 @@ export type PlacementExtentPort<S extends ContainerPlacementState> = (
   parent: BlockId,
   initial: readonly BlockId[],
 ) => readonly BlockId[];
+
+export interface ListInterruption {
+  readonly scope: BlockId;
+  readonly anchor: BlockId;
+  readonly roots: NonEmpty<BlockId>;
+  readonly side: SourceSide;
+  readonly slot?: ContainerSlot | undefined;
+}
+export interface LayoutAdmissionState {
+  readonly nodes: Readonly<
+    Record<
+      string,
+      DocumentTopologyNode & { readonly listInterruptions?: unknown }
+    >
+  >;
+}
+export interface ValidatedLayoutState {
+  readonly nodes: Readonly<
+    Record<
+      string,
+      DocumentTopologyNode & {
+        readonly listInterruptions?: readonly ListInterruption[] | undefined;
+      }
+    >
+  >;
+}

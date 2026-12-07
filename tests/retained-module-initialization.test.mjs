@@ -11,6 +11,8 @@ test("retained-content adapters initialize from model, grid and placement entry 
     "model/table-reorder.js",
     "model/column-distribution.js",
     "model/container-home.js",
+    "model/container-placement-admission.js",
+    "model/container-layout.js",
     "model/container-slot.js",
     "model/container-extent.js",
     "model/retained-source-spans.js",

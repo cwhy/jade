@@ -1,17 +1,22 @@
 # Current draft status — December 7, 2026
 
 Jade remains an experimental prototype toward the agreed behavior and architecture.
-Current draft package: `0.1.0-experiment.types.21`, document codec **65**, wire **71**.
+Current draft package: `0.1.0-experiment.types.22`, document codec **65**, wire **71**.
 This stage does not change the persisted representation, rewrite receipts, merge
 the draft PR or deploy a host application.
 
 ## Qualified local scope
 
+- Retained home/slot/layout admission now shares one checked validator module.
+  Unknown records narrow to readonly witness and nonempty interruption-root types.
+  Baseline layout queries are checked. Explicit ID validation rejects malformed
+  numbers/arrays/objects that previously relied on property-key coercion.
+
 - Stationary container/home/slot queries and retained source spans are checked.
   Neighbor positions and start/end gaps are exclusive variants; item positions
   require the owning item. Home/slot capture share witness construction. Text,
   join and projection readers share capability types and readonly span maps.
-  Existing home/slot admission and creation extent remain JS adapters.
+  Creation extent remains a JS adapter.
 
 - Boundary creator/hold ownership and source-fence queries are checked. Owned
   cuts require a creator flag plus nonempty hold history. The shared contribution
@@ -99,15 +104,15 @@ the draft PR or deploy a host application.
 - A shallow-frozen root no longer permits stale ownership-index caching. Only
   Jade's transitive immutability certificate authorizes that cache. The preserved
   regression first failed and now passes.
-- Exact installed package run `verify-s3jROa`: **4,960 contracts / 129 roots**, **47
+- Exact installed package run `verify-yC8aKK`: **4,960 contracts / 129 roots**, **48
   internal checks**, strict workspace and installed-consumer type checks. The existing 500-round point-map oracle and 40,000-character interning check pass.
   A separate 500-schedule comparison retained byte-identical formatting JSON against types.2.
   Rich-grid JSON/HTML/text also match types.3 across 300 generated schedules.
-  All five static-demo checks pass after a fresh site build. The 481 focused
-  placement, ownership, conversion and collaboration checks pass. One-time probes
-  match 3,268 exact placement/extent/projection results and 432 source span/error
-  outcomes. Five shape obligations use compile checks; no runtime cases were
-  added or removed. The existing import test now covers nine module entry points.
+  All five static-demo checks pass after a fresh site build. The 275 focused
+  placement, copy, ownership and conversion checks pass. A one-time probe matches
+  550 admission/query outcomes, with four malformed-ID coercions separately rejected.
+  Four shape obligations use compile checks. One compact regression preserves the
+  untrusted-ID validation fix; the existing import test now covers eleven paths.
   The report derives checked-core inventory from installed package sources.
   CI evidence belongs to exact PR heads.
 

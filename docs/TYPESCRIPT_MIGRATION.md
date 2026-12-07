@@ -555,6 +555,23 @@ were added or removed. The 481 focused collaboration/conversion checks pass;
 one-time probes match 3,268 placement/extent/projection outcomes and 432 retained
 span/error outcomes. Codec 65 and wire 71 are unchanged.
 
+## T2 continued — retained placement admission
+
+Container-home, stationary-slot and baseline interruption validation now share
+one checked admission module. Unknown records narrow to the same readonly witness
+and layout types consumed by the placement readers. Interruption roots are nonempty;
+optional historical slots remain supported, including in-memory undefined home
+fields. Baseline placement resolution is checked separately from admission.
+
+Untrusted validation remains at runtime. Explicit string checks reject previously
+coerced number/array/object identities instead of treating them as node-map keys.
+One compact runtime regression covers that boundary and input preservation; four
+construction/mutability obligations use compile checks. The existing import test
+covers eleven entry paths without adding a separate case. A one-time probe matches
+550 existing admission/query outcomes and separately verifies four malformed-ID
+coercion rejections. The 275 focused checks pass. No valid document format, editing
+behavior, codec 65 or wire 71 change is intended.
+
 ## Remaining stages and exit gates
 
 All stages are implementation-owned and remain open until their evidence passes.
