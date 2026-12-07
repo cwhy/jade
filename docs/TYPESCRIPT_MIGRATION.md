@@ -1289,3 +1289,28 @@ obligations protect unknown payloads, required nested review, owner identity and
 readonly retained state. Runtime case count and codec 65 / wire 71 unchanged.
 Capture/admission are checked; full conversion effects, session and app migration
 remain unfinished, with no deployment or stable SDK claim.
+
+## T2 continued — retained conversion membership and formatting review
+
+Retained membership, formatting-loss capture and reviewed-loss comparison now use
+one checked content module. Membership requires only topology/source projection;
+loss capture additionally requires retained spans and stored formatting reads.
+Historical source claims stay distinct from their current display owners. Source
+order is indexed once, loss capture reuses its projection, and stable formatting
+keys are reused for review sorting. Raw review input remains unknown until nested
+conversion admission succeeds; the complete conversion grammar remains separate.
+
+FormattingAtom now lives in the shared formatting vocabulary, reused by text/cell
+formatting, replacement reads and conversion review. Its previous command-module
+type export remains compatible. No historical mark normalization is introduced.
+
+Exact artifact `verify-fBH2VJ` passes 4,960 contracts / 129 roots, 48 internal checks,
+strict workspace/installed-consumer types and five demo checks. Focused checks: 163;
+import initialization: 71 paths. The unchanged import regression caught an eager
+cyclic-import read in the initial adapter; deferred method binding fixes that issue
+on the verified source. A temporary probe matches 8,784 membership, joined-span,
+compact-witness and review outcomes, including serialized ordering; projection
+reads fall from 4,176 to 3,168 in that synthetic workload. Four negative compile
+obligations plus topology-only membership demonstrate minimal read authority.
+Runtime cases and codec 65 / wire 71 remain unchanged. Complete conversion/effect,
+session and app migration is still open; nothing is deployed or published.

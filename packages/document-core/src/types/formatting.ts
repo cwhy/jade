@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 import type { MarkType } from "../text/marks.js";
-import type { Piece } from "./text.js";
+import type { Piece, CharacterId } from "./text.js";
 // Historical storage marks are not normalized clipboard marks. In particular,
 // older highlight attributes must survive byte-preserving history/replay.
 export type StoredMark =
@@ -30,3 +30,9 @@ export interface CompactFormatStore {
 }
 export type LegacyFormatStore = Readonly<Record<string, FormatCell>>;
 export type FormatStore = CompactFormatStore | LegacyFormatStore;
+
+// Stored formatting reads shared by commands and retained-content review.
+export interface FormattingAtom {
+  readonly id: CharacterId;
+  readonly marks: readonly StoredMark[];
+}

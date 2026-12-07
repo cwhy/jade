@@ -1,3 +1,4 @@
+import {conversionMembers, conversionFormattingLoss, reviewConversionContent} from "./conversion-content.js";
 import {resolveLanguageOwner} from "./language-owner.js";
 import {sourceWindowMembers as members} from "./source-edge-query.js";
 export {sourceWindowMembers as members} from "./source-edge-query.js";
@@ -35,14 +36,12 @@ import {
   subsetOrigins,
   validateOrigins,
 } from "./conversion-origins.js";
-import { retainedSourceSpans } from "./retained-source-spans.js";
 import { text, resolveGap } from "./engine.js";
 import {
-  compactIdentities,
   validateIdentitySpans,
 } from "../text/identity-spans.js";
 import { identities } from "../text/pieces.js";
-import { propertyOf, checkFormat } from "../text/formatting-contributions.js";
+import { checkFormat } from "../text/formatting-contributions.js";
 import { proseProjectionSources } from "./join-ledger.js";
 const keys = (o, allowed) =>
   o &&
@@ -97,30 +96,15 @@ export function boundaryBefore(state, block) {
     Object.values(family.cuts).find((c) => c.block === block && c.active);
   return cut ? "cut:" + cut.id : "seed:" + block;
 }
+const contentPort = {
+  projection(state, entry) { return conversionProjection(state, entry); },
+  members(state, extent) { return members(state, extent); },
+  text(state, block) { return text(state, block); },
+  fail,
+  admit(state, input) { validateConversion(state, input); return input; },
+};
 export function contributionMembers(state, entry) {
-  const ids = [...new Set(entry.windows.flatMap((w) => members(state, w)))];
-  const parent = state.nodes[entry.parent],
-    projected = conversionProjection(state, entry),
-    children = projected.children;
-  if (
-    !parent?.live ||
-    !["doc", "cell"].includes(parent.type) ||
-    ids.some((id) => !projected.owner.has(id))
-  )
-    fail("source moved or hidden");
-  // Retained claims refer to their original sources, even when a later join
-  // projects those sources into the same visible paragraph. Capture expands
-  // new visible selections; historical claims must never expand with them.
-  const sorted = ids.sort((a, b) => children.indexOf(a) - children.indexOf(b));
-  if (
-    sorted.some(
-      (id, i) =>
-        !["paragraph", "code"].includes(state.nodes[id]?.type) ||
-        (i && children.indexOf(id) !== children.indexOf(sorted[i - 1]) + 1),
-    )
-  )
-    fail("source no longer contiguous text");
-  return sorted;
+  return conversionMembers(state, entry, contentPort);
 }
 export function captureConversion(
   state,
@@ -372,55 +356,11 @@ export function validateConversion(state, intent) {
   if (intent.edges.some((id) => !possible.has(id)))
     fail("unavailable conversion edge");
 }
-// Group equal formatting values; do not duplicate text or whole paragraphs in
-// the review. The existing format reducer owns clearing and its Undo entries.
 export function conversionLoss(state, intent) {
-  if (intent.target !== "code") return [];
-  const losses = new Map(),
-    seen = new Set(),
-    projection = conversionProjection(state, intent),
-    spans = retainedSourceSpans(state, projection),
-    contents = new Map();
-  for (const id of contributionMembers(state, intent)) {
-    const span = spans.get(id);
-    if (!span) fail("Missing retained text source");
-    if (!contents.has(span.block))
-      contents.set(span.block, text(state, span.block));
-    for (const atom of contents.get(span.block).slice(span.from, span.to)) {
-      if (seen.has(atom.id)) continue;
-      seen.add(atom.id);
-      for (const value of atom.marks) {
-        const property = propertyOf(value);
-        const key = JSON.stringify([property, value]);
-        if (!losses.has(key)) losses.set(key, { property, value, ids: [] });
-        losses.get(key).ids.push(atom.id);
-      }
-    }
-  }
-  return [...losses.values()]
-    .map(({ ids, ...entry }) => ({
-      ...entry,
-      ...compactIdentities(ids.sort(), { unordered: true }),
-    }))
-    .sort((a, b) =>
-      JSON.stringify([a.property, a.value]) <
-      JSON.stringify([b.property, b.value])
-        ? -1
-        : JSON.stringify([a.property, a.value]) >
-            JSON.stringify([b.property, b.value])
-          ? 1
-          : 0,
-    );
+  return conversionFormattingLoss(state, intent, contentPort);
 }
 export function validateConversionReview(state, intent) {
-  validateConversion(state, intent);
-  if (
-    JSON.stringify(conversionLoss(state, intent)) !==
-    JSON.stringify(intent.loss || [])
-  )
-    fail(
-      "Formatting changed or loss was not reviewed; review conversion again",
-    );
+  reviewConversionContent(state, intent, contentPort);
 }
 export function executeConversion(
   state,

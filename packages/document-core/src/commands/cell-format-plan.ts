@@ -1,9 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 import { prepareInlineFormat } from "./inline-format-plan.js";
-import type {
-  FormattingAtom,
-  InlineFormatIntent,
-} from "./inline-format-plan.js";
+import type { InlineFormatIntent } from "./inline-format-plan.js";
+import type { FormattingAtom } from "../types/formatting.js";
 import type {
   CellFormatOptions,
   InlineFormatOptions,

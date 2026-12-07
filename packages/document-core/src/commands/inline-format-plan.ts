@@ -4,7 +4,7 @@ import type { CompactedIdentities } from "../text/identity-spans.js";
 import { marks } from "../text/marks.js";
 import type { Mark, MarkType } from "../text/marks.js";
 import { propertyOf } from "../text/formatting-contributions.js";
-import type { StoredMark } from "../types/formatting.js";
+import type { StoredMark, FormattingAtom } from "../types/formatting.js";
 import type { CharacterId } from "../types/text.js";
 
 export const inlineProperties = [
@@ -16,10 +16,8 @@ export const inlineProperties = [
   "color",
   "link",
 ] as const;
-export interface FormattingAtom {
-  readonly id: CharacterId;
-  readonly marks: readonly StoredMark[];
-}
+export type { FormattingAtom } from "../types/formatting.js";
+
 export type {
   InlineFormatOptions,
   FormatSummary,

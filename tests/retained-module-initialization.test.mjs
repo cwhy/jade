@@ -68,6 +68,7 @@ test("retained-content adapters initialize from model, grid and placement entry 
     "model/list-fragments.js",
     "model/section-capture-plan.js",
     "model/section-admission.js",
+    "model/conversion-content.js",
     "model/conversion-sections.js",
     "model/body-sections.js",
     "model/code-language.js",

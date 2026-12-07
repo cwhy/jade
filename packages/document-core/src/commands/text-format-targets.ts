@@ -3,7 +3,7 @@ import { ReviewRequired } from "../selection/text-query.js";
 import type { TextSelection } from "../types/selection.js";
 import type { BlockId } from "../types/text.js";
 import type { LogicalDocumentView } from "../types/read-view.js";
-import type { FormattingAtom } from "./inline-format-plan.js";
+import type { FormattingAtom } from "../types/formatting.js";
 
 export interface TextFormatPort<S> {
   resolve(state: S, range: TextSelection): unknown;

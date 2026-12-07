@@ -2,7 +2,7 @@
 import type { Atom, BlockId, Piece } from "../types/text.js";
 import type { TextNodeKind } from "../types/document.js";
 import type { StableGap } from "../types/selection.js";
-import type { StoredMark } from "../types/formatting.js";
+import type { StoredMark, FormattingAtom } from "../types/formatting.js";
 import type { NonEmpty } from "../types/content.js";
 import type {
   PlainTextInsert,
@@ -15,9 +15,7 @@ export type ReplacementState = FieldState & {
     Record<string, FieldNode & { readonly language?: string }>
   >;
 };
-export type ReplacementAtom = Omit<Atom, "marks"> & {
-  readonly marks: readonly StoredMark[];
-};
+export type ReplacementAtom = Omit<Atom, "marks"> & FormattingAtom;
 export interface ReplacementReadPort<S> {
   read(state: S, block: BlockId): readonly ReplacementAtom[];
   order(state: S): readonly BlockId[];
