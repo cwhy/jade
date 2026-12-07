@@ -2009,3 +2009,20 @@ The 49 focused checks pass. Exact installed artifact `verify-O600UO` passes
 4,950 contracts / 129 roots, 48 internal checks, strict workspace and installed
 consumer types, all 95 initialization paths and five demo checks.
 Codec 65 / wire 71 and valid stored representation remain unchanged.
+
+
+## types.97 — shared flow-family routing
+
+The selection of a retained family for Enter or boundary activation now has one
+typed implementation, shared by flow detection and execution. It preserves
+generic family fields and reuses the creation-family, list-command and boundary
+activation types. Enter resolves its stable position once rather than once for
+each candidate family; activation and empty registries still do not resolve a
+position. The flow/prose routing decision is checked; projection remains legacy.
+
+Four negative compile obligations cover missing command fields, block/replica
+identity and absent lookup results. A temporary comparison matches 1,557 routing
+outcomes and checks resolver call counts. The 49 focused checks pass. Exact
+installed artifact `verify-qDLATm` passes 4,950 contracts / 129 roots, 48 internal
+checks, strict workspace and installed-consumer types, all 96 initialization
+paths and five demo checks. Codec 65 / wire 71 remain unchanged.

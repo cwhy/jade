@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 import { readNeighbours, storeNeighbours } from "./neighbor-storage.js";
-import { creationProseParent } from "./creation-extent.js";
+import { familyForBoundary } from "./flow-family-query.js";
+export { needsFlow } from "./flow-family-query.js";
 import { deriveFlowRegions } from "./flow-placement.js";
 // Historical text partition order is independent of current paragraph/list
 // placement. Public commands still enter through semantic admission.
@@ -9,29 +10,9 @@ import { compareErasedBoundaries } from "./boundaries.js";
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const isList = (n) => ["ordered_list", "bullet_list"].includes(n?.type);
 const plain = (n) => ["doc", "cell", "list_item"].includes(n?.type);
-export function needsFlow(state, intent, parent, resolve) {
-  const f =
-    intent.kind === "listBoundaryActive"
-      ? state.listFamilies[intent.family]
-      : Object.values(state.listFamilies).find((f) =>
-          f.layout.blocks.includes(resolve(intent.at).block),
-        );
-  return (
-    f?.kind === "flow" ||
-    (f?.kind === "prose" &&
-      (intent.kind === "listEnter" ||
-        (!creationProseParent(state, f, parent) &&
-          f.layout.blocks.some((id) => parent(id)?.id !== f.parent))))
-  );
-}
 export function executeFlowBoundary(state, intent, action, host, ordinary) {
   const { parent, resolve, fail, write, remember, repartition } = host;
-  const existing =
-    intent.kind === "listBoundaryActive"
-      ? state.listFamilies[intent.family]
-      : Object.values(state.listFamilies).find((f) =>
-          f.layout.blocks.includes(resolve(intent.at).block),
-        );
+  const existing = familyForBoundary(state, intent, resolve);
   let family = structuredClone(existing);
   const node = (id) => {
     const n = state.nodes[id];

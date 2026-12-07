@@ -1,16 +1,16 @@
 # Current draft status — December 7, 2026
 
 Jade remains an experimental prototype toward the agreed behavior and architecture.
-Current draft package: `0.1.0-experiment.types.96`, document codec **65**, wire **71**.
+Current draft package: `0.1.0-experiment.types.97`, document codec **65**, wire **71**.
 This stage does not change the persisted representation, rewrite receipts, merge
 the draft PR or deploy a host application.
 
 ## Latest verified checkpoint
 
-Exact installed artifact `verify-O600UO` passes 4,950 contracts / 129 roots,
+Exact installed artifact `verify-qDLATm` passes 4,950 contracts / 129 roots,
 48 internal checks, strict workspace and installed-consumer types, and five demo
-checks. All 95 import initialization paths pass; 49 focused checks and 2,520
-flow-family comparisons preserve the prior behavior. Seven corruption
+checks. All 96 import initialization paths pass; 49 focused checks and 1,557
+routing comparisons preserve the prior behavior. Seven corruption
 cases share one isolated matrix fixture, keeping all assertions; an additional
 assertion rejects an empty array used as a wrapper ownership map. Package versions are experimental checkpoints, not deployed
 application upgrades.
@@ -29,6 +29,9 @@ the subsequent slices in order.
 
 ## Qualified local scope
 
+- Enter/Undo flow routing shares one typed family lookup. Enter resolves its
+  stable boundary once per lookup; activation and empty registries do not resolve
+  a position. Existing creation-family and boundary/list command types are reused.
 - Flow-family admission checks unknown pin/order/region records in one strict
   implementation, reusing separated-placement admission. Active cuts/home position
   share one order pass; direct equality replaces serialized layout comparisons.
