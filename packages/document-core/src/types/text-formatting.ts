@@ -41,3 +41,9 @@ export interface FormatSummary {
   // Keep historical marks intact; normalized clipboard marks are only for comparison.
   readonly value: StoredMark | null;
 }
+
+// Links require text ranges; whole-cell formatting cannot edit a link.
+export type CellFormatOptions = Exclude<
+  InlineFormatOptions,
+  { readonly property: "link" }
+>;

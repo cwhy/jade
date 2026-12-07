@@ -142,6 +142,7 @@ export type {
 
 export type {
   InlineFormatOptions,
+  CellFormatOptions,
   FormatSummary,
   InlineFormatProperty,
   ToggleFormatProperty,

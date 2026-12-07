@@ -7,3 +7,8 @@ declare const summary:FormatSummary;
 summary.ids.push('fabricated');
 const clear:InlineFormatOptions={property:'clearFormat'};
 void wrong;void clear;
+
+import type {CellFormatOptions} from '@cwhy/jade-core/types';
+// @ts-expect-error Whole-cell controls cannot edit text links.
+const cellLink:CellFormatOptions={property:'link',value:null};
+void cellLink;

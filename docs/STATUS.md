@@ -1,11 +1,16 @@
 # Current draft status — December 7, 2026
 
 Jade remains an experimental prototype toward the agreed behavior and architecture.
-Current draft package: `0.1.0-experiment.types.46`, document codec **65**, wire **71**.
+Current draft package: `0.1.0-experiment.types.47`, document codec **65**, wire **71**.
 This stage does not change the persisted representation, rewrite receipts, merge
 the draft PR or deploy a host application.
 
 ## Qualified local scope
+
+- Whole-cell formatting has checked target collection and command preparation,
+  one flattened grid list and public options that exclude links. Runtime rejection
+  order and code-inclusive cell behavior remain unchanged; model/grid reads are
+  still explicit legacy adapters.
 
 - Formatting options/results have one canonical public type vocabulary for host
   controls. The planner shares it; this is not a complete session/command SDK.
@@ -220,17 +225,16 @@ the draft PR or deploy a host application.
 - A shallow-frozen root no longer permits stale ownership-index caching. Only
   Jade's transitive immutability certificate authorizes that cache. The preserved
   regression first failed and now passes.
-- Exact installed package run `verify-MuSSEm`: **4,960 contracts / 129 roots**, **48
+- Exact installed package run `verify-45nBN6`: **4,960 contracts / 129 roots**, **48
   internal checks**, strict workspace and installed-consumer type checks. The existing 500-round point-map oracle and 40,000-character interning check pass.
   A separate 500-schedule comparison retained byte-identical formatting JSON against types.2.
   Rich-grid JSON/HTML/text also match types.3 across 300 generated schedules.
-  All five static-demo checks pass after a fresh site build. Two new installed
-  compile obligations check the shared host vocabulary. The preceding 58 focused
-  formatting/link/import checks pass; import regression covers 54 paths. A probe
-  matches 869 target/range-rejection outcomes and verifies one view per query;
-  two inconsistent-read capabilities fail closed. Three new obligations use
-  compile checks; no runtime cases added or removed. Full Undo grammar,
-  projection and text/restoration remain unfinished.
+  All five static-demo checks pass after a fresh site build. The 47 focused
+  formatting/import checks pass; import regression covers 56 paths. A probe matches
+  1,412 exact cell target/command/no-op/rejection-order outcomes. Two internal and
+  one installed compile obligations cover selection/link boundaries. No runtime
+  cases added or removed. Full Undo grammar, projection and text/restoration remain
+  unfinished.
   The report derives checked-core inventory from installed package sources.
   CI evidence belongs to exact PR heads.
 

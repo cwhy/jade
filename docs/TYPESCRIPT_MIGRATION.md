@@ -1051,3 +1051,21 @@ Exact artifact `verify-MuSSEm` passes 4,960 contracts / 129 roots, 48 internal c
 strict workspace/installed-consumer types and five demo checks. This is a type-only
 extraction; runtime cases and codec 65 / wire 71 remain unchanged. The existing
 formatting behavior and targeting contracts remain the evidence for runtime logic.
+
+## T2 continued — whole-cell formatting targets and commands
+
+Whole-cell formatting now has a checked topology/read capability and command
+preparation. One flattened cell list supplies both traversal and count. The
+collector retains its existing code-inclusive policy; text-range formatting still
+skips code. Shared inline preparation owns command construction. CellFormatOptions
+excludes link editing at the public type boundary, while the existing runtime
+link rejection remains before selection resolution for JavaScript callers.
+The JS adapter only supplies grid/text reads and applies the prepared operation.
+
+Exact artifact `verify-45nBN6` passes 4,960 contracts / 129 roots, 48 internal checks,
+strict workspace/installed-consumer types and five demo checks. The focused run
+passes 47 checks (import regression: 56 paths). A probe matches 1,412 exact targets,
+commands, no-ops and rejection-order outcomes. Two internal and one installed type
+obligation cover text/cell selection and link exclusion. No runtime cases added
+or removed. Complete retained projection and session migration remain open;
+codec 65 / wire 71 unchanged, draft only.
