@@ -1,0 +1,114 @@
+// SPDX-License-Identifier: MPL-2.0
+import type { BlockId, ReplicaId } from "../types/text.js";
+import type { RetainedBoundaryFamily } from "./boundary-retention-state.js";
+export interface SourceEdge {
+  readonly source: BlockId;
+  readonly cut: string | null;
+}
+export type SourceSide = "before" | "after";
+export interface SourceBoundary {
+  readonly side: SourceSide;
+  readonly anchor: BlockId;
+  readonly sourceEdge?: SourceEdge;
+}
+export interface SourceBoundaryFamily extends RetainedBoundaryFamily {
+  readonly source: BlockId;
+  readonly order: readonly string[];
+}
+export interface SourceBoundaryState {
+  readonly nodes: Readonly<Record<string, { readonly text?: ReplicaId }>>;
+  readonly listFamilies: Readonly<Record<string, SourceBoundaryFamily>>;
+}
+function fail(message: string): never {
+  throw Error("Source boundary: " + message);
+}
+const familyFor = (state: SourceBoundaryState, source: string) =>
+  Object.values(state.listFamilies).find(
+    (f) => f.kind !== "flow" && f.source === source,
+  );
+const containing = (state: SourceBoundaryState, block: BlockId) =>
+  Object.values(state.listFamilies).find(
+    (f) =>
+      f.kind !== "flow" &&
+      (f.source === block ||
+        Object.values(f.cuts).some((c) => c.block === block)),
+  );
+function cutAt(family: SourceBoundaryFamily, id: string) {
+  const cut = family.cuts[id];
+  if (!cut) fail("unknown retained cut");
+  return cut;
+}
+const cutsOf = (family: SourceBoundaryFamily) =>
+  family.order.filter((id) => id !== "home" && cutAt(family, id).active);
+// Exterior positions retain a source fence; new cuts inside it cannot move them.
+export function captureSourceEdge(
+  state: SourceBoundaryState,
+  block: BlockId,
+  side: SourceSide,
+): SourceEdge {
+  const family = containing(state, block);
+  if (!family) return { source: block, cut: null };
+  const cuts = cutsOf(family),
+    blocks = [family.source, ...cuts.map((id) => cutAt(family, id).block)],
+    index = blocks.indexOf(block);
+  if (index < 0) fail("selected text partition is unavailable");
+  return {
+    source: family.source,
+    cut: (side === "after" ? cuts[index] : cuts[index - 1]) ?? null,
+  };
+}
+// This is an untrusted retained-record boundary; types do not replace validation.
+export function validateSourceEdge(
+  state: SourceBoundaryState,
+  input: unknown,
+  block?: BlockId,
+): SourceBoundaryFamily | undefined {
+  if (!input || typeof input !== "object" || Array.isArray(input))
+    fail("invalid retained fence");
+  const edge = input as Record<string, unknown>;
+  if (
+    Object.keys(edge).some((k) => k !== "source" && k !== "cut") ||
+    typeof edge.source !== "string" ||
+    !(edge.cut === null || typeof edge.cut === "string")
+  )
+    fail("invalid retained fence");
+  if (!state.nodes[edge.source]?.text) fail("unknown text source");
+  const family = familyFor(state, edge.source);
+  if (edge.cut !== null && (edge.cut === "home" || !family?.cuts[edge.cut]))
+    fail("unknown retained cut");
+  if (
+    block !== undefined &&
+    block !== edge.source &&
+    !Object.values(family?.cuts || {}).some((c) => c.block === block)
+  )
+    fail("target belongs to another source");
+  return family;
+}
+export function resolveSourceEdge(
+  state: SourceBoundaryState,
+  edge: SourceEdge,
+  side: SourceSide,
+): BlockId {
+  const family = validateSourceEdge(state, edge);
+  if (!family) return edge.source;
+  const cuts = cutsOf(family),
+    blocks: [BlockId, ...BlockId[]] = [
+      family.source,
+      ...cuts.map((id) => cutAt(family, id).block),
+    ];
+  if (edge.cut === null) return side === "after" ? blocks.at(-1)! : blocks[0];
+  const index = cuts.indexOf(edge.cut);
+  if (index < 0) fail("retained cut is inactive");
+  // An active cut lies between blocks[index] and blocks[index+1].
+  return blocks[index + (side === "before" ? 1 : 0)]!;
+}
+export function sameSourceBoundary(
+  a: SourceBoundary,
+  b: SourceBoundary,
+): boolean {
+  if (a.side !== b.side) return false;
+  return a.sourceEdge && b.sourceEdge
+    ? a.sourceEdge.source === b.sourceEdge.source &&
+        a.sourceEdge.cut === b.sourceEdge.cut
+    : a.anchor === b.anchor;
+}

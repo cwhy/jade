@@ -8,76 +8,16 @@ import {
 } from "./creation-extent.js";
 import { creationGapAfterStart } from "./creation-lifecycle.js";
 
-// The logical cut owns the new paragraph identity. Visible prose may use a
-// retained list partition, so callers must not infer its ID from UI grammar.
-export function paragraphForEnter(state, action) {
-  for (const family of Object.values(state.listFamilies)) {
-    const cut = family.cuts[`${action}:cut`];
-    if (cut) return cut.block;
-  }
-  throw Error("Enter has no retained paragraph boundary");
-}
-
-// Creator activity and structural retention are separate contributions.
+export { paragraphForEnter } from "./boundary-retention.js";
+import { executeBoundaryActivity, executeBoundaryHold } from "./boundary-retention.js";
+// Legacy layout projection stays here; ownership bookkeeping is checked separately.
 export function executeListBoundary(state, intent, action, host) {
-  if (intent.kind !== "listBoundaryActive")
-    return projectListBoundary(state, intent, action, host);
-  const original = state.listFamilies[intent.family],
-    c = original?.cuts[intent.boundary];
-  if (!c || c.ownerActive === undefined)
-    return projectListBoundary(state, intent, action, host);
-  if (c.ownerActive === intent.active)
-    throw host.fail("List boundary ownership changed");
-  const effective = intent.active || c.holds.some((h) => h.active);
-  if (effective !== c.active)
-    projectListBoundary(state, { ...intent, active: effective }, action, host);
-  const family = structuredClone(state.listFamilies[intent.family]);
-  family.cuts[intent.boundary].ownerActive = intent.active;
-  host.write("listFamilies")[family.id] = family;
-  return { ...intent, active: !intent.active };
+  return intent.kind === "listBoundaryActive"
+    ? executeBoundaryActivity(state, intent, host, (next) => projectListBoundary(state, next, action, host))
+    : projectListBoundary(state, intent, action, host);
 }
 export function executeListHold(state, intent, action, host) {
-  const original = state.listFamilies[intent.family],
-    cut = original?.cuts[intent.boundary];
-  if (!cut || (typeof cut.wrapper !== "string" && !["prose","flow"].includes(original.kind)))
-    throw host.fail("Unknown retained list boundary");
-  const owner = cut.ownerActive ?? cut.active,
-    holds = structuredClone(cut.holds || []);
-  let id;
-  if (intent.kind === "listHold") {
-    id = action;
-    if (holds.some((h) => h.id === id)) throw host.fail("Repeated list hold");
-    holds.push({ id, active: true });
-  } else {
-    id = intent.target;
-    const h = holds.find((h) => h.id === id);
-    if (!h || h.active === intent.active)
-      throw host.fail("List hold activity changed");
-    h.active = intent.active;
-  }
-  const effective = owner || holds.some((h) => h.active);
-  if (effective !== cut.active)
-    projectListBoundary(
-      state,
-      {
-        kind: "listBoundaryActive",
-        family: original.id,
-        boundary: cut.id,
-        active: effective,
-      },
-      action,
-      host,
-    );
-  const family = structuredClone(state.listFamilies[original.id]);
-  Object.assign(family.cuts[cut.id], { ownerActive: owner, holds });
-  host.write("listFamilies")[family.id] = family;
-  return {
-    kind: "listHoldActive",
-    family: family.id,
-    boundary: cut.id,
-    target: id,
-    active: intent.kind === "listHold" ? false : !intent.active,
-  };
+  return executeBoundaryHold(state, intent, action, host, (next) => projectListBoundary(state, next, action, host));
 }
 import { needsFlow, executeFlowBoundary } from "./flow-boundary.js";
 import { compareErasedBoundaries } from "./boundaries.js";

@@ -508,6 +508,31 @@ seven focused creation/row/column checks and 168 byte-identical state/inverse/er
 comparisons across 72 schedules pass. Four new shape obligations use compile checks;
 no runtime tests were added or removed. Codec 65 / wire 71 are unchanged.
 
+## T2 continued — boundary retention and source fences
+
+Creator activity and the holds that keep a paragraph split alive now have checked
+ownership reducers. An owned cut requires both its creator flag and a nonempty hold
+history; unowned historical cuts have neither. Hold creation and owned toggles use
+distinct commands. The mutation capability can write only boundary families, while
+the existing layout projection remains behind a narrow callback.
+
+Hold updates reuse the shared contribution helper. Its result now widens activity
+instead of falsely preserving an input literal `active: true`, retains correlated
+metadata variants and guarantees nonempty output after successful add/toggle.
+This follows the existing runtime checks; behavior and field order are preserved.
+
+Source-fence capture, resolution, equality and untrusted-record validation are
+checked too. Before/after positions are distinct from text cursor affinity; an
+exterior fence explicitly has `cut: null`. These queries share the retained-cut
+capability. Creation writes, command dispatch and physical partition projection
+remain explicitly JavaScript. Unknown stored records still require validation.
+
+Seven shape/type obligations use compile checks; no runtime cases were added or
+removed. The 287 focused checks pass. A one-time ownership probe matches 192 exact
+state/inverse/error/projection results across 16 schedules, and another matches
+1,424 source-fence capture/resolve/validation/equality outcomes. Document codec 65
+and wire 71 are unchanged.
+
 ## Remaining stages and exit gates
 
 All stages are implementation-owned and remain open until their evidence passes.
