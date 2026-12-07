@@ -2124,3 +2124,20 @@ Exact installed artifact `verify-NttmNw` passes 4,950 contracts / 129 roots, 48
 internal checks, strict workspace/installed-consumer types, 101 initialization
 paths and five demo checks. Codec 65 / wire 71 and successful stored representation
 remain unchanged. Enter insertion and final publication remain migration work.
+
+
+## types.103 — typed Enter insertion order
+
+Enter now computes its region-local and retained-family insertion positions in
+one typed plan, sharing the region and partition-family read contracts. Marker
+creation stays in the executor; coincident cuts still use the same retained
+erasure ordering. A direct suffix scan avoids a temporary array. Two compile
+obligations extend the existing region checks: both indices are required and
+published decisions are readonly. No new runtime shape-test suite was added.
+
+The ordering comparison preserves 13,392 exact plans, including 1,008 tie-break
+calls across the old and new implementations. All 177 focused checks pass. Exact
+installed artifact `verify-S8a1Nc` passes 4,950 contracts / 129 roots, 48 internal
+checks, strict workspace/installed-consumer types, 102 initialization paths and
+five demo checks. Codec 65 / wire 71 remain unchanged. Final region publication
+and the remaining executor/retained-state contracts are still open.

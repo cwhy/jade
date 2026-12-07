@@ -5,7 +5,7 @@ import type { NonEmpty } from "../types/content.js";
 import type { BlockId, Piece } from "../types/text.js";
 import type { RetainedBoundaryCut } from "./boundary-retention-state.js";
 import type { SourceBoundaryFamily } from "./source-edge-query.js";
-interface PartitionFamily extends Pick<
+export interface FlowPartitionFamily extends Pick<
   SourceBoundaryFamily,
   "source" | "order"
 > {
@@ -33,7 +33,7 @@ export interface FlowRepartitionPlan {
 // Compute the text ranges together for the next repartition.
 // Marker updates use the same cut/block association as the text partition.
 export function planFlowRepartition(
-  family: PartitionFamily,
+  family: FlowPartitionFamily,
   pieces: readonly Piece[],
   total: number,
   absolute: (marker: string) => number,

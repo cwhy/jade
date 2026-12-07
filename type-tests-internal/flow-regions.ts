@@ -16,3 +16,13 @@ const wrongHome:FlowRegion={id:block,source:block,kind:'prose',parent:block,orde
 // @ts-expect-error Published member arrays do not expose mutable assembly operations.
 region.layout.blocks.push(block);
 void [partial,list,empty,wrongHome];
+
+import {planFlowEnter} from '../packages/document-core/src/model/flow-enter-plan.js';
+import type {FlowEnterPlan} from '../packages/document-core/src/model/flow-enter-plan.js';
+declare const enter:FlowEnterPlan;
+// @ts-expect-error Both retained and display insertion positions are required.
+const incomplete:FlowEnterPlan={localIndex:0};
+// @ts-expect-error A published insertion decision cannot be retargeted.
+enter.globalIndex=0;
+planFlowEnter({order:['home'],cuts:{},layout:{blocks:[block]}},region,{block,offset:0},0,{absolute:()=>0,compare:()=>0,fail:host.fail});
+void incomplete;

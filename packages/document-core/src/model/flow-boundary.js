@@ -9,6 +9,7 @@ import { reviewFlowPlacement } from "./flow-placement-review.js";
 import { concatPieces } from "../text/pieces.js";
 import { planFlowRepartition } from "./flow-repartition-plan.js";
 import { planFlowSeparation } from "./flow-separation-plan.js";
+import { planFlowEnter } from "./flow-enter-plan.js";
 import { planFlowRestoration } from "./flow-restoration-plan.js";
 import { compareErasedBoundaries } from "./boundaries.js";
 export function executeFlowBoundary(state, intent, action, host, ordinary) {
@@ -135,47 +136,13 @@ export function executeFlowBoundary(state, intent, action, host, ordinary) {
     const at = resolve(intent.at);
     region = family.regions.find((r) => r.layout.blocks.includes(at.block));
     if (!region) throw fail("Flow Enter left its placement region");
-    const active = region.order.filter(
-        (id) => id !== "home" && family.cuts[id].active,
-      ),
-      part = region.layout.blocks.indexOf(at.block),
-      position = absolutePoint(at),
-      previous = part ? active[part - 1] : null,
-      next = active[part] ?? null;
-    let lo = previous ? region.order.indexOf(previous) + 1 : 0,
-      hi = next ? region.order.indexOf(next) : region.order.length;
-    const home = region.order.indexOf("home"),
-      beforeHome =
-        region.kind === "list" &&
-        (part < region.layout.home ||
-          (part === region.layout.home && at.offset === 0));
-    if (beforeHome) hi = Math.min(hi, home);
-    else lo = Math.max(lo, home + 1);
     const id = `${action}:cut`,
       marker = `${action}:flow-cut`;
     remember(marker, at.block, at.offset, intent.at);
-    let index = lo;
-    while (index < hi) {
-      const prior = family.cuts[region.order[index]].marker,
-        n = absolute(prior);
-      if (
-        n > position ||
-        (n === position && compareErasedBoundaries(state, prior, marker) > 0)
-      )
-        break;
-      index++;
-    }
-    const after = region.order.slice(index).find((id) => id !== "home"),
-      globalPart = oldLayout.blocks.indexOf(region.source),
-      globalActive = family.order.filter(
-        (id) => id !== "home" && family.cuts[id].active,
-      ),
-      end = globalActive[globalPart + region.layout.blocks.length - 1];
-    const globalIndex = after
-      ? family.order.indexOf(after)
-      : end
-        ? family.order.indexOf(end)
-        : family.order.length;
+    const { localIndex, globalIndex } = planFlowEnter(
+      family, region, at, absolutePoint(at),
+      { absolute, compare: prior => compareErasedBoundaries(state, prior, marker), fail },
+    );
     cut = {
       id,
       marker,
@@ -189,7 +156,7 @@ export function executeFlowBoundary(state, intent, action, host, ordinary) {
     };
     family.cuts[id] = cut;
     family.order.splice(globalIndex, 0, id);
-    region.order.splice(index, 0, id);
+    region.order.splice(localIndex, 0, id);
   }
   function absolutePoint(at) {
     return base.get(at.block) + at.offset;
