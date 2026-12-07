@@ -1,9 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
-import { initializeFragmentMedia } from "./media.js";
-import { registerCreation } from "./creation-lifecycle.js";
+import { publishAttachedPaste } from "./attached-paste-content.js";
 import { treeParent } from "./tree.js";
 import { itemMarker, listMarkers } from "./list-marker.js";
-import { createReplica } from "../text/pieces.js";
 import { deriveFlowRegions } from "./flow-placement.js";
 
 // Narrow CP-09b source shape. Existing rich clipboard paths retain their guards.
@@ -137,106 +135,20 @@ export function executeAttachedSourcePaste(state, slice, at, action, host) {
     });
     host.write("listFamilies")[f.id] = f;
   }
-  const itemId = action + ":attached:item",
-    paragraphId = action + ":attached:paragraph",
-    attachmentId = action + ":attached:attachment";
-  const source = slice.blocks[0].children[0],
-    created = [],
-    texts = [];
-  for (const [id, b] of [
-    [paragraphId, source.children[0]],
-    [attachmentId, source.children[1]],
-  ]) {
-    if (state.nodes[id]) throw host.fail("Pasted identity reused");
-    const n = { id, type: b.type, live: true, richLifecycle: action };
-    for (const key of [
-      "language",
-      "asset",
-      "alt",
-      "width",
-      "height",
-      "displayWidth",
-    ])
-      if (b[key] !== undefined) n[key] = b[key];
-    initializeFragmentMedia(n, b, action, host.write);
-    if (b.content) {
-      n.text = id + ":text";
-      host.write("replicas")[n.text] = createReplica(n.text, id, [], action);
-      host.remember(n.text + ":empty", id, 0);
-      texts.push({ id, content: b.content });
-    }
-    host.write("nodes")[id] = n;
-    const { live, text, richLifecycle, ...shape } = n;
-    created.push({ id, shape: { ...shape, placement: null } });
-  }
-  const item = {
-    id: itemId,
-    type: "list_item",
-    live: true,
-    richLifecycle: action,
-    children: [paragraphId, attachmentId],
-  };
-  host.write("nodes")[itemId] = item;
-  created.push({
-    id: itemId,
-    shape: {
-      id: itemId,
-      type: "list_item",
-      children: [paragraphId, attachmentId],
-      placement: null,
-    },
-  });
-  const children = [...state.nodes[list.id].children],
-    index = before === null ? children.length : children.indexOf(before);
-  if (index < 0) throw host.fail("Paste destination changed");
-  children.splice(index, 0, itemId);
-  host.write("nodes")[list.id] = { ...state.nodes[list.id], children };
-  const sourceInverse = { kind: "batch", intents: [...inverse] };
-  inverse.length = 0;
-  registerCreation(
+  const numberedList = slice.blocks[0];
+  return publishAttachedPaste(
     state,
     {
-      id: action,
-      root: itemId,
-      members: created.map((n) => n.id),
-      children: [paragraphId, attachmentId],
-      parent: list.id,
-      scope: scope.id,
-      clearOwner: scope.clearOwner ?? null,
-      sourceInverse,
-      sourceApplied: true,
-      contentApplied: true,
-      contentInverse: null,
-      holds: {},
+      content: numberedList.children[0].children,
+      source: numberedList,
+      list: list.id,
+      scope,
+      insertionBefore: before,
       after: at.offset === 0 ? null : dest.id,
       before: at.offset === 0 ? dest.id : originalNext,
+      sourceSteps: inverse,
     },
+    action,
     host,
   );
-
-  for (const { id, content } of texts) {
-    const runs = content.filter((r) => r.text.length);
-    if (runs.length)
-      step({ kind: "insert", at: host.gap(id, 0), runs }, id + ":content");
-  }
-  const contentInverse = { kind: "batch", intents: [...inverse] };
-  inverse.length = 0;
-  if (at.offset === 0)
-    step(
-      {
-        kind: "listNumbering",
-        list: list.id,
-        start: slice.blocks[0].order ?? 1,
-      },
-      action + ":source-number",
-    );
-  host.write("creations")[action] = {
-    ...state.creations[action],
-    contentInverse,
-    sourceInverse: {
-      kind: "batch",
-      intents: [...inverse, ...sourceInverse.intents],
-    },
-  };
-  return { kind: "creationActive", creation: action, active: false };
 }

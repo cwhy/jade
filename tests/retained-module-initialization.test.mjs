@@ -23,6 +23,8 @@ test("retained-content adapters initialize from model, grid and placement entry 
     "model/creation-geometry.js",
     "model/creation-source.js",
     "model/creation-content.js",
+    "model/creation-registration.js",
+    "model/attached-paste-content.js",
     "model/creation-visibility.js",
     "model/creation-extent.js",
     "model/paragraph-exit.js",

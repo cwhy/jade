@@ -1,14 +1,13 @@
 // SPDX-License-Identifier: MPL-2.0
 import { validateContainerEdge } from "./container-edge.js";
+import { registerCreation } from "./creation-registration.js";
 import {
-  registerCreation,
   attachCreation,
   reviveCreationBoundary,
 } from "./creation-lifecycle.js";
 import * as mutation from "./adjacent-creation.js";
 export { adjacentParagraphTarget } from "./adjacent-query.js";
-// Full creation reconciliation/admission is still legacy. The checked birth
-// reducer can register only its initial leaf record, not edit arbitrary records.
+// The adjacent reducer registers its initial leaf through the shared registry.
 const creationHost = (state, host) => ({
   execute: (intent, action) => host.execute(intent, action),
   write: (key) => host.write(key),

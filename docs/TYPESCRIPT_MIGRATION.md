@@ -2710,3 +2710,35 @@ strict workspace/installed-consumer types, 123 initialization paths and five dem
 checks. All 277 focused checks pass. New phase/port obligations are compile-only;
 no runtime case added or removed. Codec 65 / wire 71 unchanged. Registration,
 remaining projection and broader engine/session/app migration remain unfinished.
+
+
+## types.132 — attached-paste publication and shared birth registration
+
+The actual attached-paste publisher is now checked TypeScript: two admitted content
+blocks, node/replica/media creation, current list insertion, pending registration,
+text commands, optional numbering and finalization. Adjacent paragraph/code births
+share the same checked registry and member-ownership writes. The old unused shape
+manifest is removed; member order stays paragraph, attachment, item. Clipboard
+eligibility and source cutting stay in their existing JS boundary, with captured
+source steps opaque. This does not claim the whole source-preparation command or
+loaded creation schema is typed.
+
+The publisher retains normalized code/image fields and initializes pending upload
+slots through the existing media reducer. Pending content is registered before
+nested insertions. Source and content inverses remain separately owned; finalization
+reads the latest record after acquiring its writable map. A latest list can rebuild
+children from the prepared array instead of depending on its old children field.
+Missing members, destination containers or final creation records now fail explicitly.
+
+All 378 direct schedules preserve serialized state, ordered actions/writes and
+errors, including six adjacent births, 192 pending observations, 54 reconstructed
+lists, 72 upload publications and 72 opaque source-step publications that preserve
+identity and extra metadata. The engine overlay separately passes 147 attached-paste
+and six adjacent Undo/Redo schedules with 846 byte-identical validated checkpoints;
+image completion and retained placement are included.
+
+Exact artifact `verify-LUBC3w` passes 4,952 contracts / 129 roots, 48 internal checks,
+strict workspace/installed-consumer types, 125 initialization paths and five demo
+checks. All 277 focused checks pass. New grammar/write obligations are compile-only,
+with no added runtime shape tests. Codec 65 / wire 71 unchanged. Source cutting,
+remaining projection and broader migration are still unfinished.

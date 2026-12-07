@@ -32,12 +32,6 @@ const sameIds = (a, b) =>
   a.length === b.length && a.every((id, i) => id === b[i]);
 const blocked = (n) =>
   !n || contentRetirement(n);
-export function registerCreation(state, record, { write }) {
-  if (state.creations[record.id]) throw Error("Reused creation identity");
-  write("creations")[record.id] = { ...record, active: true };
-  for (const id of record.members)
-    write("nodes")[id] = { ...state.nodes[id], creation: record.id };
-}
 const topology = creationExtent;
 export { attachCreation, reviveCreationBoundary } from "./creation-geometry.js";
 // Canonical activation is distinct from materialized source and content state.

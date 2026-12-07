@@ -1,21 +1,20 @@
 # Current draft status — December 8, 2026
 
 Jade remains an experimental prototype toward the agreed behavior and architecture.
-Current draft package: `0.1.0-experiment.types.131`, document codec **65**, wire **71**.
+Current draft package: `0.1.0-experiment.types.132`, document codec **65**, wire **71**.
 This stage does not change the persisted representation, rewrite receipts, merge
 the draft PR or deploy a host application.
 
 ## Latest verified checkpoint
 
-Exact installed artifact `verify-bT5ADr` passes 4,952 contracts / 129 roots,
-48 internal checks, strict workspace/installed-consumer types, 123 import
-initialization paths and five demo checks. All 277 focused checks pass. Content
-restoration preserves 432 baseline reducer schedules, plus 51 engine Undo/Redo
-schedules and 276 byte-identical checkpoints. Pending registration remains distinct
-from finalized opaque replay. Source restoration separately preserves 336 baseline
-schedules. Older payload interpretation stays with the existing dispatcher.
-The ownership corruption matrix covers 16 mutable/sealed cases. These partial
-working capabilities do not certify full saved inverse or tombstone schemas.
+Exact installed artifact `verify-LUBC3w` passes 4,952 contracts / 129 roots,
+48 internal checks, strict workspace/installed-consumer types, 125 import
+initialization paths and five demo checks. All 277 focused checks pass. Attached-paste
+publication/shared registration preserve 378 direct comparison schedules; 147 paste
+and six adjacent Undo/Redo schedules preserve 846 validated checkpoints. The publisher
+removes unused manifest allocation and retains pending upload, source/content
+ownership and nested-registration sequencing. Source preparation remains an explicit
+JS boundary; these types do not certify every saved creation or tombstone schema.
 Stored-record and flow-family mutation remain compile-checked; readonly projection
 preserves branded IDs. The preceding admission repair adds one corruption matrix for
 untrusted checkpoints; all its assertions remain. Package versions are experimental
@@ -34,6 +33,11 @@ are historical evidence, not the current checkpoint; the migration log records
 the subsequent slices in order.
 
 ## Qualified local scope
+
+- Attached-paste publication and birth registration are typed. Adjacent and pasted
+  births share actual ownership writes, pending registration precedes nested text
+  insertion, and finalization preserves the latest record. Source-cut capture stays
+  opaque; no new runtime test duplicates the static attachment grammar.
 
 - Content restoration is typed, with pending null kept out of replay, independent
   resize protection, exact hold/visibility ordering and latest-record preservation.
