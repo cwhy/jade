@@ -1,16 +1,16 @@
 # Current draft status — December 8, 2026
 
 Jade remains an experimental prototype toward the agreed behavior and architecture.
-Current draft package: `0.1.0-experiment.types.112`, document codec **65**, wire **71**.
+Current draft package: `0.1.0-experiment.types.113`, document codec **65**, wire **71**.
 This stage does not change the persisted representation, rewrite receipts, merge
 the draft PR or deploy a host application.
 
 ## Latest verified checkpoint
 
-Exact installed artifact `verify-EaYIXs` passes 4,950 contracts / 129 roots,
+Exact installed artifact `verify-KH5jNg` passes 4,951 contracts / 129 roots,
 48 internal checks, strict workspace and installed-consumer types, and five demo
-checks. All 110 import initialization paths pass; 209 focused checks and 2,268
-exact repartition state/error/write comparisons preserve the prior behavior. Seven corruption
+checks. All 112 import initialization paths pass; 161 focused checks, 330 unchanged admission/error outcomes,
+60 shared-predicate comparisons and two confirmed array-map rejection repairs preserve the prior behavior. Seven corruption
 cases share one isolated matrix fixture, keeping all assertions; an additional
 assertion rejects an empty array used as a wrapper ownership map. Package versions are experimental checkpoints, not deployed
 application upgrades.
@@ -29,6 +29,9 @@ the subsequent slices in order.
 
 ## Qualified local scope
 
+- Unknown boundary-ledger admission is typed and now rejects arrays in the
+  boundary/erasure dictionary fields. One decoded-corruption matrix reproduces
+  the old failure; shared primitive guards replace four duplicate implementations.
 - Marker repartition uses the shared text index and a destination lookup.
   Affinity bounds use one pass, without temporary filter arrays or repeated
   destination scans; block/length records replace parallel indexed arrays.

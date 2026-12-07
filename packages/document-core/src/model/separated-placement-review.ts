@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { isRecord as record, isUnknownArray as array } from "../validation/primitives.js";
 import { readNeighbours } from "./neighbor-storage.js";
 import type { NeighborChunkRead } from "./neighbor-storage.js";
 // Admission of a retained cut's separated placement, not the complete cut,
@@ -7,10 +8,6 @@ export interface SeparatedPlacementRead extends NeighborChunkRead {
   readonly nodes: Readonly<
     Record<string, { readonly type: string } | undefined>
   >;
-}
-const array: (value: unknown) => value is readonly unknown[] = Array.isArray;
-function record(value: unknown): value is Record<string, unknown> {
-  return !!value && typeof value === "object" && !array(value);
 }
 export function reviewSeparatedPlacement(
   state: SeparatedPlacementRead,

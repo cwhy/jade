@@ -1,12 +1,9 @@
 // SPDX-License-Identifier: MPL-2.0
+import { isRecord as record, isUnknownArray as array } from "../validation/primitives.js";
 import { reviewSeparatedPlacement } from "./separated-placement-review.js";
 import type { SeparatedPlacementRead } from "./separated-placement-review.js";
 // Partial flow admission. Cut identity and text/replica ownership have separate
 // validators; successful review is not a complete persisted-state certificate.
-const array: (value: unknown) => value is readonly unknown[] = Array.isArray;
-function record(value: unknown): value is Record<string, unknown> {
-  return !!value && typeof value === "object" && !array(value);
-}
 const equal = (a: readonly unknown[], b: readonly unknown[]) =>
   a.length === b.length && a.every((v, i) => v === b[i]);
 export function validateFlowFamily(

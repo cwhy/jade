@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { isRecord as record, isUnknownArray as array } from "../validation/primitives.js";
 // Admission of cut identity, order, activation and the materialized layout only.
 // This does not certify a complete flow family or its retained placement records.
 export interface ListCutStorageRead {
@@ -9,10 +10,6 @@ export interface ListCutIdentities {
   readonly blocks: Set<string>;
   readonly wrappers: Set<string>;
   readonly markers: Set<string>;
-}
-const array: (value: unknown) => value is readonly unknown[] = Array.isArray;
-function record(value: unknown): value is Record<string, unknown> {
-  return value !== null && typeof value === "object" && !array(value);
 }
 function strings(value: unknown): value is readonly string[] {
   return array(value) && value.every((id) => typeof id === "string");

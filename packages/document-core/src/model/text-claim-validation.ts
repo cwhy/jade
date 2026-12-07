@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { isRecord as record } from "../validation/primitives.js";
 import { identities } from "../text/pieces.js";
 import { validateIdentitySpans } from "../text/identity-spans.js";
 import type { BackingRuns, LocationIndex } from "../types/text.js";
@@ -8,9 +9,6 @@ export interface TextClaimStorageRead {
   readonly textMasks?: unknown;
   readonly deleted: Readonly<Record<string, unknown>>;
   readonly runs: BackingRuns;
-}
-function record(value: unknown): value is Record<string, unknown> {
-  return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 function strings(value: unknown): value is readonly string[] {
   return (

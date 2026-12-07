@@ -2319,3 +2319,28 @@ checks pass. Exact installed artifact `verify-EaYIXs` passes 4,950 contracts /
 129 roots, 48 internal checks, strict workspace/installed-consumer types, 110
 initialization paths and five demo checks. Codec 65 / wire 71 remain unchanged.
 Unknown boundary admission and ordinary-list orchestration remain migration work.
+
+
+## types.113 — unknown boundary review and dictionary rejection
+
+Boundary-ledger admission now starts with unknown records and returns no complete
+state assertion. Record/array/integer predicates are shared; four identical object
+guards in retained validators are removed. Review preserves ordinal identity,
+retirement matching, acyclic/increasing membership chains and prefix offset bounds.
+Two compile obligations ensure neither a generic object predicate nor partial
+ledger review certifies a structural marker or whole decoded document.
+
+A baseline probe confirmed that empty arrays were accepted as boundary/erasure
+dictionaries. One new decoded-corruption matrix failed before the change with
+“Missing expected exception: boundary array” and passes unchanged afterward. Its
+11 independent mutations also cover ordinals, offsets, obsolete fields, cyclic or
+repeated links and invalid erasure bounds/starts. This runtime check is required
+for untrusted JSON and cannot be replaced by TypeScript.
+
+Comparisons preserve 330 other admission/error outcomes and 60 primitive predicate
+results; both confirmed array-map cases now reject. All 161 focused checks pass.
+Exact installed artifact `verify-KH5jNg` passes **4,951** contracts / 129 roots
+(one added corruption case), 48 internal checks, strict workspace/installed-consumer
+types, 112 initialization paths and five demo checks. Codec 65 / wire 71 and valid
+stored data remain unchanged. Ordinary-list orchestration and the remaining
+engine/host migration are still open.
