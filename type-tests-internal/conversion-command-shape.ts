@@ -22,3 +22,24 @@ if (witness.ids) {
 // @ts-expect-error A review witness stays unknown until compared with current content.
 review.loss.map((entry:unknown)=>entry);
 void [parent,edges,loss,bases];
+
+import {reviewConversionIntent} from '../packages/document-core/src/model/conversion-command-shape.js';
+import type {ConversionAdmissionPort} from '../packages/document-core/src/model/conversion-command-shape.js';
+declare const semantic:ConversionAdmissionPort<ConversionShapeState>;
+let raw:unknown;
+reviewConversionIntent(state,raw,semantic);
+// @ts-expect-error A semantic review does not certify the full persisted command or narrow unknown caller data.
+const reviewed:UnreviewedConversionShape=raw;
+const {owners: omittedOwners,...withoutOwners}=semantic;
+// @ts-expect-error Ownership review cannot be omitted from the admission pipeline.
+reviewConversionIntent(state,raw,withoutOwners);
+const {languages: omittedLanguages,...withoutLanguages}=semantic;
+// @ts-expect-error Language witnesses require their own review.
+reviewConversionIntent(state,raw,withoutLanguages);
+// @ts-expect-error Membership callbacks return checked identities, not arbitrary strings.
+const untypedMembers:ConversionAdmissionPort<ConversionShapeState>={...semantic,members:()=>['raw-id']};
+const readonlyMembers:ConversionAdmissionPort<ConversionShapeState>={...semantic,owners(_state,_input,members){
+  // @ts-expect-error One reviewer cannot rewrite membership seen by later reviewers.
+  members.push(block);
+}};
+void [reviewed,omittedOwners,omittedLanguages,untypedMembers,readonlyMembers];

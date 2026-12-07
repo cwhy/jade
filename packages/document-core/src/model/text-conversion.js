@@ -6,7 +6,7 @@ import {executeConversionEffect} from "./conversion-effects.js";
 import {reviewConversionLedger} from "./conversion-ledger-review.js";
 import {validateConversionLanguages} from "./conversion-language-review.js";
 import {retainsOriginalList, originalConversionBases, validateConversionOwners} from "./conversion-bases.js";
-import {assertTextConversionShape, reviewLogicalEnter} from "./conversion-command-shape.js";
+import {reviewConversionIntent, reviewLogicalEnter} from "./conversion-command-shape.js";
 import {conversionStylesJoin} from "./conversion-join-query.js";
 import {
   displayedSourceFamily as familyFor,
@@ -104,15 +104,16 @@ const conversionLanguagePort = {
   admitMembers(state, section) { validateConversion(state, section); return contributionMembers(state, section); },
   fail,
 };
+const conversionAdmissionPort = {
+  origins: validateOrigins,
+  members: contributionMembers,
+  boundary: boundaryBefore,
+  owners(state, intent, ids) { validateConversionOwners(state, intent, ids, conversionOwnerPort); },
+  languages(state, intent, ids) { validateConversionLanguages(state, intent, ids, conversionLanguagePort); },
+  fail,
+};
 export function validateConversion(state, intent) {
-  assertTextConversionShape(state, intent, fail);
-  validateOrigins(state, intent);
-  const ids = contributionMembers(state, intent),
-    possible = new Set(ids.slice(1).map((id) => boundaryBefore(state, id)));
-  validateConversionOwners(state, intent, ids, conversionOwnerPort);
-  validateConversionLanguages(state, intent, ids, conversionLanguagePort);
-  if (intent.edges.some((id) => !possible.has(id)))
-    fail("unavailable conversion edge");
+  reviewConversionIntent(state, intent, conversionAdmissionPort);
 }
 export function conversionLoss(state, intent) {
   return conversionFormattingLoss(state, intent, contentPort);

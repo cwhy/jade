@@ -157,6 +157,41 @@ export function assertTextConversionShape(
   }
 }
 
+// These callbacks perform independent semantic checks. Shape admission alone
+// does not certify a live parent, current origins, ownership or language witnesses.
+export interface ConversionAdmissionPort<S> {
+  origins(state: S, input: UnreviewedConversionShape): void;
+  members(state: S, input: UnreviewedConversionShape): readonly BlockId[];
+  boundary(state: S, block: BlockId): string | null;
+  owners(
+    state: S,
+    input: UnreviewedConversionShape,
+    members: readonly BlockId[],
+  ): void;
+  languages(
+    state: S,
+    input: UnreviewedConversionShape,
+    members: readonly BlockId[],
+  ): void;
+  fail(message: string): never;
+}
+export function reviewConversionIntent<S extends ConversionShapeState>(
+  state: S,
+  input: unknown,
+  host: ConversionAdmissionPort<S>,
+): void {
+  assertTextConversionShape(state, input, host.fail);
+  host.origins(state, input);
+  const members = host.members(state, input);
+  const available = new Set(
+    members.slice(1).map((id) => host.boundary(state, id)),
+  );
+  host.owners(state, input, members);
+  host.languages(state, input, members);
+  if (input.edges.some((id) => !available.has(id)))
+    host.fail("unavailable conversion edge");
+}
+
 export interface BodyEnterWitness {
   readonly id: string;
   readonly target: "code" | "paragraph";

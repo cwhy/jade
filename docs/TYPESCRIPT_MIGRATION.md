@@ -1811,3 +1811,20 @@ eligibility/lookup outcomes and callback order; node reads decrease from 198 to 
 Five compile obligations cover lifecycle, readonly topology/results, required owner
 identity and distinct view/stored metadata. No runtime test cases added or removed.
 Codec 65 / wire 71 unchanged; broader migration remains open.
+
+## T2 continued — checked conversion admission orchestration
+
+Conversion command admission now has one checked pipeline in the existing shape
+module. Origins, membership, available boundaries, ownership and language review
+remain in their established order. Required review callbacks and readonly shared
+membership prevent omitting a semantic stage or rewriting its input. The command
+payload starts unknown; completion does not falsely certify the full persisted
+state or narrow caller data to a stronger command grammar.
+
+Exact artifact `verify-bJ3uFr` passes 4,960 contracts / 129 roots, 48 internal checks,
+strict workspace/installed-consumer types and five demo checks. Focused checks: 256;
+all 83 initialization paths pass. A temporary comparison matches 1,152 exact
+results, rejection/callback order, member-array identity and unchanged input.
+Five compile obligations cover required ownership/language review, identity types,
+readonly membership and unknown caller data. No runtime test cases added or removed.
+Codec 65 / wire 71 unchanged; broader migration remains open.
