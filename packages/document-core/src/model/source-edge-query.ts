@@ -16,17 +16,67 @@ export interface SourceBoundaryFamily extends RetainedBoundaryFamily {
   readonly source: BlockId;
   readonly order: readonly string[];
 }
-export interface SourceBoundaryState
-  extends Pick<RetainedTextReadState, "nodes"> {
+export interface SourceBoundaryState extends Pick<
+  RetainedTextReadState,
+  "nodes"
+> {
   readonly listFamilies: Readonly<Record<string, SourceBoundaryFamily>>;
 }
 function fail(message: string): never {
   throw Error("Source boundary: " + message);
 }
-const familyFor = (state: SourceBoundaryState, source: string) =>
-  Object.values(state.listFamilies).find(
+export interface SourceFamilyRead<
+  F extends SourceBoundaryFamily = SourceBoundaryFamily,
+> {
+  readonly listFamilies: Readonly<Record<string, F>>;
+}
+export interface DisplayedSourceFamily extends SourceBoundaryFamily {
+  readonly layout: { readonly blocks: readonly BlockId[] };
+}
+export type ConversionBoundaryId = `cut:${string}` | `seed:${BlockId}`;
+// Source lookup also serves untrusted fence validation, before identity admission.
+export function sourceBoundaryFamily<F extends SourceBoundaryFamily>(
+  state: SourceFamilyRead<F>,
+  source: string,
+): F | undefined {
+  return Object.values(state.listFamilies).find(
     (f) => f.kind !== "flow" && f.source === source,
   );
+}
+// Display membership and retained cut membership are intentionally different:
+// inactive cuts may be retained without currently displaying their block.
+export function displayedSourceFamily<F extends DisplayedSourceFamily>(
+  state: SourceFamilyRead<F>,
+  block: BlockId,
+): F | undefined {
+  return Object.values(state.listFamilies).find(
+    (f) => f.kind !== "flow" && f.layout.blocks.includes(block),
+  );
+}
+export function sourceWindowFor(
+  state: SourceFamilyRead<DisplayedSourceFamily>,
+  block: BlockId,
+): SourceWindow {
+  const family = displayedSourceFamily(state, block);
+  if (!family) return { source: block, left: null, right: null };
+  const cuts = cutsOf(family),
+    index = family.layout.blocks.indexOf(block);
+  return {
+    source: family.source,
+    left: cuts[index - 1] ?? null,
+    right: cuts[index] ?? null,
+  };
+}
+export function sourceBoundaryBefore(
+  state: SourceFamilyRead<DisplayedSourceFamily>,
+  block: BlockId,
+): ConversionBoundaryId {
+  const family = displayedSourceFamily(state, block);
+  const cut =
+    family &&
+    Object.values(family.cuts).find((c) => c.block === block && c.active);
+  return cut ? `cut:${cut.id}` : `seed:${block}`;
+}
 const containing = (state: SourceBoundaryState, block: BlockId) =>
   Object.values(state.listFamilies).find(
     (f) =>
@@ -66,15 +116,17 @@ export function validateSourceEdge(
 ): SourceBoundaryFamily | undefined {
   if (!input || typeof input !== "object" || Array.isArray(input))
     fail("invalid retained fence");
-  const edge = input as Record<string, unknown>;
+  const edge = input;
   if (
     Object.keys(edge).some((k) => k !== "source" && k !== "cut") ||
+    !("source" in edge) ||
     typeof edge.source !== "string" ||
+    !("cut" in edge) ||
     !(edge.cut === null || typeof edge.cut === "string")
   )
     fail("invalid retained fence");
   if (!state.nodes[edge.source]?.text) fail("unknown text source");
-  const family = familyFor(state, edge.source);
+  const family = sourceBoundaryFamily(state, edge.source);
   if (edge.cut !== null && (edge.cut === "home" || !family?.cuts[edge.cut]))
     fail("unknown retained cut");
   if (
@@ -117,10 +169,10 @@ export function sameSourceBoundary(
 // Conversion and displayed-gap placement share source-window membership without
 // importing the conversion projection/command graph.
 export function sourceWindowMembers(
-  state: SourceBoundaryState,
+  state: SourceFamilyRead,
   extent: SourceWindow,
 ): readonly BlockId[] {
-  const family = familyFor(state, extent.source);
+  const family = sourceBoundaryFamily(state, extent.source);
   const failWindow = (message: string): never => {
     throw Error("Text conversion proof: " + message);
   };

@@ -1337,3 +1337,22 @@ that workload, not a whole-editor performance claim. Four compile obligations
 replace adding runtime cases for impossible command shapes. Codec 65 / wire 71 and
 runtime case counts unchanged; complete conversion/effect/session migration remains
 open. Draft only; not deployed, merged or published.
+
+## T2 continued — shared source-window and fence queries
+
+Conversion source-window capture and boundary IDs now live in the existing typed
+source-edge module. The conversion module re-exports them without duplicate logic.
+Displayed-family queries require a layout; retained source lookup/membership needs
+only family metadata. The distinction is deliberate: inactive cuts may retain a
+source without displaying its block. Lookup order and serialized cut/seed IDs are
+unchanged. Raw source-fence validation now narrows unknown properties directly,
+removing its Record assertion; missing retained cuts fail explicitly.
+
+Exact artifact `verify-WSiMAf` passes 4,960 contracts / 129 roots, 48 internal checks,
+strict workspace/installed-consumer types and five demo checks. Focused checks: 413;
+import initialization remains 72 paths. A temporary probe matches 5,120 exact
+window, boundary, inactive/display membership and family-identity outcomes without
+mutating state. Four negative compile obligations protect layouts, block identities,
+readonly extents and boundary prefixes; membership accepts family-only readers.
+Runtime case counts and codec 65 / wire 71 unchanged. Full conversion/effect/session
+migration remains open. Draft only; no merge, deployment or publication.

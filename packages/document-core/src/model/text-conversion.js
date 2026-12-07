@@ -1,11 +1,17 @@
+// SPDX-License-Identifier: MPL-2.0
+import {
+  displayedSourceFamily as familyFor,
+  sourceBoundaryFamily as sourceFamily,
+  sourceWindowFor as windowFor,
+  sourceBoundaryBefore as boundaryBefore,
+  sourceWindowMembers as members,
+} from "./source-edge-query.js";
 import {captureListCode, validateListCode} from "./list-conversion-plan.js";
 import {conversionMembers, conversionFormattingLoss, reviewConversionContent} from "./conversion-content.js";
 import {resolveLanguageOwner} from "./language-owner.js";
-import {sourceWindowMembers as members} from "./source-edge-query.js";
 export {sourceWindowMembers as members} from "./source-edge-query.js";
 import {projectDisplaySlots} from './display-slot.js';
 import {sectionRetainsGroup,projectSectionMoves} from "./section-placement.js";
-// SPDX-License-Identifier: MPL-2.0
 import { placedConversionLedger } from "./conversion-placement.js";
 import { projectContainerHomes } from "./container-home.js";
 import { containerPlacements } from "./container-edge.js";
@@ -65,34 +71,7 @@ const originalBases = (state, entry) =>
   hasBasis(entry)
     ? basisIds(entry).map((id) => ledger(state).find((e) => e.id === id))
     : [entry];
-const familyFor = (state, block) =>
-  Object.values(state.listFamilies).find(
-    (f) => f.kind !== "flow" && f.layout.blocks.includes(block),
-  );
-const sourceFamily = (state, source) =>
-  Object.values(state.listFamilies).find(
-    (f) => f.kind !== "flow" && f.source === source,
-  );
-const activeCuts = (f) =>
-  f.order.filter((id) => id !== "home" && f.cuts[id].active);
-export function windowFor(state, block) {
-  const family = familyFor(state, block);
-  if (!family) return { source: block, left: null, right: null };
-  const cuts = activeCuts(family),
-    index = family.layout.blocks.indexOf(block);
-  return {
-    source: family.source,
-    left: cuts[index - 1] ?? null,
-    right: cuts[index] ?? null,
-  };
-}
-export function boundaryBefore(state, block) {
-  const family = familyFor(state, block);
-  const cut =
-    family &&
-    Object.values(family.cuts).find((c) => c.block === block && c.active);
-  return cut ? "cut:" + cut.id : "seed:" + block;
-}
+export { windowFor, boundaryBefore };
 const contentPort = {
   projection(state, entry) { return conversionProjection(state, entry); },
   members(state, extent) { return members(state, extent); },
