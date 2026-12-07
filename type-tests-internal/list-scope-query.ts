@@ -12,3 +12,14 @@ const first:BlockId|undefined=sections[0]?.[0];
 // @ts-expect-error A retained membership query cannot authorize a write.
 retainedItemMembers(state,scope,selected).add(scope);
 void first;
+
+import {scopeProjection} from '../packages/document-core/src/model/list-scope-query.js';
+import type {ListScopeProjectionState} from '../packages/document-core/src/model/list-scope-query.js';
+declare const joined:ListScopeProjectionState;
+const projected=scopeProjection(joined,parent,scope);
+// @ts-expect-error Projected source ownership cannot use replica identities.
+projected.owner.get(replica);
+// @ts-expect-error Published source order cannot be mutated by callers.
+projected.children.splice(0,1);
+// @ts-expect-error Joined-source ordering requires retained join/cut capabilities.
+scopeProjection(state,parent,scope);

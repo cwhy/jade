@@ -3,6 +3,13 @@ import type { BlockId } from "../types/text.js";
 import type { DocumentTopology, ContainerNode } from "../types/document.js";
 import type { NonEmpty } from "../types/content.js";
 
+import type { JoinedSourceState } from "./retained-source-spans.js";
+import type { ConversionProjection } from "./conversion-origin-plan.js";
+export interface ListScopeProjectionState
+  extends
+    DocumentTopology,
+    Pick<JoinedSourceState, "joinProjection" | "listJoins" | "boundaries"> {}
+
 interface ItemLeaves {
   readonly id: BlockId;
   readonly leaves: readonly BlockId[];
@@ -80,6 +87,44 @@ export function listScopeLeaves(
 ): readonly BlockId[] {
   scopeRoot(state, parent, scope);
   return leavesOf(state, scope, "active");
+}
+// Hidden joined sources retain identities; ownership maps them to the live
+// block. Build a local ordering copy, never mutate a published read projection.
+export function scopeProjection(
+  state: ListScopeProjectionState,
+  parent: BlockId,
+  scope: BlockId,
+): ConversionProjection {
+  const children = [...listScopeLeaves(state, parent, scope)];
+  const owner = new Map(children.map((id) => [id, id]));
+  for (let i = state.joinProjection.length - 1; i >= 0; i--) {
+    const projection = state.joinProjection[i];
+    if (!projection) throw Error("Invalid projected list source");
+    const entry = state.listJoins[projection.boundary];
+    const marker = state.boundaries[`projection-cut:${entry?.id}`];
+    const at = marker ? children.indexOf(marker.block) : -1;
+    if (at < 0) continue;
+    if (
+      !entry ||
+      !marker ||
+      !state.nodes[marker.block]?.live ||
+      state.nodes[entry.right]?.live
+    )
+      throw Error("Invalid projected list source");
+    const visible = owner.get(marker.block);
+    if (visible === undefined) throw Error("Invalid projected list source");
+    children.splice(at + 1, 0, entry.right);
+    owner.set(entry.right, visible);
+  }
+  const sources = new Map<BlockId, BlockId[]>();
+  for (const id of children) {
+    const visible = owner.get(id);
+    if (visible === undefined) throw Error("Invalid projected list source");
+    const group = sources.get(visible);
+    if (group) group.push(id);
+    else sources.set(visible, [id]);
+  }
+  return { children, owner, sources };
 }
 export function listScopeSections(
   state: DocumentTopology,

@@ -1184,3 +1184,21 @@ contiguous/hidden-retained outcomes match. The same probe counts 4,448 child rea
 instead of 6,056; this is a synthetic read count, not browser latency. Three compile
 obligations cover replica/source confusion and mutation of query results. No
 runtime cases added or removed. Codec 65 / wire 71 unchanged; migration stays open.
+
+## T2 continued — joined list-source projection
+
+Joined-source ordering now lives beside the checked list-source queries, reusing
+existing join/cut capabilities and readonly conversion projections. Hidden source
+identities map to a live display owner; inconsistent projected owners fail
+explicitly. Reverse traversal no longer copies the join list, and source groups
+use one lookup each. Published source ordering is readonly; the projection builds
+its own local ordering array rather than mutating a query result. Display-shell
+construction remains an explicit JavaScript boundary.
+
+Exact artifact `verify-RiJ7oU` passes 4,960 contracts / 129 roots, 48 internal checks,
+strict workspace/installed-consumer types and five demo checks. The focused run
+passes 330 checks (import regression unchanged at 65 paths); 896 exact joined
+ordering/ownership, missing/outside-marker and invalid-live-source outcomes match,
+with input state unchanged. Three additional compile obligations cover required
+join capabilities, source/replica identity and readonly ordering. Runtime cases,
+codec 65 and wire 71 are unchanged; complete migration remains open.

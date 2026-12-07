@@ -3,8 +3,9 @@ import { fragmentItem } from "./list-fragments.js";
 // Conversion changes presentation, not the retained container of an authored
 // boundary. Selected item scopes retain authored grammar and numbering.
 import { projectedListMarkers } from "./conversion-numbering.js";
-import { listScopeLeaves, selectedListLeaves } from "./list-scope-query.js";
+import { selectedListLeaves } from "./list-scope-query.js";
 export {
+  scopeProjection,
   listScopeLeaves,
   listScopeSections,
   captureListItems,
@@ -12,27 +13,6 @@ export {
   retainedItemMembers,
   retainedConversionItems,
 } from "./list-scope-query.js";
-export function scopeProjection(state, parent, scope) {
-  const children = listScopeLeaves(state, parent, scope);
-  const owner = new Map(children.map((id) => [id, id]));
-  for (const projection of [...state.joinProjection].reverse()) {
-    const entry = state.listJoins[projection.boundary],
-      marker = state.boundaries[`projection-cut:${entry?.id}`],
-      at = children.indexOf(marker?.block);
-    if (at < 0) continue;
-    if (!state.nodes[marker.block]?.live || state.nodes[entry.right]?.live)
-      throw Error("Invalid projected list source");
-    children.splice(at + 1, 0, entry.right);
-    owner.set(entry.right, owner.get(marker.block));
-  }
-  const sources = new Map();
-  for (const id of children) {
-    const visible = owner.get(id);
-    if (!sources.has(visible)) sources.set(visible, []);
-    sources.get(visible).push(id);
-  }
-  return { children, owner, sources };
-}
 // Virtual list runs are read-only views, never new stored identities or commands.
 // Marker values come from the full canonical sequence, including converted items.
 export function projectListScope(
