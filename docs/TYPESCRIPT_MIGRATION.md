@@ -1356,3 +1356,23 @@ mutating state. Four negative compile obligations protect layouts, block identit
 readonly extents and boundary prefixes; membership accepts family-only readers.
 Runtime case counts and codec 65 / wire 71 unchanged. Full conversion/effect/session
 migration remains open. Draft only; no merge, deployment or publication.
+
+## T2 continued — typed conversion join compatibility
+
+A checked readonly query now determines whether retained conversion styles can
+share a display join. It groups parent/scope queries once and indexes the latest
+contribution per source, replacing repeated filtered scans and cloned contribution
+records. The established semantics remain: active non-retired contributions win
+in ledger order, scoped source owners override earlier projections, compatible
+Body styles may join, and independent Code owners retain their boundaries. This
+query grants no authority to change text, boundaries or contribution ownership.
+An invalid projection with no selected source style now rejects explicitly.
+
+Exact artifact `verify-97ddnc` passes 4,960 contracts / 129 roots, 48 internal checks,
+strict workspace/installed-consumer types and five demo checks. Focused checks: 432;
+import initialization: 73 paths. A temporary probe covers 3,841 source/style outcomes,
+including the explicit empty-style rejection; the other outcomes match exactly and
+input remains unchanged. Four compile obligations protect block/owner identity,
+required retirement checks and readonly topology. Runtime cases and codec 65 /
+wire 71 unchanged. Complete conversion/effect/session migration remains open;
+this checkpoint is not merged, deployed or published.

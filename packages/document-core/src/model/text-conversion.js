@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import {conversionStylesJoin} from "./conversion-join-query.js";
 import {
   displayedSourceFamily as familyFor,
   sourceBoundaryFamily as sourceFamily,
@@ -976,43 +977,14 @@ function rememberedLanguageOrigins(
 // deleted separator stays independently owned while incompatible styles retain
 // their display boundary. Body styles can agree without sharing Undo owners;
 // independent code conversions retain their explicitly separate code blocks.
+const joinCompatibilityPort = {
+  ledger(state) { return ledger(state); },
+  retired(state, entry) { return sourceRecordRetired(state, entry); },
+  projection(state, parent) { return proseProjectionSources(state, parent); },
+  scopedProjection(state, parent, scope) { return scopeProjection(state, parent, scope); },
+  members(state, entry) { return contributionMembers(state, entry); },
+  family(state, block) { return familyFor(state, block); },
+};
 export function conversionJoinCompatible(state, left, right) {
-  const entries = ledger(state).filter(
-    (e) => e.active && !sourceRecordRetired(state, e),
-  );
-  const sourceOwners = new Map([
-    [left, left],
-    [right, right],
-  ]);
-  for (const parent of new Set(entries.map((e) => e.parent))) {
-    for (const [id, owner] of proseProjectionSources(state, parent).owner)
-      sourceOwners.set(id, owner);
-    for (const scope of new Set(
-      entries.filter((e) => e.parent === parent).flatMap(originScopes),
-    ))
-      for (const [id, owner] of scopeProjection(state, parent, scope).owner)
-        sourceOwners.set(id, owner);
-  }
-  const effects = entries.map((e) => ({
-    ...e,
-    members: new Set(contributionMembers(state, e)),
-  }));
-  const styles = [...sourceOwners]
-    .filter(([, owner]) => owner === left || owner === right)
-    .map(([id]) => {
-      const winner = effects.findLast((e) => e.members.has(id));
-      return {
-        type: winner?.target || state.nodes[id]?.type,
-        owner:
-          winner?.id ||
-          (state.nodes[id]?.type === "code"
-            ? familyFor(state, id)?.source || id
-            : null),
-      };
-    });
-  return (
-    styles.every((s) => s.type === styles[0].type) &&
-    (styles[0].type !== "code" ||
-      styles.every((s) => s.owner === styles[0].owner))
-  );
+  return conversionStylesJoin(state, left, right, joinCompatibilityPort);
 }
