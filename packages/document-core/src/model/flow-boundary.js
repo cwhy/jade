@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
-import { readNeighbours, storeNeighbours } from "./neighbor-storage.js";
+import { storeNeighbours } from "./neighbor-storage.js";
 import { familyForBoundary } from "./flow-family-query.js";
 export { needsFlow } from "./flow-family-query.js";
 import { deriveFlowRegions } from "./flow-placement.js";
@@ -9,9 +9,8 @@ import { reviewFlowPlacement } from "./flow-placement-review.js";
 import { concatPieces } from "../text/pieces.js";
 import { planFlowRepartition } from "./flow-repartition-plan.js";
 import { planFlowSeparation } from "./flow-separation-plan.js";
+import { planFlowRestoration } from "./flow-restoration-plan.js";
 import { compareErasedBoundaries } from "./boundaries.js";
-const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-const isList = (n) => ["ordered_list", "bullet_list"].includes(n?.type);
 export function executeFlowBoundary(state, intent, action, host, ordinary) {
   const { parent, resolve, fail, write, remember, repartition } = host;
   const existing = familyForBoundary(state, intent, resolve);
@@ -100,78 +99,12 @@ export function executeFlowBoundary(state, intent, action, host, ordinary) {
       }
       placementOverride = true;
     } else if (intent.active && cut.separatedPlacement) {
-      // Redo uses surviving neighbours from the prior placement. Retired peers
-      // may disappear through independent Undo; live moved peers are a conflict.
-      // A restored cut in the same text lineage can supply the left boundary.
-      const place = cut.separatedPlacement,
-        neighbours = place.neighbours
-          ? readNeighbours(state, place.neighbours)
-          : null,
-        owner = node(place.parent),
-        liveNeighbours = (ids) =>
-          ids.filter((id) => {
-            if (!state.nodes[id]?.live) return false;
-            if (parent(id)?.id !== owner.id)
-              throw fail("Separated paragraph neighbour moved");
-            return true;
-          }),
-        after = place.neighbours
-          ? (liveNeighbours(neighbours.preceding).at(-1) ?? null)
-          : place.after,
-        before = place.neighbours
-          ? (liveNeighbours(neighbours.following)[0] ?? null)
-          : place.before,
-        originalAt =
-          before === null
-            ? owner.children.length
-            : owner.children.indexOf(before),
-        wrapper = place.wrapper;
-      let at = originalAt,
-        lineagePlacement = false;
-      if (!wrapper && (at < 0 || (owner.children[at - 1] ?? null) !== after)) {
-        // A different cut in this same text lineage may have been restored
-        // first. Follow the retained marker's current paragraph, but only at
-        // the end of its scope child and before the surviving right witness.
-        // Foreign intervening structure still requires review.
-        const block = state.boundaries[cut.marker]?.block;
-        let root = state.nodes[block];
-        while (root && parent(root.id)?.id !== owner.id) root = parent(root.id);
-        let last = root;
-        while (last?.children?.length) last = state.nodes[last.children.at(-1)];
-        const candidate = root ? owner.children.indexOf(root.id) + 1 : -1;
-        if (
-          oldLayout.blocks.includes(block) &&
-          last?.id === block &&
-          candidate > 0 &&
-          (owner.children[candidate] ?? null) === before
-        ) {
-          at = candidate;
-          lineagePlacement = true;
-        }
-      }
-      if (
-        !(wrapper ? isList(owner) : ["doc", "cell"].includes(owner.type)) ||
-        at < 0 ||
-        (!lineagePlacement && (owner.children[at - 1] ?? null) !== after)
-      )
-        throw fail(
-          "Separated paragraph restoration acquired a structural dependency",
-        );
-      if (place.side === "left") {
-        const home = node(place.home);
-        if (home.children[0] !== place.left)
-          throw fail("Owned left split restoration acquired a dependency");
-        setChildren(home.id, [cut.block, ...home.children.slice(1)]);
-      }
-      if (wrapper) {
-        const current = state.nodes[wrapper.id];
-        if (current?.live || current?.retiredBy !== place.retirement)
-          throw fail("Owned split wrapper lifecycle changed");
-        write("nodes")[wrapper.id] = structuredClone(wrapper);
-      }
-      const children = [...owner.children];
-      children.splice(at, 0, wrapper?.id ?? cut.block);
-      setChildren(owner.id, children);
+      const restoration = planFlowRestoration(state, oldLayout.blocks, cut, cut.separatedPlacement, { node, parent, fail });
+      if (restoration.kind === "left-wrapper")
+        setChildren(restoration.home.id, restoration.home.children);
+      if (restoration.kind !== "paragraph")
+        write("nodes")[restoration.wrapper.id] = structuredClone(restoration.wrapper);
+      setChildren(restoration.parent.id, restoration.parent.children);
       placementOverride = true;
     }
     if (!region && !placementOverride)

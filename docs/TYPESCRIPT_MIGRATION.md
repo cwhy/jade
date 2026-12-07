@@ -2104,3 +2104,23 @@ checks pass. Exact installed artifact `verify-pcClQH` passes 4,950 contracts /
 100 initialization paths and five demo checks. Codec 65 / wire 71 and valid
 stored representation remain unchanged. Restoration and final structural
 publication still need migration.
+
+
+## types.102 — typed restoration plans
+
+Restoring a separated boundary now computes one of three complete update plans
+for paragraph, right-wrapper or left-wrapper placement. The working-record union
+requires the relevant ownership and retirement witnesses; decoded legacy state
+remains a separate admission boundary, not a claimed complete schema. One scan
+finds surviving neighbors while checking all live witnesses. The executor applies
+the same successful home, wrapper and parent writes after preflight. Four compile
+obligations reject missing or incompatible ownership fields.
+
+The initial temporary comparison had an empty fixture and correctly failed its
+coverage assertion. After constructing real image/list separation records, the
+expanded comparison preserves 816 exact writes/errors (590 accepted updates: 576
+paragraph, eight right-wrapper and six left-wrapper). All 177 focused checks pass.
+Exact installed artifact `verify-NttmNw` passes 4,950 contracts / 129 roots, 48
+internal checks, strict workspace/installed-consumer types, 101 initialization
+paths and five demo checks. Codec 65 / wire 71 and successful stored representation
+remain unchanged. Enter insertion and final publication remain migration work.
