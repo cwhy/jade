@@ -2,7 +2,7 @@
 import { publishAttachedPaste } from "./attached-paste-content.js";
 import { treeParent } from "./tree.js";
 import { itemMarker, listMarkers } from "./list-marker.js";
-import { deriveFlowRegions } from "./flow-placement.js";
+import { promoteFlowFamily } from "./flow-promotion.js";
 
 // Narrow CP-09b source shape. Existing rich clipboard paths retain their guards.
 export function attachedSourcePaste(state, slice, parent) {
@@ -111,28 +111,9 @@ export function executeAttachedSourcePaste(state, slice, at, action, host) {
     );
     before = null;
     const original = Object.values(state.listFamilies).find((f) =>
-        f.layout.blocks.includes(suffix),
-      ),
-      f = structuredClone(original);
-    if (f.kind !== "flow") {
-      f.homePins = [
-        {
-          item: f.homeItem,
-          before: f.order.slice(0, f.order.indexOf("home")),
-          after: f.order.slice(f.order.indexOf("home") + 1),
-          wrappers: Object.fromEntries(
-            Object.values(f.cuts).map((c) => [c.id, c.wrapper]),
-          ),
-        },
-      ];
-      f.order = ["home", ...f.order.filter((id) => id !== "home")];
-      f.layout = { blocks: f.layout.blocks, home: 0 };
-      f.parent = scope.id;
-    }
-    deriveFlowRegions(state, f, {
-      parent: (id) => treeParent(state, id),
-      fail: host.fail,
-    });
+      f.layout.blocks.includes(suffix),
+    );
+    const f = promoteFlowFamily(state, original, () => scope.id, host);
     host.write("listFamilies")[f.id] = f;
   }
   const numberedList = slice.blocks[0];

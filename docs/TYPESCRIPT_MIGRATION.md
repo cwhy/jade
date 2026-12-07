@@ -2777,3 +2777,34 @@ Readonly node/layout/cut and incompatible replay obligations are compile checks;
 no runtime shape cases were added or removed. Codec 65 / wire 71 unchanged.
 Preflight, source preparation, full persisted schemas and wider migration remain
 open. The preceding types.132 engine CI `47898997284` passed.
+
+
+## types.134 — shared flow-family promotion
+
+Attached source paste, rich insertion and image-flow materialization now reuse one
+checked clone/pin/layout/region preparation helper. Each caller still discovers
+its families, stages list projection and publishes the result at its original
+point. Attached insertion retains pre-cut scope, rich insertion walks ancestors
+only on ordinary-family promotion, and image insertion captures family references
+before projecting the list. The scope callback and failure property stay lazy.
+
+The helper mutates and returns the same structured clone. It retains own pin and
+wrapper keys whose values are undefined, matching legacy producers. Successful
+list regions obtain their required home-item identity from the item explicitly
+selected by equality with the pin. Generic output preserves untouched plain-data
+fields while widening rewritten kind, order, layout, pins, regions and cut fields.
+It is not a loaded-schema assertion: a custom extra field aliasing a rewritten
+cut or pin observes that mutation, because structuredClone preserves internal aliases.
+
+The direct old/new comparison passes 108 schedules, 36 per real caller, including
+54 sealed and 54 plain inputs. It verifies 42 published clone identities, extra
+metadata, undefined wrapper entries, six undefined seed items and 36 lazy scope
+reads. All 62 error outcomes retain ordering, including clone failure, missing
+order, scope/failure callbacks, derivation and absent family. The original slice
+access order is retained for malformed missing-order failures.
+
+Exact artifact `verify-DrApsz` passes 4,952 contracts / 129 roots, 48 internal checks,
+strict workspace/installed-consumer types, 128 initialization paths and five demo
+checks. No new runtime shape test or repeated focused subset was added. Codec 65 /
+wire 71 unchanged. Full source cutting, target preflight and wider migration remain
+unfinished. This checkpoint is batched with types.133 for draft-PR delivery.

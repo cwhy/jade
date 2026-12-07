@@ -1,26 +1,26 @@
 # Current draft status — December 8, 2026
 
 Jade remains an experimental prototype toward the agreed behavior and architecture.
-Current draft package: `0.1.0-experiment.types.133`, document codec **65**, wire **71**.
+Current draft package: `0.1.0-experiment.types.134`, document codec **65**, wire **71**.
 This stage does not change the persisted representation, rewrite receipts, merge
 the draft PR or deploy a host application.
 
 ## Latest verified checkpoint
 
-Exact installed artifact `verify-zxpZQo` passes 4,952 contracts / 129 roots,
-48 internal checks, strict workspace/installed-consumer types, 127 import
-initialization paths and five demo checks. The retained creation projector and
-shared changed-key query now have checked implementations. A 53-schedule direct
-comparison preserves serialized state, ordered writes and identity behavior,
-including immutable cache shortcuts, mutable fallback, legacy boundary metadata,
-reverse dependencies and current-record changes during replay. Three malformed
-fixtures retain failure with explicit conflicts instead of incidental TypeErrors.
+Exact installed artifact `verify-DrApsz` passes 4,952 contracts / 129 roots,
+48 internal checks, strict workspace/installed-consumer types, 128 import
+initialization paths and five demo checks. Three insertion paths now share one
+checked flow-family promotion helper, preserving cloning, retained pins, scope
+lookup, derivation and caller publication order. A 108-schedule direct comparison
+matches the three prior caller bodies, including 54 sealed inputs, exact clone
+publication, legacy undefined pin fields and 62 matching error outcomes.
 
-The projector reuses typed restoration/geometry/hold helpers, creates its content
-adapter lazily and removes redundant intermediate arrays. Readonly input and
-opaque replay pairing are compile-checked; no runtime shape test was added.
-Preflight/source preparation and full saved-state typing remain explicit gaps.
-These experimental package checkpoints are not deployed application upgrades.
+The preceding retained-creation projector remains typed and qualified. The shared
+promotion return type keeps untouched plain-data metadata and widens overwritten
+fields; it does not certify loaded data or promise untouched values for custom
+aliases into mutated fields. No runtime shape test was added. Full source preparation,
+saved-state schemas and wider migration remain open. These experimental checkpoints
+are not deployed application upgrades.
 
 Conversion capture, admission, retained ownership queries, display planning,
 numbering and owned effects now have checked implementations. Legacy graph readers
@@ -35,6 +35,11 @@ are historical evidence, not the current checkpoint; the migration log records
 the subsequent slices in order.
 
 ## Qualified local scope
+
+- Attached paste, rich insertion and image-flow materialization share typed family
+  promotion. Each caller retains discovery and publication responsibility; cloning
+  and layout preparation have one implementation. Legacy seed pins may be absent
+  before derivation; successful list regions retain a checked home item.
 
 - Retained creation projection is typed, including affected-record selection,
   immutable-only dependency caching and contribution-preserving visibility.

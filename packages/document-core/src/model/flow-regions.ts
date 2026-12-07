@@ -20,7 +20,7 @@ export type FlowRegion = RegionBase &
       }
     | {
         readonly kind: "list";
-        readonly wrappers: Readonly<Record<string, BlockId>>;
+        readonly wrappers: Readonly<Record<string, BlockId | undefined>>;
         readonly homeItem: BlockId;
         readonly list: BlockId;
         readonly rest: readonly BlockId[];
@@ -34,11 +34,12 @@ export type FlowRegion = RegionBase &
         readonly placements: Readonly<Record<string, string | null>>;
       }
   );
+// A legacy promotion may carry an undefined item before flow-family admission.
 export interface FlowHomePin {
-  readonly item: BlockId;
+  readonly item: BlockId | undefined;
   before: string[];
   after: string[];
-  wrappers?: Record<string, BlockId>;
+  wrappers?: Record<string, BlockId | undefined>;
 }
 interface FlowCut {
   readonly id: string;
@@ -216,7 +217,7 @@ export function deriveFlowRegions(
       source: r.source,
       order,
       wrappers: { ...wrappers },
-      homeItem: pin.item,
+      homeItem: homeItem.id,
       list: r.container,
       rest: homeItem.children.slice(1),
       childList: childList?.id ?? null,

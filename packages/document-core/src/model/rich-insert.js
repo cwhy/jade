@@ -14,7 +14,7 @@ import { structuralNumberingShape } from "./list-numbering.js";
 import { validateRichSlice } from "../rich-slice.js";
 import { validateGridAssets } from "../grid-fragment.js";
 import { createReplica } from "../text/pieces.js";
-import { deriveFlowRegions } from "./flow-placement.js";
+import { promoteFlowFamily } from "./flow-promotion.js";
 import { treeParent } from "./tree.js";
 
 // The public request carries content and an existing gap, never node IDs,
@@ -494,29 +494,17 @@ export function executeRichInsert(state, intent, action, host) {
     const original = Object.values(state.listFamilies).find((f) =>
       f.layout.blocks.includes(suffix),
     );
-    const f = structuredClone(original);
-    if (f.kind !== "flow") {
-      f.homePins = [
-        {
-          item: f.homeItem,
-          before: f.order.slice(0, f.order.indexOf("home")),
-          after: f.order.slice(f.order.indexOf("home") + 1),
-          wrappers: Object.fromEntries(
-            Object.values(f.cuts).map((c) => [c.id, c.wrapper]),
-          ),
-        },
-      ];
-      f.order = ["home", ...f.order.filter((id) => id !== "home")];
-      f.layout = { blocks: f.layout.blocks, home: 0 };
-      let scope = parent;
-      while (!["doc", "cell"].includes(scope.type))
-        scope = treeParent(state, scope.id);
-      f.parent = scope.id;
-    }
-    deriveFlowRegions(state, f, {
-      parent: (id) => treeParent(state, id),
-      fail: host.fail,
-    });
+    const f = promoteFlowFamily(
+      state,
+      original,
+      () => {
+        let scope = parent;
+        while (!["doc", "cell"].includes(scope.type))
+          scope = treeParent(state, scope.id);
+        return scope.id;
+      },
+      host,
+    );
     host.write("listFamilies")[f.id] = f;
   }
   for (const { id, content } of texts) insert(id, 0, content, `${id}:content`);
