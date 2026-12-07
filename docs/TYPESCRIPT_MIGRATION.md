@@ -1581,3 +1581,22 @@ outcomes without input mutation. Four compile obligations separate pending/admit
 commands, block/replica selection, text-only targets and readonly source windows.
 Runtime case counts and codec 65 / wire 71 remain unchanged. Scoped capture, display
 scope assembly, session and broader app migration remain open; no deployment.
+
+## T2 continued — typed scoped conversion capture
+
+The checked capture module now also handles follow-up styles across original
+converted list owners. It preserves complete display selection, separate original
+roots, direct-source checks and ordered capture contexts. Membership/original-owner
+lookups are reused lazily within the call, so unrelated stale candidates are not
+read eagerly. Retained-list eligibility is normalized to a boolean at the adapter.
+An inconsistent missing original-ledger record now reports an explicit owner error
+rather than relying on an undefined first entry.
+
+Exact artifact `verify-Rqdm2q` passes 4,960 contracts / 129 roots, 48 internal checks,
+strict workspace/installed-consumer types and five demo checks. Focused checks: 332;
+import initialization remains 80 paths. A temporary probe matches 4,608 exact scoped
+capture, owner, ordering and failure outcomes. Membership reads fall 3,132 to 1,820;
+direct projections fall 406 to 370. Two additional compile obligations require
+concrete original scopes and block-to-block direct ownership. No runtime test
+family or module was added. Runtime case counts and codec 65 / wire 71 unchanged;
+list-group assembly/session/app migration remains open. No merge or deployment.

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
-import {captureTextConversion} from "./conversion-capture-plan.js";
+import {captureTextConversion, captureScopedConversion} from "./conversion-capture-plan.js";
 import {planConversionDisplay, projectConversionEffects} from "./conversion-display-plan.js";
 import {executeConversionEffect} from "./conversion-effects.js";
 import {reviewConversionLedger} from "./conversion-ledger-review.js";
@@ -56,13 +56,13 @@ const fail = (message) => {
 const ledger = placedConversionLedger;
 // Structural ownership stays with each original conversion. A later style may
 // depend on several originals without combining their marker slots or Undo.
-const retainsListStructure = (state, entry) =>
+const retainsListStructure = (state, entry) => Boolean(
   (entry.active || sectionRetainsGroup(state,entry.listGroup)) &&
   entry.scope &&
   !hasBasis(entry) &&
   state.nodes[entry.scope]?.live &&
   state.nodes[entry.parent]?.live &&
-  state.nodes[entry.parent].children?.includes(entry.scope);
+  state.nodes[entry.parent].children?.includes(entry.scope));
 
 const originalBases = (state, entry) =>
   hasBasis(entry)
@@ -408,83 +408,27 @@ export function conversionSourceScope(state, id) {
 
 // A follow-up style owns presentation only. It shares the original list group
 // and its retained source windows; it does not recreate/outdent stored nodes.
+const scopedCapturePort = {
+  ledger(state) { return ledger(state); },
+  retired: sourceRecordRetired,
+  retainsList(state, entry) { return retainsListStructure(state, entry); },
+  layout: conversionLayout,
+  projection(state, parent, scopes) {
+    return conversionProjection(state, {parent, origins:scopes.map(scope => ({scope}))});
+  },
+  members: contributionMembers,
+  originals: originalBases,
+  directOwners(state, parent) { return proseProjectionSources(state, parent).owner; },
+  extent: windowFor,
+  capture(state, parent, blocks, target, context) {
+    return captureConversion(state, parent, blocks, target, context.scope, context.basis, context.origins);
+  },
+  fail,
+};
 export function captureScopedStyle(state, parent, blocks, target) {
-  const candidates = ledger(state).filter(
-    (e) =>
-      e.active &&
-      ((!sourceRecordRetired(state, e) && originScopes(e).length) ||
-        retainsListStructure(state, e)) &&
-      e.parent === parent,
-  );
-  if (!candidates.length) return null;
-  const layout = conversionLayout(state, parent),
-    selected = layout.filter((g) => g.blocks.some((id) => blocks.includes(id)));
-  if (
-    !selected.length ||
-    selected.some((g) => !["paragraph", "code"].includes(g.type)) ||
-    JSON.stringify(selected.flatMap((g) => g.blocks)) !==
-      JSON.stringify(blocks) ||
-    (selected.length > 1 &&
-      (target !== "code" || selected.some((g) => g.type !== "paragraph")))
-  )
-    fail("Select complete converted sections with compatible text styles");
-  const scopes = [...new Set(candidates.flatMap(originScopes))];
-  const projection = conversionProjection(state, {
-    parent,
-    origins: scopes.map((scope) => ({ scope })),
-  });
-  const sources = blocks.flatMap((id) => projection.sources.get(id) || [id]);
-  const roots = new Set(),
-    contexts = new Map();
-  let hasScoped = false;
-  for (const id of sources) {
-    const winner = candidates.findLast((e) =>
-      contributionMembers(state, e).includes(id),
-    );
-    let scope = null;
-    if (winner) {
-      const basis = originalBases(state, winner).find((e) =>
-        contributionMembers(state, e).includes(id),
-      );
-      if (basis) {
-        roots.add(basis.id);
-        scope = basis.scope;
-        hasScoped = true;
-      }
-    }
-    if (!scope && !proseProjectionSources(state, parent).owner.has(id))
-      fail("Selected source has no retained conversion owner");
-    if (!contexts.has(scope)) contexts.set(scope, new Set());
-    contexts.get(scope).add(windowFor(state, id).source);
-  }
-  if (!hasScoped) return null;
-  const ordered = ledger(state).filter((e) => roots.has(e.id));
-  if (contexts.size === 1 && !contexts.has(null))
-    return captureConversion(
-      state,
-      parent,
-      blocks,
-      target,
-      ordered[0].scope,
-      ordered.length === 1 ? ordered[0].id : ordered.map((e) => e.id),
-    );
-  const origins = [...contexts].map(([scope, sources]) => ({
-    scope,
-    sources: [...sources],
-  }));
-  return captureConversion(
-    state,
-    parent,
-    blocks,
-    target,
-    null,
-    ordered.map((e) => e.id),
-    origins,
-  );
+  return captureScopedConversion(state, parent, blocks, target, scopedCapturePort);
 }
 
-// Retained Body ownership authorizes a prose partition in an attached suffix.
-// Validation also recognizes the inactive record so Undo retains the source.
 export function retainedScopedBody(state, block) {
   return ledger(state).some(
     (e) =>

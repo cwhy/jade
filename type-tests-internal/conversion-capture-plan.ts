@@ -14,3 +14,10 @@ const parent:BlockId=result.parent;
 // @ts-expect-error Captured source windows cannot be changed by consumers.
 result.windows[0].right='another';
 void [admitted,parent];
+import type {ScopedCapturePort,ScopedCaptureEntry} from '../packages/document-core/src/model/conversion-capture-plan.js';
+declare const scoped:ScopedCapturePort<object,ScopedCaptureEntry>,entry:ScopedCaptureEntry;
+// @ts-expect-error Original owner lookup must return a concrete scope.
+const missingScope:typeof scoped={...scoped,originals:()=>[{...entry,scope:null}]};
+// @ts-expect-error Direct projection owners use block identities.
+const wrongOwners:typeof scoped={...scoped,directOwners:()=>new Map([[block,replica]])};
+void [missingScope,wrongOwners];
