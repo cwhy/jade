@@ -2180,3 +2180,27 @@ All 177 focused checks pass. Exact installed artifact `verify-4sNNNz` passes
 types, 104 initialization paths and five demo checks. Codec 65 / wire 71 remain
 unchanged. Executor orchestration and the remaining retained writers still need
 strict migration.
+
+
+## types.106 — typed flow execution and write capabilities
+
+The mixed-container flow executor now has a canonical strict TypeScript
+implementation and a generated-output bridge. Its internal working records reuse
+retained cut ownership, topology, stable gaps, region layouts, marker ordinals and
+repartition plans. Explicit write ports expose only nodes, families, boundaries
+and neighbor chunks; replica mutation stays behind repartition. This is not a
+complete decoded-state certificate. Region construction returns its completed
+region/pin references, and execution replaces readonly order/cut values instead of
+casting them writable. Publication handles legacy cuts with absent wrapper fields
+by requiring an actual wrapper before it emits an item update.
+
+Three compile obligations cover the write capability, command union and required
+marker ordinal. The ordinal check was narrowed to use a valid branded block ID
+and rechecked after full verification, avoiding failure for the wrong field. No
+runtime assertions were removed. A comparison preserves 216 complete serialized
+engine states against packaged types.105 for both Enter/Undo/Redo orders. All 177
+focused checks pass. Exact installed artifact `verify-6levfF` passes 4,950 contracts
+/ 129 roots, 48 internal checks, strict workspace/installed-consumer types, 105
+initialization paths and five demo checks. Codec 65 / wire 71 remain unchanged.
+Ordinary list execution, remaining retained writers, collaboration and host
+migration remain open.

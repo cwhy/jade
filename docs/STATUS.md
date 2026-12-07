@@ -1,16 +1,16 @@
 # Current draft status — December 7, 2026
 
 Jade remains an experimental prototype toward the agreed behavior and architecture.
-Current draft package: `0.1.0-experiment.types.105`, document codec **65**, wire **71**.
+Current draft package: `0.1.0-experiment.types.106`, document codec **65**, wire **71**.
 This stage does not change the persisted representation, rewrite receipts, merge
 the draft PR or deploy a host application.
 
 ## Latest verified checkpoint
 
-Exact installed artifact `verify-4sNNNz` passes 4,950 contracts / 129 roots,
+Exact installed artifact `verify-6levfF` passes 4,950 contracts / 129 roots,
 48 internal checks, strict workspace and installed-consumer types, and five demo
-checks. All 104 import initialization paths pass; 177 focused checks and 10,970
-retained-order comparisons preserve the prior behavior. Seven corruption
+checks. All 105 import initialization paths pass; 177 focused checks and 216
+complete serialized flow-execution comparisons preserve the prior behavior. Seven corruption
 cases share one isolated matrix fixture, keeping all assertions; an additional
 assertion rejects an empty array used as a wrapper ownership map. Package versions are experimental checkpoints, not deployed
 application upgrades.
@@ -29,6 +29,9 @@ the subsequent slices in order.
 
 ## Qualified local scope
 
+- Flow execution is now strict TypeScript with explicit partition commands,
+  retained records and write ports. Replica mutation is confined to repartition;
+  region/order updates replace readonly values rather than casting them mutable.
 - Erasure-chain reads have explicit readonly link, membership and ordinal
   contracts. Boundary comparison scans shared links without materializing each
   membership array and still rejects contradictory witnesses.

@@ -13,7 +13,7 @@ import { isNonEmpty } from "../collections/non-empty.js";
 
 type Item = Extract<ContainerNode, { readonly type: "list_item" }>;
 type PublicationCut = FlowPartitionFamily["cuts"][string] &
-  Required<Pick<RetainedBoundaryCut, "wrapper">>;
+  Pick<RetainedBoundaryCut, "wrapper">;
 type ChildUpdate = {
   readonly id: BlockId;
   readonly children: readonly BlockId[];
@@ -93,6 +93,8 @@ export function planFlowPublication(
     if (i !== home) {
       const c = cut(active[i < home ? i : i - 1]),
         id = wrappers[c.id] ?? c.wrapper;
+      if (id === undefined)
+        throw fail("Flow publication wrapper is unavailable");
       wrappers[c.id] = id;
       const placement = state.nodes[id]?.placement ?? c.id;
       updates.push({

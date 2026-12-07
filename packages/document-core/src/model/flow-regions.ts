@@ -34,7 +34,7 @@ export type FlowRegion = RegionBase &
         readonly placements: Readonly<Record<string, string | null>>;
       }
   );
-interface HomePin {
+export interface FlowHomePin {
   readonly item: BlockId;
   before: string[];
   after: string[];
@@ -54,7 +54,7 @@ export interface FlowRegionDraft {
   readonly order: readonly string[];
   readonly layout: { readonly blocks: readonly BlockId[] };
   readonly cuts: Record<string, FlowCut>;
-  homePins?: HomePin[];
+  homePins?: FlowHomePin[];
   regions?: FlowRegion[];
   readonly flowRegions?: readonly FlowRegion[];
 }
@@ -85,7 +85,11 @@ export function deriveFlowRegions(
   state: DocumentTopology,
   family: FlowRegionDraft,
   { parent, fail }: FlowRegionHost,
-): void {
+): {
+  readonly kind: "flow";
+  readonly regions: FlowRegion[];
+  readonly homePins: FlowHomePin[];
+} {
   const pins = (family.homePins ??= []);
   for (const r of [...(family.flowRegions || []), ...(family.regions || [])])
     if (r.kind === "list") {
@@ -227,4 +231,5 @@ export function deriveFlowRegions(
       ),
     };
   });
+  return { kind: "flow", regions: family.regions, homePins: pins };
 }
