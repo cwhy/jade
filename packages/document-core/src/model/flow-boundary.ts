@@ -16,6 +16,7 @@ import { planFlowRestoration } from "./flow-restoration-plan.js";
 import { compareErasedBoundaries } from "./boundary-order-query.js";
 import type {
   FlowExecutionState,
+  FlowExecutionFamily,
   FlowExecutionHost,
   FlowExecutionCut,
   OrdinaryPartition,
@@ -34,7 +35,7 @@ export function executeFlowBoundary(
   const { parent, resolve, fail, write, remember, repartition } = host;
   const existing = familyForBoundary(state, intent, resolve);
   if (!existing) throw fail("Flow partition family is unavailable");
-  const initial = structuredClone(existing);
+  const initial = structuredClone(existing) as FlowExecutionFamily;
   const node = (id: BlockId) => {
     const n = state.nodes[id];
     if (!n?.live) throw fail("Flow partition is unavailable");

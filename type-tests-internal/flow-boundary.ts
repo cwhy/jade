@@ -14,3 +14,14 @@ executeFlowBoundary(state,{kind:'textInsert',text:'x'},'actor:stream:1',host,ord
 // @ts-expect-error A boundary publication requires its ordinal as well as position.
 host.write('boundaries').marker={block,offset:0};
 void inverse;
+
+const retainedFamily=state.listFamilies['family'];
+// @ts-expect-error Retained reads cannot append structural cut identities.
+if(retainedFamily)retainedFamily.order.push('cut');
+// @ts-expect-error Retained reads cannot change family grammar.
+if(retainedFamily)retainedFamily.kind='prose';
+// @ts-expect-error Retained reads cannot delete a cut.
+if(retainedFamily)delete retainedFamily.cuts['cut'];
+// @ts-expect-error Retained reads cannot alter nested pin membership.
+if(retainedFamily?.homePins?.[0])retainedFamily.homePins[0].before.push('cut');
+if(retainedFamily){const identity:BlockId=retainedFamily.source;void identity;}

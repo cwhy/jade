@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import type { DeepReadonly } from "./immutable.js";
 import type { BlockId, Replica } from "../types/text.js";
 import type { StableGap, TextPoint } from "../types/selection.js";
 import type { ContainerNode, DocumentTopologyNode } from "../types/document.js";
@@ -47,7 +48,9 @@ interface FlowWriteTables {
 export interface FlowExecutionState extends NeighborChunkRead, ErasureRead {
   readonly root: BlockId;
   readonly nodes: Readonly<FlowWriteTables["nodes"]>;
-  readonly listFamilies: Readonly<FlowWriteTables["listFamilies"]>;
+  readonly listFamilies: Readonly<
+    Record<string, DeepReadonly<FlowExecutionFamily>>
+  >;
   readonly boundaries: Readonly<FlowWriteTables["boundaries"]>;
   readonly replicas: Readonly<Record<string, Replica>>;
 }

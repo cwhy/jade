@@ -23,3 +23,10 @@ const wrongMark: Mark = { type: "link", attrs: { color: "red" } };
 const frozen = immutable(checked);
 // @ts-expect-error Immutable public view preserves recursive read-only types.
 frozen.blocks[0]!.content[0]!.text = "overwrite";
+
+import type {BlockId as ReadonlyBlockId} from '@cwhy/jade-core/types';
+declare const originalIdentity:ReadonlyBlockId;
+const preservedIdentity:ReadonlyBlockId=immutable({id:originalIdentity}).id;
+// @ts-expect-error Readonly projection must not erase the distinction between identity kinds.
+const wrongIdentity:import('@cwhy/jade-core/types').ReplicaId=preservedIdentity;
+void wrongIdentity;

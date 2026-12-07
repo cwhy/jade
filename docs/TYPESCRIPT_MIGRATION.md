@@ -2448,3 +2448,21 @@ strict source/installed types and 115 initialization paths. The prior checkpoint
 repeated. No runtime tests added; these guarantees are compile obligations.
 Codec 65 / wire 71 unchanged; this strengthens read contracts without claiming
 that every retained family or engine module is fully migrated.
+
+
+## types.120 — readonly flow families and preserved identity brands
+
+Compile probes demonstrated that flow-family reads allowed order/grammar/cut
+mutation, and DeepReadonly transformed branded strings into object-shaped types.
+The state port now exposes deeply readonly families. Only the existing detached
+structuredClone is asserted to its writable working-family shape; this changes
+mutability, not admission or schema validity. No generic mutable escape helper
+is exported. DeepReadonly now preserves primitives before mapping object fields.
+
+The original probes now pass. Internal checks reject order/grammar/cut/pin mutation;
+installed-consumer checks preserve a frozen BlockId and reject mixing it with
+ReplicaId. All 178 emitted runtime files remain byte-identical to types.118/.119.
+Exact artifact `verify-b4UL92` passes 4,951 contracts / 129 roots, 48 internal checks,
+strict source/installed types and 115 initialization paths. The identical runtime's
+276 focused/five demo checks are retained from types.118, not rerun. No runtime
+unit tests added. Codec 65 / wire 71 unchanged; migration remains partial.
