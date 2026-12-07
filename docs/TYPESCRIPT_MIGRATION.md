@@ -1885,3 +1885,22 @@ write/no-op/inverse/error outcomes (converted-record reads 2,560 to 1,920) and 3
 stored-metadata/projection outcomes. Six compile obligations cover target context,
 automatic revisions, write versus no-op results, owned inverses and partial admission.
 Runtime case counts, codec 65 and wire 71 are unchanged; broader migration remains open.
+
+## T2 continued — checked list command plans
+
+Indent, outdent, Enter, Backspace and range Enter now share a strict planner with
+explicit read/apply capabilities. No-op results cannot carry a replacement selection;
+batches and selected items carry nonempty witnesses. The host still admits captured
+display token IDs rather than treating them as certified physical character IDs.
+One nonempty-array helper replaces three placement casts and an unchecked last-item
+access. An unused finish-point branch and projection getter were removed. The
+remaining JavaScript adapter defers cyclic model reads until command invocation.
+
+The focused suite passes 537 checks and all 88 module initialization paths. A
+temporary comparison against the previous planner matches 7,480 exact plans, saved
+states, Undo outcomes and review errors across body/cell, nested, empty and rich
+items, including forward/backward ranges. Six negative compile obligations replace
+any need for new runtime shape tests. Existing behavior assertions are unchanged.
+Exact installed artifact `verify-Gb5IWp` passes 4,956 contracts / 129 roots,
+48 internal checks, strict workspace/installed-consumer types and five demo checks.
+Codec 65 / wire 71 and behavior assertions are unchanged.

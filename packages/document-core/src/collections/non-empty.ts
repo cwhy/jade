@@ -13,3 +13,8 @@ export function mapNonEmpty<T, R>(
   const [first, ...rest] = values;
   return [map(first, 0), ...rest.map((value, index) => map(value, index + 1))];
 }
+
+// Cardinality is certified by NonEmpty; indexing cannot expose an absent member.
+export function lastNonEmpty<T>(values: NonEmpty<T>): T {
+  return values[values.length - 1] as T;
+}

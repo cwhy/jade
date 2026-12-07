@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { isNonEmpty, lastNonEmpty } from "../collections/non-empty.js";
 import { treeParent, withTreeProjection } from "./tree.js";
 import { structuralPlan } from "./structural-plan.js";
 import type { BlockId } from "../types/text.js";
@@ -40,9 +41,9 @@ function outdent(
     const current = b.node(owner.id);
     if (!list(current)) throw Error("Invalid nested list");
     const following = current.children.slice(at + ids.length);
-    if (following.length) {
-      const wrapper = b.wrap(following as [BlockId, ...BlockId[]], owner.type);
-      b.place(wrapper, ids.at(-1)!, null);
+    if (isNonEmpty(following)) {
+      const wrapper = b.wrap(following, owner.type);
+      b.place(wrapper, lastNonEmpty(ids), null);
     }
     const before =
       grand.children[grand.children.indexOf(parent.id) + 1] ?? null;
@@ -56,8 +57,8 @@ function outdent(
   if (!list(current)) throw Error("Invalid nested list");
   const following = current.children.slice(at + ids.length);
   let before = parent.children[parent.children.indexOf(owner.id) + 1] ?? null;
-  if (following.length) {
-    const trailing = b.wrap(following as [BlockId, ...BlockId[]], owner.type);
+  if (isNonEmpty(following)) {
+    const trailing = b.wrap(following, owner.type);
     b.place(trailing, parent.id, before);
     before = trailing;
   }
@@ -104,10 +105,11 @@ export function creationItemSteps(
   return withTreeProjection(state, (projected) => {
     const b = structuralPlan(projected, action, fail, { revive });
     appendItemPlacement(b, [root.id], owner, intent.outdent);
-    if (!b.intents.length) throw fail("Whole-item placement became a no-op");
+    const intents = b.intents;
+    if (!isNonEmpty(intents)) throw fail("Whole-item placement became a no-op");
     return {
       kind: "batch",
-      intents: b.intents as NonEmpty<StructuralCommandBatch["intents"][number]>,
+      intents,
     };
   });
 }
