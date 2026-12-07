@@ -1,17 +1,20 @@
 // SPDX-License-Identifier: MPL-2.0
 import type { NonEmpty } from "../types/content.js";
-import type { Contribution } from "../types/contribution.js";
+import type { HoldBoundary } from "./boundary-retention-state.js";
+import type { StoredDisplayJoinEnvelope } from "./conversion-ledger-review.js";
+import type { SourceWindow } from "../types/retained.js";
+import type {
+  Contribution,
+  ContributionToggle,
+  ContributionInverse,
+} from "../types/contribution.js";
 import { conversionHasBasis } from "./conversion-bases.js";
 import { identities } from "../text/pieces.js";
 import type { UnreviewedConversionShape } from "./conversion-command-shape.js";
 import type { BlockId } from "../types/text.js";
 import type { MarkType } from "../text/marks.js";
 
-export interface ConversionActive {
-  readonly kind: "textConversionActive";
-  readonly target: string;
-  readonly active: boolean;
-}
+export interface ConversionActive extends ContributionToggle<"textConversionActive"> {}
 // Shape admission precedes this reducer; current-content review still runs here
 // before any write. Stored entries deliberately promise only lifecycle fields.
 export type ConversionExecution = UnreviewedConversionShape | ConversionActive;
@@ -20,23 +23,14 @@ export interface ConversionEffectEntry
   readonly listGroup?: string | undefined;
 }
 export type ConversionChildEffect =
-  | {
-      readonly kind: "listHold";
-      readonly family: string;
-      readonly boundary: string;
-    }
+  | HoldBoundary
   | {
       readonly kind: "format";
       readonly ids: readonly string[];
       readonly property: MarkType;
       readonly value: null;
     };
-export type ConversionInverse<I> =
-  | ConversionActive
-  | {
-      readonly kind: "batch";
-      readonly intents: readonly [ConversionActive, ...I[]];
-    };
+export type ConversionInverse<I> = ContributionInverse<ConversionActive, I>;
 export interface ConversionEffectPort<S, I> {
   entries(state: S): readonly ConversionEffectEntry[];
   review(state: S, input: UnreviewedConversionShape): void;
@@ -144,4 +138,81 @@ export function conversionEffectBatch<P, I>(
     execute(part, `${action}:section:${index}`, index),
   );
   return { kind: "batch", intents: inverses.reverse() };
+}
+
+// Admission establishes available sources; it does not invent the stronger
+// exterior-null grammar of newly captured authored joins for historical input.
+export interface AdmittedDisplayJoin {
+  readonly kind: "displayJoin";
+  readonly parent: BlockId;
+  readonly left: {
+    readonly scope: string | null;
+    readonly extent: SourceWindow;
+  };
+  readonly right: {
+    readonly scope: string | null;
+    readonly extent: SourceWindow;
+  };
+}
+export interface DisplayJoinActive extends ContributionToggle<"displayJoinActive"> {}
+export type DisplayJoinExecution =
+  { readonly kind: "displayJoin" } | DisplayJoinActive;
+export interface DisplayJoinEffectPort<S, I> {
+  entries(state: S): readonly StoredDisplayJoinEnvelope[];
+  review(state: S, input: unknown): AdmittedDisplayJoin;
+  retired(state: S, entry: StoredDisplayJoinEnvelope): boolean;
+  family(state: S, source: BlockId): { readonly id: string } | undefined;
+  execute(intent: HoldBoundary, action: string): I;
+  store(entries: readonly StoredDisplayJoinEnvelope[]): void;
+  retiredConflict(message: string): unknown;
+}
+export function executeDisplayJoinEffect<S, I>(
+  state: S,
+  intent: DisplayJoinExecution,
+  action: string,
+  host: DisplayJoinEffectPort<S, I>,
+): ContributionInverse<DisplayJoinActive, I> {
+  const prior = host.entries(state),
+    inverses: I[] = [];
+  let next: readonly StoredDisplayJoinEnvelope[], inverse: DisplayJoinActive;
+  if (intent.kind === "displayJoin") {
+    const create = host.review(state, intent);
+    if (prior.some((entry) => entry.id === action))
+      throw Error("Missing or reused display boundary");
+    for (const side of ["left", "right"] as const) {
+      const extent = create[side].extent,
+        cut = side === "left" ? extent.right : extent.left;
+      if (cut !== null) {
+        const family = host.family(state, extent.source);
+        if (!family) throw Error("Missing display boundary source family");
+        inverses.push(
+          host.execute(
+            { kind: "listHold", family: family.id, boundary: cut },
+            `${action}:hold:${side}`,
+          ),
+        );
+      }
+    }
+    next = [...prior, { ...structuredClone(create), id: action, active: true }];
+    inverse = { kind: "displayJoinActive", target: action, active: false };
+  } else {
+    const old = prior.find((entry) => entry.id === intent.target);
+    if (!old) throw Error("Missing or reused display boundary");
+    if (host.retired(state, old))
+      throw host.retiredConflict(
+        "Restore retired source content before changing its boundary",
+      );
+    next = prior.map((entry) =>
+      entry.id === intent.target ? { ...entry, active: intent.active } : entry,
+    );
+    inverse = {
+      kind: "displayJoinActive",
+      target: intent.target,
+      active: old.active,
+    };
+  }
+  host.store(next);
+  return inverses.length
+    ? { kind: "batch", intents: [inverse, ...inverses.reverse()] }
+    : inverse;
 }

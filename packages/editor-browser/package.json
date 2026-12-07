@@ -1,6 +1,6 @@
 {
   "name": "@cwhy/jade-browser",
-  "version": "0.1.0-experiment.types.82",
+  "version": "0.1.0-experiment.types.83",
   "private": true,
   "type": "module",
   "license": "MPL-2.0",
@@ -16,7 +16,7 @@
     "./clipboard": "./src/input/clipboard.js"
   },
   "dependencies": {
-    "@cwhy/jade-core": "0.1.0-experiment.types.82"
+    "@cwhy/jade-core": "0.1.0-experiment.types.83"
   },
   "repository": {
     "type": "git",

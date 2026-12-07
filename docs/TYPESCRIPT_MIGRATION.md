@@ -1741,3 +1741,21 @@ and rejection outcomes, including inactive/retired payloads and duplicate IDs.
 Three compile obligations cover opaque nested input, readonly lifecycle state and
 required endpoint review. No runtime test family/module added; codec 65 / wire 71
 and runtime case counts unchanged. Migration and final qualification remain open.
+
+## T2 continued — typed display-join effects and shared owned Undo shape
+
+Display join creation and activation now have separate checked effect branches.
+Creation reviews its source witness before holds/writes; activation requires an
+existing contribution and respects restoration-first retirement. Both conversion
+and display effects reuse ContributionToggle/ContributionInverse, requiring the
+owner activation first in an Undo batch. Boundary-hold payloads reuse their existing
+type. Historical admitted extents are not falsely asserted to have newly captured
+exterior-null shape. Missing source families now raise an explicit integrity error.
+
+Exact artifact `verify-8MF7bQ` passes 4,960 contracts / 129 roots, 48 internal checks,
+strict workspace/installed-consumer types and five demo checks. Focused checks: 256;
+all 81 initialization paths pass. A temporary comparison matches 2,048 exact effect,
+child-hold, state, Undo and rejection outcomes, plus explicit missing-family failure.
+Three compile obligations cover activation, owner-first inverse order and inverse
+kind. No runtime test family/module added; codec 65 / wire 71 and runtime case counts
+unchanged. Capture/admission and broader migration remain open.

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { executeDisplayJoinEffect } from "./conversion-effects.js";
 import { reviewDisplayLedger } from "./conversion-ledger-review.js";
 import { joinedConversionDisplay } from "./conversion-display-plan.js";
 import { sourceRecordRetired } from "./source-lifecycle.js";
@@ -111,47 +112,18 @@ export function validateDisplayJoin(state, intent) {
   if (a === b && a.boundaries[a.blocks.indexOf(right.block) - 1]?.hidden)
     throw Error("Display boundary is already deleted");
 }
-export function executeDisplayJoin(state, intent, action, { write, execute, fail }) {
-  const prior = entries(state),
-    adding = intent.kind === "displayJoin";
-  if (adding) validateDisplayJoin(state, intent);
-  const old = prior.find((e) => e.id === (adding ? action : intent.target));
-  if (adding ? !!old : !old) throw Error("Missing or reused display boundary");
-  if (!adding && sourceRecordRetired(state,old)) throw fail("Restore retired source content before changing its boundary");
-  const inverses = [];
-  if (adding)
-    for (const side of ["left", "right"]) {
-      const w = intent[side].extent,
-        cut = side === "left" ? w.right : w.left;
-      if (cut !== null) {
-        const f = Object.values(state.listFamilies).find(
-          (f) => f.source === w.source,
-        );
-        inverses.push(
-          execute(
-            { kind: "listHold", family: f.id, boundary: cut },
-            `${action}:hold:${side}`,
-          ),
-        );
-      }
-    }
-  const next = adding
-    ? [...prior, { ...structuredClone(intent), id: action, active: true }]
-    : prior.map((e) =>
-        e.id === intent.target ? { ...e, active: intent.active } : e,
-      );
-  write("nodes")[state.root] = {
-    ...state.nodes[state.root],
-    displayJoins: next,
-  };
-  const inverse = {
-    kind: "displayJoinActive",
-    target: adding ? action : intent.target,
-    active: adding ? false : old.active,
-  };
-  return inverses.length
-    ? { kind: "batch", intents: [inverse, ...inverses.reverse()] }
-    : inverse;
+export function executeDisplayJoin(state, intent, action, {write, execute, fail}) {
+  return executeDisplayJoinEffect(state, intent, action, {
+    entries,
+    review(state, input) { validateDisplayJoin(state, input); return input; },
+    retired: sourceRecordRetired,
+    family: (state, source) => Object.values(state.listFamilies).find(family => family.source === source),
+    execute,
+    store(displayJoins) {
+      write("nodes")[state.root] = {...state.nodes[state.root], displayJoins};
+    },
+    retiredConflict: fail,
+  });
 }
 export function projectDisplayJoins(state, parent, input) {
   return joinedConversionDisplay(parent, input, {
