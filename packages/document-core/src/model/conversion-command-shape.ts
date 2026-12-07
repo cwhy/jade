@@ -156,3 +156,36 @@ export function assertTextConversionShape(
     }
   }
 }
+
+export interface BodyEnterWitness {
+  readonly id: string;
+  readonly target: "code" | "paragraph";
+}
+export interface LogicalEnterReviewPort<S, E extends BodyEnterWitness> {
+  ledger(state: S): readonly E[];
+  resolve(state: S, at: unknown): { readonly block: BlockId };
+  members(state: S, entry: E): readonly BlockId[];
+  fail(message: string): never;
+}
+// The anchor remains untrusted until the resolver checks its identity/epoch.
+// Inactive conversions may still witness an Enter authored before their Undo.
+export function reviewLogicalEnter<S, E extends BodyEnterWitness>(
+  state: S,
+  input: unknown,
+  host: LogicalEnterReviewPort<S, E>,
+): void {
+  if (
+    !keys(input, ["kind", "at", "conversion"]) ||
+    input.kind !== "logicalEnter" ||
+    typeof input.conversion !== "string"
+  )
+    host.fail("invalid logical Enter");
+  const entry = host
+    .ledger(state)
+    .find(
+      (entry) => entry.id === input.conversion && entry.target === "paragraph",
+    );
+  const point = host.resolve(state, input.at);
+  if (!entry || !host.members(state, entry).includes(point.block))
+    host.fail("Body Enter has no conversion witness");
+}

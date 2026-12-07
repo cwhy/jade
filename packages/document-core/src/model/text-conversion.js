@@ -4,7 +4,7 @@ import {executeConversionEffect} from "./conversion-effects.js";
 import {reviewConversionLedger} from "./conversion-ledger-review.js";
 import {validateConversionLanguages} from "./conversion-language-review.js";
 import {conversionBasisIds as basisIds, conversionHasBasis as hasBasis, lookupConversionBases, validateConversionOwners} from "./conversion-bases.js";
-import {assertTextConversionShape} from "./conversion-command-shape.js";
+import {assertTextConversionShape, reviewLogicalEnter} from "./conversion-command-shape.js";
 import {conversionStylesJoin} from "./conversion-join-query.js";
 import {
   retainedWindowsContain,
@@ -16,7 +16,7 @@ import {
 } from "./source-edge-query.js";
 import {captureListCode, validateListCode} from "./list-conversion-plan.js";
 import {conversionMembers, conversionFormattingLoss, reviewConversionContent} from "./conversion-content.js";
-import {resolveLanguageOwner, matchesLanguageExtent, rememberedCodeLanguage} from "./language-owner.js";
+import {captureLanguageOrigins, resolveLanguageOwner, matchesLanguageExtent, rememberedCodeLanguage} from "./language-owner.js";
 export {sourceWindowMembers as members} from "./source-edge-query.js";
 import {projectDisplaySlots} from './display-slot.js';
 import {sectionRetainsGroup,projectSectionMoves} from "./section-placement.js";
@@ -49,11 +49,6 @@ import {
 } from "./conversion-origins.js";
 import { text, resolveGap } from "./engine.js";
 import { proseProjectionSources } from "./join-ledger.js";
-const keys = (o, allowed) =>
-  o &&
-  typeof o === "object" &&
-  !Array.isArray(o) &&
-  Object.keys(o).every((k) => allowed.includes(k));
 const fail = (message) => {
   throw Error("Text conversion proof: " + message);
 };
@@ -394,19 +389,14 @@ export function conversionView(state, parent) {
 
 // A captured Body Enter on a native code source needs a retained conversion
 // witness. It stays valid if that conversion is undone before delivery.
+const logicalEnterPort = {
+  ledger(state) { return ledger(state); },
+  resolve: resolveGap,
+  members: contributionMembers,
+  fail,
+};
 export function validateLogicalEnter(state, intent) {
-  if (
-    !keys(intent, ["kind", "at", "conversion"]) ||
-    intent.kind !== "logicalEnter" ||
-    typeof intent.conversion !== "string"
-  )
-    fail("invalid logical Enter");
-  const entry = ledger(state).find(
-    (e) => e.id === intent.conversion && e.target === "paragraph",
-  );
-  const point = resolveGap(state, intent.at);
-  if (!entry || !contributionMembers(state, entry).includes(point.block))
-    fail("Body Enter has no conversion witness");
+  reviewLogicalEnter(state, intent, logicalEnterPort);
 }
 export function bodyConversionFor(state, block) {
   return ledger(state).findLast(
@@ -591,30 +581,15 @@ function rememberedLanguageOrigins(
   basis,
   contexts,
 ) {
-  const groups = conversionLayout(state, parent).filter((g) =>
-    g.blocks.some((id) => blocks.includes(id)),
-  );
-  if (
-    groups.length < 1 ||
-    groups.some(
-      (g) =>
-        g.type !== "paragraph" || g.blocks.some((id) => !blocks.includes(id)),
-    )
-  )
-    return null;
-  const origins = groups.map((g) => ({
-    windows: captureConversion(
-      state,
-      parent,
-      g.blocks,
-      "paragraph",
-      scope,
-      basis,
-      contexts,
-    ).windows,
-    source: rememberedLanguageSource(state, parent, g.blocks, true),
-  }));
-  return origins.some((o) => o.source !== null) ? origins : null;
+  return captureLanguageOrigins(state, parent, blocks, {
+    layout: conversionLayout,
+    windows(state, parent, blocks) {
+      return captureConversion(state, parent, blocks, "paragraph", scope, basis, contexts).windows;
+    },
+    source(state, parent, blocks) {
+      return rememberedLanguageSource(state, parent, blocks, true);
+    },
+  });
 }
 
 // Display joins cannot spread a block-scoped style into another source. A

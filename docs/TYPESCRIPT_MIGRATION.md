@@ -1544,3 +1544,21 @@ fences and source visibility, without input mutation. Four compile obligations
 cover complete fence sides, block identity, visibility capabilities and readonly
 cut ordering. No runtime test family or module was added. Codec 65 / wire 71 and
 runtime case counts are unchanged; full command/session/app migration remains open.
+
+## T2 continued — checked Enter witnesses and language-origin capture
+
+Logical Enter admission now has a checked raw-input boundary and requires the
+resolver to return a block identity. It preserves resolution-before-witness-failure
+order and permits an inactive conversion to witness an Enter authored before Undo.
+Language-origin capture uses a selected-source set and typed capture callbacks,
+preserving complete-paragraph selection and remembered-source/null behavior. Both
+live in existing modules; the redundant legacy key validator was removed.
+
+Exact artifact `verify-EqvdlO` passes 4,960 contracts / 129 roots, 48 internal checks,
+strict workspace/installed-consumer types and five demo checks. Focused checks: 332;
+import initialization remains 79 paths. Temporary probes match 176 exact Enter
+admission/failure-order cases and 1,920 language-origin capture/callback-order
+outcomes. Four compile obligations cover resolved block identity, source membership,
+remembered-language identity and readonly captured windows. Runtime case counts and
+codec 65 / wire 71 remain unchanged. Capture/scope/session/app migration is still
+open; no merge, deployment or publication.

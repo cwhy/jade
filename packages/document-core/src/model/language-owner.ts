@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
+import type { DisplayGroup } from "../types/read-view.js";
+import type { SourceWindow } from "../types/retained.js";
 import type { BlockId } from "../types/text.js";
 import type { DisplayedSourceFamily } from "./source-edge-query.js";
 import type { LanguageSource } from "./effective-language.js";
@@ -165,4 +167,47 @@ export function rememberedCodeLanguage<S extends LanguageMemoryState>(
   if (owner?.type === "code" && sameExtent(extent(owner), blocks, subset))
     return { kind: "block", id: owner.id };
   return null;
+}
+
+export interface LanguageOriginCapturePort<S> {
+  layout(state: S, parent: BlockId): readonly DisplayGroup[];
+  windows(
+    state: S,
+    parent: BlockId,
+    blocks: readonly BlockId[],
+  ): readonly SourceWindow[];
+  source(
+    state: S,
+    parent: BlockId,
+    blocks: readonly BlockId[],
+  ): LanguageSource | null;
+}
+export interface CapturedLanguageOrigin {
+  readonly windows: readonly SourceWindow[];
+  readonly source: LanguageSource | null;
+}
+export function captureLanguageOrigins<S>(
+  state: S,
+  parent: BlockId,
+  blocks: readonly BlockId[],
+  host: LanguageOriginCapturePort<S>,
+): readonly CapturedLanguageOrigin[] | null {
+  const selected = new Set(blocks),
+    groups = host
+      .layout(state, parent)
+      .filter((group) => group.blocks.some((id) => selected.has(id)));
+  if (
+    !groups.length ||
+    groups.some(
+      (group) =>
+        group.type !== "paragraph" ||
+        group.blocks.some((id) => !selected.has(id)),
+    )
+  )
+    return null;
+  const origins = groups.map((group) => ({
+    windows: host.windows(state, parent, group.blocks),
+    source: host.source(state, parent, group.blocks),
+  }));
+  return origins.some((origin) => origin.source !== null) ? origins : null;
 }
