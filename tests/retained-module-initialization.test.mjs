@@ -61,6 +61,7 @@ test("retained-content adapters initialize from model, grid and placement entry 
     "model/language-owner.js",
     "model/conversion-origin-plan.js",
     "model/conversion-origins.js",
+    "model/conversion-placement.js",
     "model/code-language.js",
     "model/creation-placement-projection.js",
     "model/container-slot.js",

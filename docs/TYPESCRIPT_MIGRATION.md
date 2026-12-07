@@ -1124,3 +1124,22 @@ admission and failure outcomes match. Four compile obligations cover empty claim
 unvalidated saved data, readonly ownership and identity/offset confusion. Runtime
 cases are unchanged. Complete conversion/reducer/session migration remains open;
 codec 65 / wire 71 unchanged, draft only.
+
+## T2 continued — retained conversion placement
+
+The placement query is now a canonical TypeScript implementation using shared
+node topology, block identities and conversion origins. Projected records retain
+unrelated metadata without claiming relocated scopes keep narrower literal types;
+the returned ledger/origins are readonly. A missing root fails explicitly.
+First numbering records are indexed once and each original claim's location is
+resolved once per synchronous query. No cache survives that query. Origins group
+by scope in insertion order; unchanged entries retain their original identity.
+
+Exact artifact `verify-RmUnt9` passes 4,960 contracts / 129 roots, 48 internal checks,
+strict workspace/installed-consumer types and five demo checks. The focused run
+passes 330 checks (import regression: 62 paths). A 600-schedule probe matches exact
+placement, fallback, metadata and identity outcomes; its counted topology reads
+fall from 15,710 to 9,250 on that same synthetic workload, not a browser latency
+claim. Four compile obligations cover readonly projections and source/item identity
+confusion. Runtime cases and codec 65 / wire 71 remain unchanged. Complete
+conversion/reducer/session migration remains open.
