@@ -58,6 +58,7 @@ test("retained-content adapters initialize from model, grid and placement entry 
     "commands/cell-format-plan.js",
     "commands/cell-text-format.js",
     "model/effective-language.js",
+    "model/language-owner.js",
     "model/code-language.js",
     "model/creation-placement-projection.js",
     "model/container-slot.js",

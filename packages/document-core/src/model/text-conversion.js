@@ -1,3 +1,4 @@
+import {resolveLanguageOwner} from "./language-owner.js";
 import {sourceWindowMembers as members} from "./source-edge-query.js";
 export {sourceWindowMembers as members} from "./source-edge-query.js";
 import {projectDisplaySlots} from './display-slot.js';
@@ -1046,31 +1047,13 @@ export function retainedScopedBody(state, block) {
 
 // Whole-block round trips share the original owned language history, rather
 // than cloning a peer's choice into a new, independently undoable default.
-export function languageOwner(state, record) {
-  const seen = new Set();
-  while (record.languageSource) {
-    const ref = record.languageSource;
-    if (
-      !keys(ref, ["kind", "id"]) ||
-      typeof ref.id !== "string" ||
-      !["block", "conversion"].includes(ref.kind)
-    )
-      fail("Invalid language source");
-    const key = ref.kind + ":" + ref.id;
-    if (seen.has(key)) fail("Cyclic language source");
-    seen.add(key);
-    record =
-      ref.kind === "block"
-        ? state.nodes[ref.id]
-        : ledger(state).find((e) => e.id === ref.id);
-    if (
-      !record ||
-      (ref.kind === "block" ? record.type !== "code" : record.target !== "code")
-    )
-      fail("Missing language source");
-  }
-  return record;
-}
+const languageOwnerPort = {
+  block: (state, id) => state.nodes[id],
+  conversion: (state, id) => ledger(state).find((entry) => entry.id === id),
+  fail,
+};
+export const languageOwner = (state, record) =>
+  resolveLanguageOwner(state, record, languageOwnerPort);
 function sameLanguageExtent(state, owner, ids, subset = false) {
   let source;
   if (owner.kind === "textConvert") source = contributionMembers(state, owner);

@@ -1089,3 +1089,20 @@ cover empty origins, malformed references, persisted-ledger confusion and projec
 mutation. No runtime cases added or removed. The final artifact includes readonly
 projection construction; the earlier intermediate run is not the delivered package.
 Codec 65 / wire 71 unchanged; complete retained/session migration remains open.
+
+## T2 continued — retained language-owner references
+
+Language-owner traversal now uses a checked read capability. Stored references
+remain unknown until each hop validates kind/id and rejects extra fields. Block
+and conversion targets retain their separate code checks; missing owners and
+cycles retain the existing errors. Returned records preserve identity. The host
+provides lookups and a non-returning failure operation; no complete retained
+schema is claimed. The JS conversion adapter supplies graph access only.
+
+Exact artifact `verify-qtqQBh` passes 4,960 contracts / 129 roots, 48 internal checks,
+strict workspace/installed-consumer types and five demo checks. The focused run
+passes 119 checks (import regression: 59 paths); 612 exact reference-validation,
+missing-target, cycle and identity outcomes match the previous implementation.
+Three compile obligations reject unchecked reference access, scalar owners and
+failure callbacks that return. Runtime case counts, codec 65 and wire 71 remain
+unchanged. Retained conversion/write and session migration remain open.
