@@ -387,6 +387,29 @@ Full package evidence is in STATUS.md; codec 65 / wire 71 remain unchanged.
 The complete command extractor/union, source and conversion projections, other
 retained reducers and public session interfaces remain unfinished.
 
+## T2 — list presentation and image sizing (December 7, partial)
+
+Types.14 checks list markers, list-wrapper numbering, paragraph run restarts and
+image sizing. List marker commands target exactly one item or paragraph. Run
+restarts and wrapper restarts have distinct commands and inverses. Presented bullets
+cannot carry ordered counters. Retained node capabilities restrict each ledger to
+its owning node kind; complete conversion/storage contracts remain separate work.
+
+Three copies of contribution add/toggle bookkeeping now share one implementation,
+while callers keep their distinct admission, visibility and restoration rules.
+Run and wrapper numbering use one layer validator. Image-size target/witness lookup
+is shared by admission and execution; resize and restoration payloads differ.
+The copy projection explicitly returns image content fields without ownership.
+No command encoding, codec or wire change accompanies this migration.
+
+Eleven invalid engine constructions use compiler checks; no runtime tests were
+added or removed. All 364 existing focused list checks and 25 image-size/ownership
+checks pass. A one-time 120-schedule / 2,160-comparison probe retains exact prior
+state, projection, inverse and copy JSON through independent Undo and image size
+restoration after a changed presence generation. Full package evidence is in
+STATUS.md. The app consumes the shared image witness in its typed resize controls;
+its host-specific UI evidence belongs to the app migration document.
+
 ## Remaining stages and exit gates
 
 All stages are implementation-owned and remain open until their evidence passes.

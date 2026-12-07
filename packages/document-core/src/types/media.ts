@@ -63,3 +63,29 @@ export interface RetainedImageFields {
   readonly imageSizeOwner?: string;
   readonly imageGeneration?: string;
 }
+
+export interface ImageSizeWitness {
+  readonly image: BlockId;
+  readonly parent: BlockId;
+  readonly asset: string;
+  readonly presence: string | null;
+  readonly width: number;
+  readonly height: number;
+  readonly displayWidth: number | null;
+  readonly owner: string | null;
+}
+export interface ImageResizeCommand {
+  readonly kind: "imageResize";
+  readonly image: BlockId;
+  readonly expected: ImageSizeWitness;
+  readonly width: number;
+}
+export interface RestoreImageSize {
+  readonly kind: "restoreImageSize";
+  readonly image: BlockId;
+  readonly expected: ImageSizeWitness;
+  readonly value: {
+    readonly width: number | null;
+    readonly owner: string | null;
+  };
+}

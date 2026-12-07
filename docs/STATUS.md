@@ -1,11 +1,16 @@
 # Current draft status — December 7, 2026
 
 Jade remains an experimental prototype toward the agreed behavior and architecture.
-Current draft package: `0.1.0-experiment.types.13`, document codec **65**, wire **71**.
+Current draft package: `0.1.0-experiment.types.14`, document codec **65**, wire **71**.
 This stage does not change the persisted representation, rewrite receipts, merge
 the draft PR or deploy a host application.
 
 ## Qualified local scope
+
+- List marker/run-restart/wrapper-numbering commands, retained presentation and
+  reducers are checked. One add/toggle helper replaces three copies of ownership
+  bookkeeping. Image-size witnesses, commands, restoration and copy projection are
+  checked too. Their command variants and node-specific ledgers reject mixed scopes.
 
 - Retained-content availability and sparse hidden-piece indexing are checked.
   Queries distinguish block/gap/list-family/join targets and character identities.
@@ -47,17 +52,16 @@ the draft PR or deploy a host application.
 - A shallow-frozen root no longer permits stale ownership-index caching. Only
   Jade's transitive immutability certificate authorizes that cache. The preserved
   regression first failed and now passes.
-- Exact installed package run `verify-N7PBAL`: **4,960 contracts / 129 roots**, **47
+- Exact installed package run `verify-lDWkrA`: **4,960 contracts / 129 roots**, **47
   internal checks**, strict workspace and installed-consumer type checks. The existing 500-round point-map oracle and 40,000-character interning check pass.
   A separate 500-schedule comparison retained byte-identical formatting JSON against types.2.
   Rich-grid JSON/HTML/text also match types.3 across 300 generated schedules.
-  All five static-demo checks pass after a fresh site build. The 174 existing
-  focused clear/paste/source/ownership checks pass. A one-time comparison matches
-  2,880 guard outcomes and 360 source/witness outcomes, including cached access,
-  replica replacement, retirement categories, full metadata and error messages.
-  Eight new shape obligations use compiler checks. One runtime regression protects
-  the observed module-initialization failure; existing behavior assertions remain.
-  CI evidence belongs to the exact PR head.
+  All five static-demo checks pass after a fresh site build. The 364 focused list
+  checks and 25 image-size/ownership checks pass. A one-time 120-schedule /
+  2,160-comparison probe preserves exact state, projection, inverses and copy
+  output across independent list Undo and image-presence changes. Eleven new
+  engine shape obligations use compiler checks; no runtime tests were added or
+  removed. CI evidence belongs to the exact PR head.
 
 See [TypeScript stages and boundaries](TYPESCRIPT_MIGRATION.md). Same-container
 rich text/image movement and insertion behavior remain covered by the existing

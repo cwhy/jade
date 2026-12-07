@@ -85,3 +85,20 @@ export type {
   MediaInverse,
   PendingImage,
 } from "./media.js";
+
+export type {
+  ListKind,
+  ListNumberingCommand,
+  ListNumberingActive,
+  RunStartCommand,
+  RunStartActive,
+  ListMarkerCommand,
+  ListMarkerActive,
+  PresentedMarker,
+} from "./list-presentation.js";
+
+export type {
+  ImageSizeWitness,
+  ImageResizeCommand,
+  RestoreImageSize,
+} from "./media.js";
