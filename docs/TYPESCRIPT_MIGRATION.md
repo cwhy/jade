@@ -1069,3 +1069,23 @@ commands, no-ops and rejection-order outcomes. Two internal and one installed ty
 obligation cover text/cell selection and link exclusion. No runtime cases added
 or removed. Complete retained projection and session migration remain open;
 codec 65 / wire 71 unchanged, draft only.
+
+## T2 continued — retained merged-language defaults
+
+Merged-language resolution now uses a checked origin/owner capability. Origins
+are nonempty and references distinguish blocks from conversions. A derived read
+default is readonly and cannot be assigned as a persisted ownership ledger.
+Generic results preserve metadata; records without merged origins retain identity.
+The traversal lazily copies the caller's ancestor set once, unwinds its own path
+in finally, and allows shared sibling origins without confusing them with cycles.
+Malformed empty origins fail explicitly rather than through incidental indexing.
+Conversion ownership/admission and writes remain explicit JS boundaries.
+
+Final exact artifact `verify-zZYVG5` passes 4,960 contracts / 129 roots, 48 internal
+checks, strict workspace/installed-consumer types and five demo checks. The focused
+run passes 83 checks (import regression: 58 paths); 1,405 exact inherited/local/
+automatic/cyclic language and caller-set outcomes match. Four compile obligations
+cover empty origins, malformed references, persisted-ledger confusion and projection
+mutation. No runtime cases added or removed. The final artifact includes readonly
+projection construction; the earlier intermediate run is not the delivered package.
+Codec 65 / wire 71 unchanged; complete retained/session migration remains open.

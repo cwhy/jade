@@ -7,7 +7,6 @@ import {
 import {
   CODE_LANGUAGES,
   codeLanguageState,
-  chosenLanguage as chosen,
   changeLanguage,
   projectLanguage,
   validateLanguageProjection,
@@ -18,40 +17,10 @@ export {
   codeLanguageState,
   structuralLanguageShape,
 } from "./language-ledger.js";
-// A merged block has its own choices, with a read-only default derived from
-// original histories. Editing the merged language never writes those sources.
-export function effectiveLanguageRecord(state, raw, seen = new Set()) {
-  const node = languageOwner(state, raw);
-  if (!node.languageOrigins) return node;
-  if (seen.has(node)) throw Error("Cyclic merged language origins");
-  const path = new Set(seen);
-  path.add(node);
-  const values = node.languageOrigins.map((origin) =>
-    origin.source === null
-      ? { language: "plaintext", explicit: false }
-      : codeLanguageState(
-          codeRecord(
-            effectiveLanguageRecord(
-              state,
-              { languageSource: origin.source },
-              path,
-            ),
-          ),
-        ),
-  );
-  const common = values.every((v) => v.language === values[0].language),
-    language = common ? values[0].language : "plaintext";
-  const explicit = !common || values.some((v) => v.explicit);
-  const local = node.codeLanguages;
-  const virtual = { ...node };
-  if (!chosen(local)) virtual.language = local?.present ? local.base : language;
-  virtual.codeLanguages = {
-    ...(local || { layers: [] }),
-    present: local?.present || explicit,
-    base: local?.present ? local.base : language,
-  };
-  return virtual;
-}
+import { effectiveLanguage } from "./effective-language.js";
+// Conversion ownership remains an explicit legacy read adapter.
+export const effectiveLanguageRecord = (state, raw, seen) =>
+  effectiveLanguage(state, raw, languageOwner, seen);
 function targetRecord(state, intent) {
   if (intent.conversion !== undefined)
     return languageOwner(
