@@ -699,6 +699,22 @@ The 160 focused checks pass. One-time probes match 1,432 exact outcomes for pred
 boundary queries and suspension/resumption, including nested inverse caches. Codec 65
 and wire 71 are unchanged.
 
+## T2 continued — creation-placement lifecycle
+
+Beginning, registering and toggling a retained placement now have checked
+implementations. The lifecycle uses the same discriminated placement metadata as
+projection, a single-creation prepared result, and a dedicated activity command.
+The host can patch one creation hold and request reconciliation; it cannot replace
+unrelated creation metadata. The legacy adapter owns the full record spread.
+
+The one-element Set and loops are removed. The ordering of content reconciliation,
+boundary toggles and projection changes is preserved, including inactive predecessors
+held by another actor. Complete creation reconciliation and admission remain JS.
+Three additional command/port obligations use compile checks; no runtime cases were
+added or removed. The focused run passes 160 behavioral checks plus the existing
+import regression, now covering 25 entry paths. A one-time probe matches 124 exact
+full-state and receipt/inverse checkpoints across moves and both Undo/Redo orders.
+
 ## Remaining stages and exit gates
 
 All stages are implementation-owned and remain open until their evidence passes.

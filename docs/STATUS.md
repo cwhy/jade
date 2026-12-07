@@ -1,11 +1,16 @@
 # Current draft status — December 7, 2026
 
 Jade remains an experimental prototype toward the agreed behavior and architecture.
-Current draft package: `0.1.0-experiment.types.28`, document codec **65**, wire **71**.
+Current draft package: `0.1.0-experiment.types.29`, document codec **65**, wire **71**.
 This stage does not change the persisted representation, rewrite receipts, merge
 the draft PR or deploy a host application.
 
 ## Qualified local scope
+
+- Creation-placement admission preparation, registration and activity transitions
+  use checked implementations with narrow hold/reconciliation ports. Single-owner
+  types remove a redundant Set and loops. Full creation reconciliation and retained
+  topology admission remain legacy; the migration is still partial.
 
 - Retained placement records, predecessor queries and suspension/resumption are
   checked. Exactly one creation owns each placement; only paragraph exits carry
@@ -140,15 +145,15 @@ the draft PR or deploy a host application.
 - A shallow-frozen root no longer permits stale ownership-index caching. Only
   Jade's transitive immutability certificate authorizes that cache. The preserved
   regression first failed and now passes.
-- Exact installed package run `verify-39cWjY`: **4,960 contracts / 129 roots**, **48
+- Exact installed package run `verify-gUp2uU`: **4,960 contracts / 129 roots**, **48
   internal checks**, strict workspace and installed-consumer type checks. The existing 500-round point-map oracle and 40,000-character interning check pass.
   A separate 500-schedule comparison retained byte-identical formatting JSON against types.2.
   Rich-grid JSON/HTML/text also match types.3 across 300 generated schedules.
-  All five static-demo checks pass after a fresh site build. The 160 focused
-  placement/creation checks pass. One-time probes match 1,432 exact ordering,
-  predecessor, boundary-path and projection outcomes, including nested inverses.
-  Five shape/port/readonly obligations use compile checks; no runtime cases were
-  added or removed. The existing import regression covers twenty-three entries.
+  All five static-demo checks pass after a fresh site build. The focused run
+  passes 160 placement/creation checks plus the existing import regression (25
+  entry paths). One-time probes match 124 full-state and receipt/inverse checkpoints
+  across move and both Undo/Redo orders. Three additional lifecycle obligations
+  use compile checks; no runtime cases were added or removed.
   The report derives checked-core inventory from installed package sources.
   CI evidence belongs to exact PR heads.
 

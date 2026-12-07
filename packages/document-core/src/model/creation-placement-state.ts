@@ -27,27 +27,26 @@ interface PlacementRecordBase {
   readonly predecessor: string | null;
   readonly inverse: PlacementInverse;
 }
+export type CreationPlacementDetails =
+  | {
+      readonly intent: CreatedParagraphExit;
+      readonly destination: BlockId;
+      readonly boundaryInverse: BoundaryHoldActive | null;
+    }
+  | {
+      readonly intent: CreatedItemMove;
+      readonly destination?: never;
+      readonly boundaryInverse?: never;
+    };
 export type CreationPlacementRecord = PlacementRecordBase &
-  (
-    | {
-        readonly intent: CreatedParagraphExit;
-        readonly destination: BlockId;
-        readonly boundaryInverse: BoundaryHoldActive | null;
-      }
-    | {
-        readonly intent: CreatedItemMove;
-        readonly destination?: never;
-        readonly boundaryInverse?: never;
-      }
-  );
+  CreationPlacementDetails;
 export interface CreationPlacementRegistry {
   readonly creationPlacements: Readonly<
     Record<string, CreationPlacementRecord>
   >;
 }
 export interface CreationProjectionState
-  extends ParagraphExitState,
-    CreationPlacementRegistry {
+  extends ParagraphExitState, CreationPlacementRegistry {
   readonly creationPlacements: CreationPlacementRegistry["creationPlacements"];
 }
 export interface PlacementSubject {
@@ -78,3 +77,29 @@ export type PlacementBoundaryIntent =
       readonly at?: never;
     });
 export type ResolvePlacementGap = (gap: StableGap) => TextPoint;
+
+export type CreationPlacementIntent = CreatedItemMove | CreatedParagraphExit;
+export interface CreationPlacementActive {
+  readonly kind: "creationPlacementActive";
+  readonly placement: string;
+  readonly active: boolean;
+}
+export interface PreparedPlacement {
+  readonly creations: readonly [string];
+  readonly boundaryInverse: BoundaryHoldActive | null;
+}
+export interface CreationPlacementState extends CreationProjectionState {
+  readonly revision: number;
+}
+export interface CreationPlacementHost extends CreationProjectionHost {
+  execute(
+    intent: StructuralCommandBatch | PlacementInverse,
+    action: string,
+  ): PlacementInverse;
+  execute(
+    intent: HoldBoundary | BoundaryHoldActive,
+    action: string,
+  ): BoundaryHoldActive;
+  setCreationHold(creation: string, placement: string, active: boolean): void;
+  reconcileCreation(creation: string, action: string): void;
+}
