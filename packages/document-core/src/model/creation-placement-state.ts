@@ -8,6 +8,10 @@ import type {
 } from "./paragraph-exit-state.js";
 import type { CreatedItemMove } from "./item-placement.js";
 import type {
+  CreationContentRecord,
+  CreationContentState,
+} from "./creation-content.js";
+import type {
   BoundaryActive,
   HoldBoundary,
   BoundaryHoldActive,
@@ -88,21 +92,26 @@ export interface CreationPlacementActive {
   readonly active: boolean;
 }
 export interface PreparedPlacement {
+  readonly id: string;
+  readonly intent: CreationPlacementIntent;
   readonly creations: readonly [string];
   readonly boundaryInverse: BoundaryHoldActive | null;
 }
-export interface CreationPlacementState extends CreationProjectionState {
+export interface CreationPlacementState<
+  ContentInverse extends NonNullable<unknown> = NonNullable<unknown>,
+> extends CreationProjectionState {
+  readonly creations: CreationContentState<ContentInverse>["creations"];
   readonly revision: number;
 }
-export interface CreationPlacementHost extends CreationProjectionHost {
-  execute(
-    intent: StructuralCommandBatch | PlacementInverse,
-    action: string,
-  ): PlacementInverse;
-  execute(
+export type CreationPlacementHost<
+  ContentInverse extends NonNullable<unknown> = NonNullable<unknown>,
+> = CreationProjectionHost & {
+  readonly execute: (
     intent: HoldBoundary | BoundaryHoldActive,
     action: string,
-  ): BoundaryHoldActive;
-  setCreationHold(creation: string, placement: string, active: boolean): void;
+  ) => BoundaryHoldActive;
+  readonly write: (
+    key: "creations",
+  ) => Record<string, CreationContentRecord<ContentInverse>>;
   reconcileCreation(creation: string, action: string): void;
-}
+};

@@ -2912,3 +2912,38 @@ five demo checks. The focused subset was not repeated after the full run.
 Codec 65 / wire 71 unchanged. This reviews only the stored placement lifecycle
 fields it uses; complete saved state, remaining execution reducers and wider
 engine/session/application migration remain open.
+
+
+## types.138 — one placement planner and prepared transaction
+
+Authored creation moves and retained resume share structural planner selection.
+Authored execution keeps revive disabled, the same recursive dispatch and the same
+materialization argument. Resume keeps revive enabled and its original scoped
+parent lookup. No separate placement schema or inverse representation was added.
+
+Preparation now derives the projected and required membership from one ordered
+path read before writes. It retains the path through suspension/reconciliation.
+The prepared value binds its original action and intent, eliminating separately
+supplied finish arguments. Finalization needs only topology/revision and its
+placement writer. Activity changes retain distinct pre-write and post-write path
+reads; same-path activation still avoids structural replay.
+
+The shared checked hold write reads the latest creation after suspension, acquires
+the writable map before spreading the captured record, and changes only its holds.
+Existing opaque content inverses and pending content shape are preserved. A missing
+creation fails explicitly before the write instead of through an incidental lookup.
+This remains a working capability, not a complete loaded-state schema.
+
+Strict checking and 129 focused placement, adjacent-paragraph and whole-item
+contracts passed. Comparison against exact types.137 preserves 32 public schedules
+with 280 identical validated checkpoints and 28 staged traces, including authored
+and revived movement, inactive predecessors, same-path activation, reverse suspend
+and forward resume, cached nested inverses, exact nested action IDs and COW reads.
+Compile checks cover the bound witness, narrow finish port and opaque inverse;
+no runtime shape tests were added or behavior assertions removed.
+
+Exact artifact `verify-SgW8Ip` passes 4,954 contracts / 129 roots, 48 internal
+checks, strict workspace/installed-consumer types, 131 initialization paths and
+five demo checks. No focused subset was rerun after full qualification.
+Codec 65 / wire 71 unchanged. Full saved schemas, remaining reducers and broader
+session/browser/app migration remain open; this is not a hosted upgrade.

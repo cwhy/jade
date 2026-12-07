@@ -1,28 +1,28 @@
 # Current draft status — December 8, 2026
 
 Jade remains an experimental prototype toward the agreed behavior and architecture.
-Current draft package: `0.1.0-experiment.types.137`, document codec **65**, wire **71**.
+Current draft package: `0.1.0-experiment.types.138`, document codec **65**, wire **71**.
 This stage does not change the persisted representation, rewrite receipts, merge
 the draft PR or deploy a host application.
 
 ## Latest verified checkpoint
 
-Exact installed artifact `verify-hnCMGd` passes 4,954 contracts / 129 roots,
+Exact installed artifact `verify-SgW8Ip` passes 4,954 contracts / 129 roots,
 48 internal checks, strict workspace/installed-consumer types, 131 import
-initialization paths and five demo checks. Stored placement review is checked
-TypeScript. It validates the fields needed to walk the accepted path and shares
-that path calculation with execution, without certifying opaque inverse payloads.
+initialization paths and five demo checks. Authored and resumed creation moves
+share the same typed structural planner. Preparation captures the original intent
+and action for finalization, and one path read replaces duplicated ordering.
 
-A real numeric row ID under a string dictionary key previously survived loading.
-The public serialized regression fails on types.136 and passes now. Comparison
-preserves 192 valid reviews, 960 path/override selections and 12 validated public
-apply/Undo/Redo checkpoints. Malformed records receive explicit boundary errors.
-Internal readonly and opaque-inverse constraints are compile checks.
+The checked hold writer preserves latest creation metadata and opaque inverses.
+Activation keeps distinct before/after reads and avoids replay for unchanged paths.
+Comparison preserves 32 public schedules with 280 exact validated checkpoints
+and 28 staged traces. Existing runtime contracts are unchanged; compile checks
+cover prepared arguments, readonly capabilities and opaque replay values.
 
-The prior attached-source and ownership-cache changes remain qualified. These are
-partial working capabilities, not complete saved-state schemas. Placement
-execution, remaining command/reducer boundaries and wider migration remain open.
-Experimental checkpoints are not deployed application upgrades.
+The prior saved-placement admission, attached-source and ownership-cache changes
+remain qualified. These are partial capabilities, not complete saved-state schemas.
+Remaining command/reducer boundaries and wider session/browser/app migration stay
+open. Experimental checkpoints are not deployed application upgrades.
 
 Conversion capture, admission, retained ownership queries, display planning,
 numbering and owned effects now have checked implementations. Legacy graph readers
@@ -37,6 +37,10 @@ are historical evidence, not the current checkpoint; the migration log records
 the subsequent slices in order.
 
 ## Qualified local scope
+
+- Authored and retained placement use one structural planner. Preparation binds
+  intent/action and captures one ordered path; checked hold writes preserve the
+  latest retained record, and finishing requires only its actual state/write ports.
 
 - Saved placement path fields are reviewed before traversal. Validation and
   execution share ordering and predecessor selection; execution retains full

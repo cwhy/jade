@@ -6,6 +6,10 @@ import type {
   PlacementInverse,
 } from "../packages/document-core/src/model/creation-placement-state.js";
 import type { CreatedItemMove } from "../packages/document-core/src/model/item-placement.js";
+import {
+  beginCreationPlacement,
+  finishCreationPlacement,
+} from "../packages/document-core/src/model/creation-placement-lifecycle.js";
 declare const record: CreationPlacementRecord,
   intent: CreatedItemMove,
   host: CreationProjectionHost;
@@ -30,14 +34,29 @@ void [many, anonymous, media, intent, nested];
 
 import type {
   CreationPlacementHost,
+  CreationPlacementState,
   PreparedPlacement,
   CreationPlacementActive,
 } from "../packages/document-core/src/model/creation-placement-state.js";
-declare const lifecycle: CreationPlacementHost;
-// @ts-expect-error Lifecycle mutation cannot replace unrelated creation metadata.
-lifecycle.write("creations");
-// @ts-expect-error Every prepared placement holds exactly one creation.
-const empty: PreparedPlacement = { creations: [], boundaryInverse: null };
+declare const lifecycle: CreationPlacementHost<string>;
+declare const wrongWriter: CreationPlacementHost<number>;
+declare const state: CreationPlacementState<string>;
+const prepared = beginCreationPlacement(state, intent, "move", lifecycle);
+finishCreationPlacement(state, prepared, nested, {
+  fail: lifecycle.fail,
+  write: (field) => lifecycle.write(field),
+});
+// @ts-expect-error The hold writer must preserve this state's inverse type.
+beginCreationPlacement(state, intent, "move", wrongWriter);
+// @ts-expect-error Lifecycle mutation cannot replace topology nodes directly.
+lifecycle.write("nodes");
+const empty: PreparedPlacement = {
+  id: "move",
+  intent,
+  // @ts-expect-error Every prepared placement holds exactly one creation.
+  creations: [],
+  boundaryInverse: null,
+};
 const wrongTarget: CreationPlacementActive = {
   kind: "creationPlacementActive",
   // @ts-expect-error Placement activity cannot target a list boundary.

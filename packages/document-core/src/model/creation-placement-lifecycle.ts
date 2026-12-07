@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: MPL-2.0
 import {
+  creationPlacementPath,
   orderedCreationPlacements,
   placementSubject,
   requiredCreationPlacements,
   suspendCreationPlacements,
   resumeCreationPlacements,
 } from "./creation-placement-model.js";
+import { currentCreation } from "./creation-content.js";
 import { paragraphCreation } from "./creation-queries.js";
 import { treeParent } from "./tree.js";
 import type { BoundaryHoldActive } from "./boundary-retention-state.js";
@@ -14,15 +16,32 @@ import type {
   CreationPlacementState,
   CreationPlacementIntent,
   CreationPlacementHost,
+  CreationProjectionHost,
   PreparedPlacement,
   PlacementInverse,
   CreationPlacementActive,
 } from "./creation-placement-state.js";
-export function beginCreationPlacement(
-  state: CreationPlacementState,
+function setCreationHold<ContentInverse extends NonNullable<unknown>>(
+  state: Pick<CreationPlacementState<ContentInverse>, "creations">,
+  creation: string,
+  placement: string,
+  active: boolean,
+  host: Pick<CreationPlacementHost<NoInfer<ContentInverse>>, "write" | "fail">,
+): void {
+  const record = currentCreation(state, creation, host.fail);
+  host.write("creations")[creation] = {
+    ...record,
+    holds: { ...record.holds, [placement]: active },
+  };
+}
+
+export function beginCreationPlacement<
+  ContentInverse extends NonNullable<unknown>,
+>(
+  state: CreationPlacementState<ContentInverse>,
   intent: CreationPlacementIntent,
   action: string,
-  host: CreationPlacementHost,
+  host: CreationPlacementHost<NoInfer<ContentInverse>>,
 ): PreparedPlacement {
   const paragraph = intent.kind === "creationParagraphExit";
   const r = state.creations[intent.creation];
@@ -39,21 +58,19 @@ export function beginCreationPlacement(
     )
   )
     throw host.fail("Unknown whole-item birth");
-  const before = orderedCreationPlacements(state)
-      .filter((p) => p.projected)
-      .map((p) => p.id),
-    path = requiredCreationPlacements(state, {
-      creation: r.id,
-      subject: placementSubject({ creations: [r.id], intent }),
-      basis: intent.basis,
-    });
-  const rebase =
-    before.length !== path.length || before.some((id, i) => id !== path[i]?.id);
-  if (rebase) suspendCreationPlacements(state, host);
   const creations: readonly [string] = [r.id];
-  host.setCreationHold(r.id, action, true);
+  const { records, required } = creationPlacementPath(state, {
+    subject: placementSubject({ creations, intent }),
+    basis: intent.basis,
+  });
+  // Both paths select from the same acceptance order before any writes.
+  const path = records.some((p) => p.projected !== required.has(p.id))
+    ? records.filter((p) => required.has(p.id))
+    : null;
+  if (path) suspendCreationPlacements(state, host);
+  setCreationHold(state, r.id, action, true, host);
   host.reconcileCreation(r.id, action);
-  if (rebase) resumeCreationPlacements(state, path, host);
+  if (path) resumeCreationPlacements(state, path, host);
   let boundaryInverse: BoundaryHoldActive | null = null;
   if (paragraph) {
     const family = Object.values(state.listFamilies).find((f) =>
@@ -67,17 +84,15 @@ export function beginCreationPlacement(
         action + ":boundary",
       );
   }
-  return { creations, boundaryInverse };
+  return { id: action, intent, creations, boundaryInverse };
 }
 export function finishCreationPlacement(
-  state: CreationPlacementState,
-  id: string,
+  state: Pick<CreationPlacementState, "nodes" | "revision">,
   held: PreparedPlacement,
-  intent: CreationPlacementIntent,
   inverse: PlacementInverse,
-  host: CreationPlacementHost,
+  host: Pick<CreationProjectionHost, "fail" | "write">,
 ): CreationPlacementActive {
-  const { creations, boundaryInverse } = held;
+  const { id, intent, creations, boundaryInverse } = held;
   const predecessor = intent.basis;
   let details: CreationPlacementDetails;
   if (intent.kind === "creationParagraphExit") {
@@ -97,11 +112,13 @@ export function finishCreationPlacement(
   };
   return { kind: "creationPlacementActive", placement: id, active: false };
 }
-export function executeCreationPlacementActive(
-  state: CreationPlacementState,
+export function executeCreationPlacementActive<
+  ContentInverse extends NonNullable<unknown>,
+>(
+  state: CreationPlacementState<ContentInverse>,
   intent: CreationPlacementActive,
   action: string,
-  host: CreationPlacementHost,
+  host: CreationPlacementHost<NoInfer<ContentInverse>>,
 ): CreationPlacementActive {
   const p = state.creationPlacements[intent.placement];
   if (!p || p.active === intent.active)
@@ -118,7 +135,7 @@ export function executeCreationPlacementActive(
   // activity must not touch geometry or interpret the later direction again.
   if (!same) suspendCreationPlacements(state, host);
   const creation = p.creations[0];
-  host.setCreationHold(creation, p.id, intent.active);
+  setCreationHold(state, creation, p.id, intent.active, host);
   if (intent.active) host.reconcileCreation(creation, action);
   if (p.boundaryInverse) {
     const boundaryInverse = host.execute(

@@ -5,7 +5,7 @@ import {validateContainerLayouts} from "./container-layout.js";
 import { executeDisplayJoin } from "./display-boundary.js";
 import {executeTextSections} from "./conversion-sections.js";
 import {executeListConversion,executeConversion,validateConversions,validateLogicalEnter} from "./text-conversion.js";
-import {paragraphExitSteps,executeContinuationExit} from "./paragraph-exit.js";
+import { executeContinuationExit } from "./paragraph-exit.js";
 import {executeAdjacentParagraph,executeAdjacentCode} from "./adjacent-paragraph.js";
 import {executeCodeLanguage,validateCodeLanguage,validateCodeLanguages} from "./code-language.js";
 import {insertionContext} from './insertion-context.js';
@@ -28,7 +28,7 @@ import {
   suspendCreationPlacements,
   resumeCreationPlacements,
 } from "./creation-placement-projection.js";
-import { creationItemSteps } from "./item-placement.js";
+import { creationPlacementSteps } from "./creation-placement-model.js";
 import {
   beginCreationPlacement,
   finishCreationPlacement,
@@ -849,11 +849,12 @@ function execute(state, intent, action, materialization = null) {
   if(['imageInsert','imageComplete','imageDelete','imagePresence','mediaNoop'].includes(intent.kind))return executeMedia(state,intent,action,{write:field=>writable(state,field),resolve:gap=>resolveGap(state,gap),presenceBoundary:(image,parent)=>imageFlowPresenceBoundary(state,image,parent),fail:m=>new Conflict(m)});
   if (["tableCreate","tableCreationActive"].includes(intent.kind))
     return executeTableCreate(state,intent,action,{write:field=>writable(state,field),remember:(id,block,offset)=>rememberBoundary(state,id,block,offset),resolve:gap=>resolveGap(state,gap),fail:m=>new Conflict(m)});
-  if(intent.kind === "creationParagraphExit")return execute(state,paragraphExitSteps(state,intent,action,creationHost.fail),action,materialization);
-  if (intent.kind === "creationItemMove")
+  if (
+    intent.kind === "creationParagraphExit" || intent.kind === "creationItemMove"
+  )
     return execute(
       state,
-      creationItemSteps(state, intent, action, creationHost.fail),
+      creationPlacementSteps(state, intent, action, creationHost.fail),
       action,
       materialization,
     );
@@ -1261,14 +1262,7 @@ export function apply(state, op, validateFinalShape = null) {
   let inverse = execute(next, intent, op.id);
   for(const {part,...entry} of replacement?.origins||[])writable(next,"replacementOrigins")[`${op.id}:part:${part}:char`]=entry;
   if (held)
-    inverse = finishCreationPlacement(
-      next,
-      op.id,
-      held,
-      intent,
-      inverse,
-      projectionHost,
-    );
+    inverse = finishCreationPlacement(next, held, inverse, projectionHost);
   projectCreations(next, projectionHost);
   if (rebuildProjection) projectJoins(next, op.id, projectionHost);
   if (!reuseImageFlow) projectImageFlow(next,imageFlowHost);

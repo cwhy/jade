@@ -3,9 +3,11 @@ import { withTreeParents } from "./tree.js";
 import { restoreCreatedWrapper } from "./creation-queries.js";
 import { paragraphExitSteps } from "./paragraph-exit.js";
 import { creationItemSteps } from "./item-placement.js";
+import type { StructuralCommandBatch } from "../types/commands.js";
 import type {
   PlacementInverse,
   CreationPlacementRecord,
+  CreationPlacementIntent,
   CreationPlacementRegistry,
   CreationProjectionState,
   PlacementSubject,
@@ -112,6 +114,18 @@ export function suspendCreationPlacements(
     };
   return projected;
 }
+export function creationPlacementSteps(
+  state: Pick<CreationProjectionState, "nodes" | "creations">,
+  intent: CreationPlacementIntent,
+  action: string,
+  fail: CreationProjectionHost["fail"],
+  revive = false,
+): StructuralCommandBatch {
+  return intent.kind === "creationParagraphExit"
+    ? paragraphExitSteps(state, intent, action, fail, revive)
+    : creationItemSteps(state, intent, action, fail, revive);
+}
+
 export function resumeCreationPlacements(
   state: CreationProjectionState,
   path: readonly CreationPlacementRecord[],
@@ -119,10 +133,13 @@ export function resumeCreationPlacements(
 ): void {
   withTreeParents(state, () => {
     for (const p of path) {
-      const steps =
-        p.intent.kind === "creationParagraphExit"
-          ? paragraphExitSteps(state, p.intent, p.id, host.fail, true)
-          : creationItemSteps(state, p.intent, p.id, host.fail, true);
+      const steps = creationPlacementSteps(
+        state,
+        p.intent,
+        p.id,
+        host.fail,
+        true,
+      );
       const inverse = host.execute(steps, p.id);
       host.write("creationPlacements")[p.id] = {
         ...currentRecord(state, p.id),
