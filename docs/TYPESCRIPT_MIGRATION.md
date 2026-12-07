@@ -1707,3 +1707,21 @@ exact current/retained outcomes, including inactive cuts, missing/dead container
 duplicate IDs and rejection order. Four compile obligations distinguish source
 blocks, absent active owners, readonly membership and retained-state requirements.
 Runtime case counts and codec 65 / wire 71 unchanged. Migration remains open.
+
+## T2 continued — nonempty display groups and typed join projection
+
+Displayed groups now require at least one physical block. The immutable document
+reader preserves that tuple guarantee when copying/freezing groups, without a cast.
+Display-join projection lives beside display assembly: private builders may update
+hidden boundaries, while published groups remain readonly. Joins hide separators
+without combining source ownership; inactive/retired entries retain their existing
+filtering and last matching seam wins. A missing required internal boundary now
+reports an explicit integrity error instead of an incidental property-write error.
+
+Exact artifact `verify-YPPJXw` passes 4,960 contracts / 129 roots, 48 internal checks,
+strict workspace/installed-consumer types and five demo checks. Focused checks: 256;
+all 81 initialization paths pass. A temporary comparison matches 2,048 exact valid
+join projections, callback order, metadata and clone/identity outcomes, and checks
+the missing-boundary rejection. Three compile obligations cover empty groups,
+endpoint identity and readonly boundary metadata. No runtime test family/module
+added; codec 65 / wire 71 and runtime case counts unchanged. Migration remains open.

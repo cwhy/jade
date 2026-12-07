@@ -90,9 +90,10 @@ export function createDocumentReader<S extends DocumentViewState>(
       const raw = group?.node || projectedNodes?.[id] || state.nodes[id];
       if (!raw?.live || nodes.has(id))
         throw Error("Invalid logical document structure");
+      const blocks: [BlockId, ...BlockId[]] = group ? [...group.blocks] : [id];
       const own: DisplayGroup = Object.freeze({
         ...(group || { id, type: raw.type, blocks: [id], boundaries: [] }),
-        blocks: Object.freeze([...(group?.blocks || [id])]),
+        blocks: Object.freeze(blocks),
         boundaries: Object.freeze(
           (group?.boundaries || []).map((x) => Object.freeze({ ...x })),
         ),

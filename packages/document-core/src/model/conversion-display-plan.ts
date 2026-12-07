@@ -3,6 +3,7 @@ import { originScopes } from "./conversion-origin-plan.js";
 import type { OriginScopes } from "./conversion-origin-plan.js";
 import { projectContainerHomes } from "./container-placement-query.js";
 import type { HomePlacement } from "./container-placement-state.js";
+import type { Contribution } from "../types/contribution.js";
 import type { Atom, BlockId } from "../types/text.js";
 import type {
   DisplayToken,
@@ -22,8 +23,8 @@ export interface ConversionDisplayPort {
   nativeCodeFamily(block: BlockId): string | null;
 }
 type MutableGroup = Omit<DisplayGroup, "blocks" | "boundaries"> & {
-  blocks: BlockId[];
-  boundaries: DisplayBoundary[];
+  blocks: [BlockId, ...BlockId[]];
+  boundaries: { -readonly [K in keyof DisplayBoundary]: DisplayBoundary[K] }[];
 };
 export function planConversionDisplay(
   children: readonly BlockId[],
@@ -233,4 +234,68 @@ export function planConversionLayout<
       kind: (id) => virtual.get(id)?.type ?? host.display.kind(id),
     }),
   );
+}
+
+export interface DisplayJoinRead extends Contribution {
+  readonly parent: BlockId;
+}
+export interface DisplayJoinProjectionPort<C extends DisplayJoinRead> {
+  entries(): readonly C[];
+  retired(entry: C): boolean;
+  endpoints(entry: C): readonly [BlockId, BlockId];
+}
+// A display join hides separators; it never combines the retained owners.
+export function joinedConversionDisplay<C extends DisplayJoinRead>(
+  parent: BlockId,
+  input: readonly DisplayGroup[],
+  host: DisplayJoinProjectionPort<C>,
+): readonly DisplayGroup[] {
+  const active = host
+    .entries()
+    .filter(
+      (entry) =>
+        entry.active && !host.retired(entry) && entry.parent === parent,
+    );
+  if (!active.length) return input;
+  const joins = new Map<string, C>();
+  const key = (left: BlockId, right: BlockId) => left + "\0" + right;
+  for (const entry of active) {
+    const [left, right] = host.endpoints(entry);
+    joins.set(key(left, right), entry);
+  }
+  const result: MutableGroup[] = [];
+  for (const original of input) {
+    const group: MutableGroup = {
+      ...original,
+      blocks: [...original.blocks],
+      boundaries: original.boundaries.map((boundary) => ({ ...boundary })),
+    };
+    for (const [index, right] of group.blocks.entries()) {
+      const left = group.blocks[index - 1];
+      if (left !== undefined && joins.has(key(left, right))) {
+        const boundary = group.boundaries[index - 1];
+        if (!boundary) throw Error("Missing displayed text boundary");
+        boundary.hidden = true;
+      }
+    }
+    const previous = result.at(-1);
+    const seam =
+      previous &&
+      joins.get(
+        key(previous.blocks.at(-1) ?? previous.blocks[0], group.blocks[0]),
+      );
+    if (
+      seam &&
+      previous &&
+      previous.type === "paragraph" &&
+      group.type === "paragraph"
+    ) {
+      previous.boundaries.push(
+        { id: seam.id, right: group.blocks[0], hidden: true },
+        ...group.boundaries,
+      );
+      previous.blocks.push(...group.blocks);
+    } else result.push(group);
+  }
+  return result;
 }

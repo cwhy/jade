@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import type { NonEmpty } from "./content.js";
 import type { RetainedTextReadState, ProjectedJoin } from "./retained.js";
 import type { LanguageReadFields } from "./code-language.js";
 import type { Atom, BlockId } from "./text.js";
@@ -46,7 +47,7 @@ export type ViewContainer = Extract<
 export interface DisplayGroup {
   readonly id: BlockId;
   readonly type: DocumentTopologyNode["type"];
-  readonly blocks: readonly BlockId[];
+  readonly blocks: NonEmpty<BlockId>;
   readonly boundaries: readonly DisplayBoundary[];
   readonly node?: DocumentViewNode;
   readonly conversion?: string;
@@ -73,14 +74,10 @@ export interface DocumentReadPort<S extends DocumentViewState> {
   ): StableGap;
   storedResolve(state: S, gap: StableGap): TextPoint;
   listMarkers(state: S, list: BlockId): readonly ListMarker[];
-  conversionLanguage(
-    state: S,
-    conversion: string,
-  ): LanguageReadFields;
+  conversionLanguage(state: S, conversion: string): LanguageReadFields;
 }
 export interface LogicalDocumentView
-  extends DocumentReadView,
-    BlockSelectionView {
+  extends DocumentReadView, BlockSelectionView {
   readonly root: BlockId;
   node(id: BlockId): DocumentViewNode | undefined;
   parent(id: BlockId): ViewContainer | undefined;

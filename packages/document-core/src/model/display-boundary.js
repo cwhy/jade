@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { joinedConversionDisplay } from "./conversion-display-plan.js";
 import { sourceRecordRetired } from "./source-lifecycle.js";
 // A visible cut can connect retained sources without reparenting either source.
 import { conversionLayout, windowFor, members } from "./text-conversion.js";
@@ -152,35 +153,14 @@ export function executeDisplayJoin(state, intent, action, { write, execute, fail
     : inverse;
 }
 export function projectDisplayJoins(state, parent, input) {
-  const active = entries(state).filter((e) => e.active && !sourceRecordRetired(state,e) && e.parent === parent);
-  if (!active.length) return input;
-  const joins = new Map();
-  for (const e of active) {
-    const p = endpoints(state, e);
-    joins.set(p.left.block + "\0" + p.right.block, e);
-  }
-  const result = [];
-  for (const original of input) {
-    const group = {
-      ...original,
-      blocks: [...original.blocks],
-      boundaries: original.boundaries.map((x) => ({ ...x })),
-    };
-    for (let i = 1; i < group.blocks.length; i++)
-      if (joins.has(group.blocks[i - 1] + "\0" + group.blocks[i]))
-        group.boundaries[i - 1].hidden = true;
-    const previous = result.at(-1),
-      seam =
-        previous && joins.get(previous.blocks.at(-1) + "\0" + group.blocks[0]);
-    if (seam && previous.type === "paragraph" && group.type === "paragraph") {
-      previous.boundaries.push(
-        { id: seam.id, right: group.blocks[0], hidden: true },
-        ...group.boundaries,
-      );
-      previous.blocks.push(...group.blocks);
-    } else result.push(group);
-  }
-  return result;
+  return joinedConversionDisplay(parent, input, {
+    entries: () => entries(state),
+    retired: entry => sourceRecordRetired(state, entry),
+    endpoints(entry) {
+      const pair=endpoints(state,entry);
+      return [pair.left.block,pair.right.block];
+    },
+  });
 }
 export function validateDisplayLedger(state) {
   const ids = new Set();

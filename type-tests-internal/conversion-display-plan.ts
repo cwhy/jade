@@ -43,3 +43,15 @@ const badJoin:typeof layout.join=()=>[{id:block,active:true}];
 // @ts-expect-error Projection input is readonly and does not grant mutation rights.
 layout.directOwners().set(block,block);
 void [badPlacement,badOwners,badJoin];
+import type {DisplayGroup} from '../packages/document-core/src/types/read-view.js';
+import type {DisplayJoinProjectionPort,DisplayJoinRead} from '../packages/document-core/src/model/conversion-display-plan.js';
+import {joinedConversionDisplay} from '../packages/document-core/src/model/conversion-display-plan.js';
+// @ts-expect-error A displayed group must have a first physical block.
+const emptyGroup:DisplayGroup={id:block,type:'paragraph',blocks:[],boundaries:[]};
+declare const joinPort:DisplayJoinProjectionPort<DisplayJoinRead>;
+// @ts-expect-error A join resolves two block endpoints, never replica identities.
+const badEndpoints:typeof joinPort={...joinPort,endpoints:()=>[block,replica]};
+const joined=joinedConversionDisplay(block,[group],joinPort);
+// @ts-expect-error Published boundary metadata is readonly, unlike the private builder.
+joined[0]!.boundaries[0]!.hidden=true;
+void [emptyGroup,badEndpoints];
