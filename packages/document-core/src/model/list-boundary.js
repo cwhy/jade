@@ -25,7 +25,7 @@ import { compareErasedBoundaries } from "./boundaries.js";
 // of prose adjacency or a list wrapper. The registry/Undo names are retained
 // internally; family.kind distinguishes prose from legacy list families.
 import { planBoundaryRepartition } from "./boundary-repartition-plan.js";
-import { concatPieces } from "../text/pieces.js";
+import { indexPartitionText } from "./partition-text-index.js";
 const isList = (n) => ["bullet_list", "ordered_list"].includes(n?.type);
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 function projectListBoundary(state, intent, action, host) {
@@ -59,7 +59,6 @@ function projectListBoundary(state, intent, action, host) {
     write("nodes")[id] = { ...state.nodes[id], ...patch };
   };
   const children = (id, ids) => set(id, { children: ids });
-  const len = (id) => state.replicas[node(id).text].length;
   let family, cut;
   if (intent.kind === "listBoundaryActive") {
     const original = state.listFamilies[intent.family];
@@ -152,19 +151,8 @@ function projectListBoundary(state, intent, action, host) {
     if (owner) family.parent = owner.id;
   }
   const layout = family.layout,
-    sourceNodes = layout.blocks.map(node),
-    baseOffsets = new Map();
-  let total = 0;
-  for (const n of sourceNodes) {
-    baseOffsets.set(n.id, total);
-    total += len(n.id);
-  }
-  const absolute = (marker) => {
-    const m = state.boundaries[marker];
-    if (!m || !baseOffsets.has(m.block))
-      throw fail("List cut left its partition lineage");
-    return baseOffsets.get(m.block) + m.offset;
-  };
+    textIndex = indexPartitionText(state, layout.blocks, node, fail, "List cut left its partition lineage"),
+    { nodes: sourceNodes, total, absolute } = textIndex;
   // Check only participating topology. Unrelated siblings and all descendant
   // text may change. A real competing move/attachment produces a conflict.
   const prose = family.kind === "prose";
@@ -255,7 +243,7 @@ function projectListBoundary(state, intent, action, host) {
     const at = resolve(intent.at),
       part = layout.blocks.indexOf(at.block);
     if (part < 0) throw fail("List Enter left its source partitions");
-    const position = baseOffsets.get(at.block) + at.offset,
+    const position = textIndex.position(at),
       previous = part ? activeIds[part - 1] : null,
       next = activeIds[part] ?? null;
     let lo = previous ? family.order.indexOf(previous) + 1 : 0,
@@ -301,7 +289,7 @@ function projectListBoundary(state, intent, action, host) {
     homePart = family.order
       .slice(0, homeIndex)
       .filter((id) => family.cuts[id]?.active).length;
-  const pieces = concatPieces(...sourceNodes.map(n => state.replicas[n.text].pieces)),
+  const pieces = textIndex.pieces(),
     plan = planBoundaryRepartition(family, pieces, total, absolute, fail, "List boundary order changed"),
     { blocks } = plan;
   for (const block of blocks)

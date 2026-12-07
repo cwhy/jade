@@ -1,15 +1,15 @@
 # Current draft status — December 7, 2026
 
 Jade remains an experimental prototype toward the agreed behavior and architecture.
-Current draft package: `0.1.0-experiment.types.107`, document codec **65**, wire **71**.
+Current draft package: `0.1.0-experiment.types.108`, document codec **65**, wire **71**.
 This stage does not change the persisted representation, rewrite receipts, merge
 the draft PR or deploy a host application.
 
 ## Latest verified checkpoint
 
-Exact installed artifact `verify-NWcIfj` passes 4,950 contracts / 129 roots,
+Exact installed artifact `verify-NvKFab` passes 4,950 contracts / 129 roots,
 48 internal checks, strict workspace and installed-consumer types, and five demo
-checks. All 105 import initialization paths pass; 135 focused checks, 5,040 plan/error comparisons and 2,304
+checks. All 106 import initialization paths pass; 135 focused checks, 440 index lifetime checks and 2,520
 complete serialized partition-execution comparisons preserve the prior behavior. Seven corruption
 cases share one isolated matrix fixture, keeping all assertions; an additional
 assertion rejects an empty array used as a wrapper ownership map. Package versions are experimental checkpoints, not deployed
@@ -29,6 +29,8 @@ the subsequent slices in order.
 
 ## Qualified local scope
 
+- Both executors share an invocation-local text index. Offsets stay tied to the
+  pre-repartition layout; marker and replica reads observe staged table changes.
 - Ordinary list/prose and mixed-container flow now share one typed repartition
   implementation and cut/block association. Their established ordering errors
   remain intact; the duplicate slicing/index code is removed.

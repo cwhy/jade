@@ -6,7 +6,7 @@ import { deriveFlowRegions } from "./flow-regions.js";
 import { reviewFlowPlacement } from "./flow-placement-review.js";
 // Historical text partition order is independent of current paragraph/list
 // placement. Public commands still enter through semantic admission.
-import { concatPieces } from "../text/pieces.js";
+import { indexPartitionText } from "./partition-text-index.js";
 import { planBoundaryRepartition } from "./boundary-repartition-plan.js";
 import { planFlowSeparation } from "./flow-separation-plan.js";
 import { planFlowPublication } from "./flow-publication-plan.js";
@@ -21,9 +21,7 @@ import type {
 } from "./flow-boundary-state.js";
 import type { PartitionCommand } from "./flow-family-query.js";
 import type { BoundaryActive } from "./boundary-retention-state.js";
-import type { BlockId, Replica } from "../types/text.js";
-import type { TextPoint } from "../types/selection.js";
-import type { DocumentTopologyNode } from "../types/document.js";
+import type { BlockId } from "../types/text.js";
 import type { FlowRegion } from "./flow-regions.js";
 export function executeFlowBoundary(
   state: FlowExecutionState,
@@ -56,11 +54,6 @@ export function executeFlowBoundary(
       ...(retiredBy === undefined ? {} : { retiredBy }),
     };
   };
-  const replicaFor = (n: DocumentTopologyNode): Replica => {
-    const replica = n.text === undefined ? undefined : state.replicas[n.text];
-    if (!replica) throw fail("Flow text replica is unavailable");
-    return replica;
-  };
   // Returning all paragraphs to one ordinary parent permits the old boundary
   // inverse to run normally. Region-local cuts keep their historical identity.
   const owners = initial.layout.blocks.map((id) => parent(id));
@@ -80,18 +73,14 @@ export function executeFlowBoundary(
   const derived = deriveFlowRegions(state, initial, host);
   let family = { ...initial, ...derived };
   const oldLayout = family.layout,
-    sourceNodes = oldLayout.blocks.map(node),
-    base = new Map<BlockId, number>();
-  let total = 0;
-  for (const n of sourceNodes) {
-    base.set(n.id, total);
-    total += replicaFor(n).length;
-  }
-  const absolute = (id: string) => {
-    const m = state.boundaries[id];
-    if (!m || !base.has(m.block)) throw fail("Flow marker left its lineage");
-    return absolutePoint(m);
-  };
+    textIndex = indexPartitionText(
+      state,
+      oldLayout.blocks,
+      node,
+      fail,
+      "Flow marker left its lineage",
+    ),
+    { total, absolute } = textIndex;
   reviewFlowPlacement(family.regions, { node, parent, fail });
   let cut: FlowExecutionCut,
     region: FlowRegion | undefined,
@@ -207,7 +196,7 @@ export function executeFlowBoundary(
       family,
       region,
       at,
-      absolutePoint(at),
+      textIndex.position(at),
       {
         absolute,
         compare: (prior) => compareErasedBoundaries(state, prior, marker),
@@ -233,12 +222,7 @@ export function executeFlowBoundary(
       r === region ? { ...r, order } : r,
     );
   }
-  function absolutePoint(at: TextPoint): number {
-    const offset = base.get(at.block);
-    if (offset === undefined) throw fail("Flow marker left its lineage");
-    return offset + at.offset;
-  }
-  const pieces = concatPieces(...sourceNodes.map((n) => replicaFor(n).pieces)),
+  const pieces = textIndex.pieces(),
     plan = planBoundaryRepartition(family, pieces, total, absolute, fail),
     { blocks } = plan;
   for (const id of blocks)

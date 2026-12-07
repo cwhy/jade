@@ -13,3 +13,10 @@ plan.activeBlocks.set('cut',block);
 // @ts-expect-error A text segment needs its structural block as well as pieces.
 const missing:BoundaryRepartitionPlan={...plan,segments:[{pieces:[]}]};
 void [empty,missing];
+
+import type {PartitionTextIndex} from '../packages/document-core/src/model/partition-text-index.js';
+declare const textIndex:PartitionTextIndex;
+const sourceReplica:ReplicaId=textIndex.nodes[0].text;
+// @ts-expect-error The partition offset snapshot cannot be changed by a consumer.
+textIndex.total=0;
+void sourceReplica;

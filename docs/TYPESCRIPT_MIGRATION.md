@@ -2223,3 +2223,23 @@ All 135 focused persistence/structure checks pass. Exact installed artifact
 workspace/installed-consumer types, 105 initialization paths and five demo checks.
 No runtime test cases were added or removed. Codec 65 / wire 71 are unchanged;
 ordinary list orchestration and remaining state/writer contracts remain open.
+
+
+## types.108 — shared partition text index
+
+Flow and ordinary list/prose execution now use one typed invocation-local text
+index instead of duplicate source/offset maps and replica lookups. Source
+membership is nonempty and every indexed node has a replica identity. The base
+offsets remain fixed until repartition, while marker and piece reads observe
+staged table replacement. The index is discarded after the operation, not stored
+as another document cache. One compile obligation extends the existing partition
+type checks; no mirrored runtime shape suite is added.
+
+Comparisons preserve 2,304 ordinary and 216 flow serialized engine states against
+packaged types.107. A separate probe checks 440 offset/piece/lifetime results,
+including post-construction marker/replica-table replacement and one node read
+per source. All 135 focused persistence/structure checks pass. Exact installed
+artifact `verify-NvKFab` passes 4,950 contracts / 129 roots, 48 internal checks,
+strict workspace/installed-consumer types, 106 initialization paths and five demo
+checks. Codec 65 / wire 71 are unchanged. Boundary writers and ordinary-list
+orchestration remain migration work.
